@@ -1,0 +1,6 @@
+{
+  "uczniowie": [
+    { "imie": "Anna", "nazwisko": "Nowak", "wiek": 17 },
+    { "imie": "Jan", "nazwisko": "Kowalski", "wiek": 18 }
+  ]
+}

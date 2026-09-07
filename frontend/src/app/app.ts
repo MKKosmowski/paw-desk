@@ -1,12 +1,21 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Component, inject, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [CommonModule],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
-export class App {
-  protected readonly title = signal('project');
+export class App implements OnInit {
+  uczniowie: any[] = [];
+
+  http = inject(HttpClient);
+
+  ngOnInit(): void {
+    this.http.get<any>('/assets/dane.json').subscribe((data) => {
+      this.uczniowie = data.uczniowie;
+    });
+  }
 }
