@@ -5,6 +5,12 @@
       "lastname": "Jankowski",
       "login": "michal123",
       "password": "qwertyui"
+    },
+    {
+      "firstname": "Jan",
+      "lastname": "Kowaslki",
+      "login": "asdf",
+      "password": "qwerty"
     }
   ]
 }

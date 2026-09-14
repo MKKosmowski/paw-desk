@@ -16,7 +16,7 @@ interface Student {
   // templateUrl: './app.html',
   template: `
     <h1>System logowania</h1>
-    <h2>Rejestracja></h2>
+    <h2>Rejestracja</h2>
     <form #registration="ngForm" name="registrationForm" (submit)="zarejestruj(registration)">
       <label>Imię: <input type="text" name="firstname" ngModel /></label>
       <label>Nazwisko: <input type="text" name="lastname" ngModel /></label>
