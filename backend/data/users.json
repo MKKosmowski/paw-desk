@@ -1,0 +1,10 @@
+{
+  "users": [
+    {
+      "firstname": "Michał",
+      "lastname": "Jankowski",
+      "login": "michal123",
+      "password": "qwertyui"
+    }
+  ]
+}
