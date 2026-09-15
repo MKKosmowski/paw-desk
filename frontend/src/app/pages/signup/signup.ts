@@ -1,0 +1,27 @@
+import { HttpClient } from '@angular/common/http';
+import { Component, signal } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+
+@Component({
+  selector: 'app-signup',
+  imports: [FormsModule],
+  templateUrl: './signup.html',
+  styleUrl: './signup.css',
+})
+export class Signup {
+  message = signal<string>('');
+  constructor(private http: HttpClient) {}
+
+  register(form: NgForm) {
+    const values = form.value as Student;
+
+    this.http.post<any>('http://localhost:3000/api/registration', values).subscribe({
+      next: (res) => {
+        this.message.set(res.message);
+      },
+      error: (res) => {
+        this.message.set('Błąd rejestracji: ' + res.error.message);
+      },
+    });
+  }
+}
