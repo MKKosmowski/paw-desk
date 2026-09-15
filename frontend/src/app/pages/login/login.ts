@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -10,6 +11,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 })
 export class Login {
   loginMessage = signal<string>('');
+  router = inject(Router);
 
   constructor(private http: HttpClient) {}
 
@@ -18,7 +20,7 @@ export class Login {
 
     this.http.post<any>('http://localhost:3000/api/login', values).subscribe({
       next: (res) => {
-        this.loginMessage.set('Logowanie poprawne');
+        this.router.navigate(['/dashboard']);
       },
       error: (res) => {
         this.loginMessage.set(`Błąd logowania ${res.error.message}`);
