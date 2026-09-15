@@ -1,16 +1,16 @@
 {
-  "users": [
-    {
-      "firstname": "Michał",
-      "lastname": "Jankowski",
-      "login": "michal123",
-      "password": "qwertyui"
-    },
-    {
-      "firstname": "Jan",
-      "lastname": "Kowaslki",
-      "login": "asdf",
-      "password": "qwerty"
-    }
-  ]
+	"users": [
+		{
+			"firstname": "Michał",
+			"lastname": "Jankowski",
+			"login": "michal",
+			"password": "qwerty"
+		},
+		{
+			"firstname": "Jan",
+			"lastname": "Kowaslki",
+			"login": "asdf",
+			"password": "qwerty"
+		}
+	]
 }
