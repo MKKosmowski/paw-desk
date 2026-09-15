@@ -30,6 +30,11 @@ app.post("/api/registration", async (req, res) => {
 		} else {
 			const parsed = JSON.parse(data);
 
+			if (parsed.users.find((u) => u.login == user.login))
+				return res
+					.status(400)
+					.json({ message: "Użytkownik o podanym loginie już istnieje" });
+
 			parsed.users.push(user);
 
 			fs.writeFile(
