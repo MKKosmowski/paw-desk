@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
+const session = require("express-session");
 
 const app = express();
 const PORT = 3000;
@@ -21,6 +22,14 @@ app.use(
 );
 app.use(express.json());
 app.use(cookieParser());
+app.use(
+	session({
+		secret: "klucz",
+		resave: false,
+		saveUninitialized: true,
+		cookie: { secure: true },
+	}),
+);
 
 app.use("/api/admin", authMiddleware);
 
