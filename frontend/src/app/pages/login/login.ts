@@ -18,13 +18,15 @@ export class Login {
   signIn(form: NgForm) {
     const values = form.value as LoginData;
 
-    this.http.post<any>('http://localhost:3000/api/login', values).subscribe({
-      next: (res) => {
-        this.router.navigate(['/dashboard']);
-      },
-      error: (res) => {
-        this.loginMessage.set(`Błąd logowania ${res.error.message}`);
-      },
-    });
+    this.http
+      .post<any>('http://localhost:3000/api/login', values, { withCredentials: true })
+      .subscribe({
+        next: (res) => {
+          this.router.navigate(['/dashboard']);
+        },
+        error: (res) => {
+          this.loginMessage.set(`Błąd logowania ${res.error.message}`);
+        },
+      });
   }
 }
