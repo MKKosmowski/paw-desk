@@ -1,6 +1,6 @@
 const express = require("express");
 const fs = require("fs");
-const USERS_FILE_PATH = require("../../constants").USERS_FILE_PATH;
+const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
 
 const router = express.Router();
 

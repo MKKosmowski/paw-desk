@@ -17,6 +17,12 @@
       "lastname": "Jankowski",
       "login": "michal2",
       "password": "qwerty"
+    },
+    {
+      "firstname": "test",
+      "lastname": "test",
+      "login": "test",
+      "password": "test"
     }
   ]
 }
