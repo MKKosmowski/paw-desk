@@ -1,10 +1,12 @@
 const express = require("express");
 const fs = require("fs");
+
 const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
+const COOKIE_NAME = process.env.COOKIE_NAME;
 
 const router = express.Router();
 
-router.post("/", (req, res) => {
+router.post("/login", (req, res) => {
 	const user = req.body;
 
 	if (!user.login || !user.password)
@@ -34,6 +36,16 @@ router.post("/", (req, res) => {
 		return res
 			.status(200)
 			.json({ message: "Zalogowano poprawnie", user: signedIn });
+	});
+});
+
+router.post("/logout", (req, res) => {
+	req.session.destroy((err) => {
+		if (err) return res.status(500).json({ message: "Błąd wylogowania" });
+
+		res.clearCookie(COOKIE_NAME, { httpOnly: true, sameSite: "lax" });
+
+		return res.status(200).json({ message: "Wylogowano poprawnie" });
 	});
 });
 
