@@ -23,7 +23,7 @@ router.post("/login", (req, res) => {
 		const parsed = JSON.parse(data);
 
 		const result = parsed.users.find(
-			(u) => u.login == user.login && u.password == user.password,
+			(u) => u.login === user.login && u.password === user.password,
 		);
 
 		if (!result)
