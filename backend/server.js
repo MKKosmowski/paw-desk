@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
+const authMiddleware = require("./middlewares/auth.js");
 require("dotenv").config();
 
 const SESSION_SECRET = process.env.SESSION_SECRET;
@@ -16,14 +17,6 @@ const COOKIE_OPTIONS = {
 
 const app = express();
 const PORT = 3000;
-
-function authMiddleware(req, res, next) {
-	if (req.headers.authorization === "haslo123") {
-		next();
-	} else {
-		return res.status(403).json({ message: "Brak autoryzacji" });
-	}
-}
 
 app.use(
 	cors({
