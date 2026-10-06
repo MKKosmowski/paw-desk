@@ -1,12 +1,14 @@
 const express = require("express");
 const fs = require("fs");
+const {db} = require("../../database");
+const bcrypt = require("bcrypt");
 
 const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
 const COOKIE_NAME = process.env.COOKIE_NAME;
 
 const router = express.Router();
 
-router.post("/login", (req, res) => {
+router.post("/login", async (req, res) => {
 	const user = req.body;
 
 	if (!user.login || !user.password)
@@ -14,29 +16,48 @@ router.post("/login", (req, res) => {
 			.status(400)
 			.json({ message: "Login oraz hasło nie zostały podane" });
 
-	fs.readFile(USERS_FILE_PATH, "utf-8", (err, data) => {
-		if (err)
-			return res
-				.status(500)
-				.json({ message: "Błąd otwarcia pliku użytkowników" });
+	// File database
+	// fs.readFile(USERS_FILE_PATH, "utf-8", (err, data) => {
+	// 	if (err)
+	// 		return res
+	// 			.status(500)
+	// 			.json({ message: "Błąd otwarcia pliku użytkowników" });
+	//
+	// 	const parsed = JSON.parse(data);
+	//
+	// 	const result = parsed.users.find(
+	// 		(u) => u.login === user.login && u.password === user.password,
+	// 	);
+	//
+	// 	if (!result)
+	// 		return res.status(401).json({ message: "Niepoprawny login lub hasło" });
+	//
+	// 	// res.cookie("username", user.login, { maxAge: 60000, httpOnly: true });
+	// 	const { password, ...signedIn } = result;
+	// 	req.session.user = signedIn;
+	//
+	// 	return res
+	// 		.status(200)
+	// 		.json({ message: "Zalogowano poprawnie", user: signedIn });
+	// });
 
-		const parsed = JSON.parse(data);
+	try {
+		const users = db.collection("users");
 
-		const result = parsed.users.find(
-			(u) => u.login === user.login && u.password === user.password,
-		);
+		const foundUser = await users.findOne({login: user.login});
 
-		if (!result)
-			return res.status(401).json({ message: "Niepoprawny login lub hasło" });
+		if(!foundUser) return res.status(404).send({message: "Niepoprawny login"});
 
-		// res.cookie("username", user.login, { maxAge: 60000, httpOnly: true });
-		const { password, ...signedIn } = result;
-		req.session.user = signedIn;
+		if(!await bcrypt.compare(user.password, foundUser.password)) {
+			return res.status(403).send({message: "Niepoprawne hasło"});
+		}
 
-		return res
-			.status(200)
-			.json({ message: "Zalogowano poprawnie", user: signedIn });
-	});
+		req.session.user = foundUser;
+		return res.status(200).send({message: "Zalogowano poprawnie", user: foundUser})
+	} catch (err) {
+		console.error(err);
+		return res.status(500).send({message: "Błąd serwera - nie można pobrać użytkownika z bazy danych"})
+	}
 });
 
 router.post("/logout", (req, res) => {

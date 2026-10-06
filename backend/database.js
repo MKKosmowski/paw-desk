@@ -3,7 +3,7 @@ require("dotenv").config();
 
 const client = new MongoClient(process.env.MONGODB_URI)
 
-db = client.db(process.env.MONGODB_URI)
+db = client.db(process.env.MONGODB_DBNAME)
 
 module.exports = {
     client,
