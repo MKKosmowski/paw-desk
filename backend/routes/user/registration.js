@@ -1,8 +1,8 @@
 const express = require("express");
-const fs = require("fs");
+// const fs = require("fs");
 const {db} = require("../../database");
 const bcrypt = require("bcrypt");
-const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
+// const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
 
 const router = express.Router();
 
