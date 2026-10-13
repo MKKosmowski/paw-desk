@@ -1,4 +1,5 @@
 const express = require("express");
+const publicUser = require("../utils/publicUser");
 
 const router = express.Router();
 
@@ -10,7 +11,7 @@ router.get("/api/income", (req, res) => {
 
 router.get("/check", (req, res) => {
     // const username = req.cookies.username || null;
-    const user = req.session.user || null;
+    const user = req.session.user ? publicUser(req.session.user) : null;
 
     res.status(200).json({ signedIn: user !== null, user });
 });

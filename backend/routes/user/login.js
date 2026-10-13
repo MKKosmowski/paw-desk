@@ -1,9 +1,10 @@
 const express = require("express");
-const fs = require("fs");
+// const fs = require("fs");
 const {db} = require("../../database");
 const bcrypt = require("bcrypt");
+const publicUser = require("../../utils/publicUser");
 
-const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
+// const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
 const COOKIE_NAME = process.env.COOKIE_NAME;
 
 const router = express.Router();
@@ -51,9 +52,25 @@ router.post("/login", async (req, res) => {
 		if(!await bcrypt.compare(user.password, foundUser.password)) {
 			return res.status(403).send({message: "Niepoprawne hasło"});
 		}
+		// console.log(foundUser);
 
-		req.session.user = foundUser;
-		return res.status(200).send({message: "Zalogowano poprawnie", user: foundUser})
+		const safeUser = publicUser(foundUser);
+		req.session.user = safeUser;
+		req.session.userId = safeUser.id;
+
+		req.session.save((err) => {
+			if (err) {
+				console.error(err);
+				return res.status(500).json({
+					message: 'Nie udało się zapisać sesji',
+				});
+			}
+
+			return res.status(200).json({
+				message: 'Zalogowano poprawnie',
+				user: safeUser,
+			});
+		});
 	} catch (err) {
 		console.error(err);
 		return res.status(500).send({message: "Błąd serwera - nie można pobrać użytkownika z bazy danych"})

@@ -48,12 +48,14 @@ app.use("/api/admin", authMiddleware);
 const loginRouter = require("./routes/user/login");
 const registrationRouter = require("./routes/user/registration");
 const toolsRouter = require("./routes/tools");
-const {MongoClient} = require("mongodb");
+const securityRouter = require("./routes/security");
+// const {MongoClient} = require("mongodb");
 const {client} = require("./database");
 
 app.use("/api/registration", registrationRouter);
 app.use("/api/", loginRouter);
 app.use("/", toolsRouter);
+app.use("/", securityRouter)
 
 const startServer = async () => {
 	try {
