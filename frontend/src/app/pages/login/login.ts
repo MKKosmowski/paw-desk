@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import {User} from '../../services/user';
 
 @Component({
   selector: 'app-login',
@@ -12,6 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 export class Login {
   loginMessage = signal<string>('');
   router = inject(Router);
+  userService = inject(User)
 
   constructor(private http: HttpClient) {}
 
@@ -22,6 +24,7 @@ export class Login {
       .post<any>('http://localhost:3000/api/login', values, { withCredentials: true })
       .subscribe({
         next: (res) => {
+          this.userService.login(res.user.firstname, res.user.lastname);
           this.router.navigate(['/dashboard']);
         },
         error: (res) => {
