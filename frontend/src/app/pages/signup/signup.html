@@ -1,11 +1,43 @@
-<h2>Rejestracja</h2>
-<form #registration="ngForm" name="registrationForm" (submit)="register(registration)">
-  <label>Imię: <input type="text" name="firstname" ngModel /></label>
-  <label>Nazwisko: <input type="text" name="lastname" ngModel /></label>
-  <label>Login: <input type="text" name="login" ngModel /></label>
-  <label>Hasło: <input type="password" name="password" ngModel /></label>
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="signup-title">
+    <div class="auth-card__intro">
+      <span class="auth-card__eyebrow">Zacznij korzystać</span>
+      <h1 id="signup-title">Utwórz konto pawdesk</h1>
+      <p>Dołącz do zespołu i trzymaj wszystkie zgłoszenia w jednym miejscu.</p>
+    </div>
 
-  <button type="submit" name="zarejestruj">Zarejestruj</button>
-</form>
+    <form #registration="ngForm" name="registrationForm" (submit)="register(registration)" class="auth-form">
+      <div class="auth-form__row">
+        <div class="auth-form__field">
+          <label for="firstname">Imię</label>
+          <input id="firstname" class="form-control" type="text" name="firstname" ngModel />
+        </div>
+        <div class="auth-form__field">
+          <label for="lastname">Nazwisko</label>
+          <input id="lastname" class="form-control" type="text" name="lastname" ngModel />
+        </div>
+      </div>
 
-<p>{{ message() }}</p>
+      <div class="auth-form__field">
+        <label for="login">Login</label>
+        <input id="login" class="form-control" type="text" name="login" ngModel />
+      </div>
+
+      <div class="auth-form__field">
+        <label for="password">Hasło</label>
+        <input id="password" class="form-control" type="password" name="password" ngModel />
+      </div>
+
+      <button class="btn auth-form__submit" type="submit" name="zarejestruj">Zarejestruj się</button>
+    </form>
+
+    <p class="auth-message auth-message--success" [class.auth-message--visible]="message()">
+      {{ message() }}
+    </p>
+
+    <p class="auth-card__footer">
+      Masz już konto?
+      <a routerLink="/login">Zaloguj się</a>
+    </p>
+  </section>
+</main>

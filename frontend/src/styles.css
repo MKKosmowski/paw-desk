@@ -1,1 +1,17 @@
-/* You can add global styles to this file, and also import other style files */
+/* Shared design tokens and basic document defaults. */
+:root {
+  --app-primary: #1c6d86;
+  --app-primary-dark: #15546a;
+  --app-ink: #173047;
+  --app-muted: #6d7f8b;
+  --app-surface: #f8fbfc;
+  --app-border: #e3ecef;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { margin: 0; min-width: 320px; }
+body { background: var(--app-surface); color: var(--app-ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+a { text-decoration: none; }

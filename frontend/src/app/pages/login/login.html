@@ -1,9 +1,32 @@
-<h2>Logownie</h2>
-<form #signinForm="ngForm" name="loginForm" (submit)="signIn(signinForm)">
-  <label>Login: <input type="text" name="login" ngModel /></label>
-  <label>Hasło: <input type="password" name="password" ngModel /></label>
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="login-title">
+    <div class="auth-card__intro">
+      <span class="auth-card__eyebrow">Witaj ponownie</span>
+      <h1 id="login-title">Zaloguj się do pawdesk</h1>
+      <p>Uzyskaj dostęp do swoich zgłoszeń i sprawnie rozwiązuj problemy.</p>
+    </div>
 
-  <button type="submit" name="signin">Zaloguj</button>
-</form>
+    <form #signinForm="ngForm" name="loginForm" (submit)="signIn(signinForm)" class="auth-form">
+      <div class="auth-form__field">
+        <label for="login">Login</label>
+        <input id="login" class="form-control" type="text" name="login" ngModel />
+      </div>
 
-<p>{{ loginMessage() }}</p>
+      <div class="auth-form__field">
+        <label for="password">Hasło</label>
+        <input id="password" class="form-control" type="password" name="password" ngModel />
+      </div>
+
+      <button class="btn auth-form__submit" type="submit" name="signin">Zaloguj się</button>
+    </form>
+
+    <p class="auth-message" [class.auth-message--visible]="loginMessage()">
+      {{ loginMessage() }}
+    </p>
+
+    <p class="auth-card__footer">
+      Nie masz jeszcze konta?
+      <a routerLink="/signup">Załóż je bezpłatnie</a>
+    </p>
+  </section>
+</main>

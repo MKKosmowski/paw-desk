@@ -1,9 +1,16 @@
-<h1>Formularz logowania i rejestracji</h1>
-
-<ul>
-  <li><a routerLink="/">Strona główna</a></li>
-  <li><a routerLink="/signup">Rejestracja</a></li>
-  <li><a routerLink="/login">Logowanie</a></li>
-</ul>
-
+<header class="app-header">
+  <nav class="app-nav" aria-label="Główna nawigacja">
+    <div class="app-nav__inner">
+      <a class="app-brand" routerLink="/" aria-label="pawdesk - strona główna">
+        <span class="app-brand__mark">P</span>
+        <span>paw<span class="app-brand__accent">desk</span></span>
+      </a>
+      <ul class="app-nav__links">
+        <li><a routerLink="/">Strona główna</a></li>
+        <li><a routerLink="/signup">Rejestracja</a></li>
+        <li><a class="app-nav__login" routerLink="/login">Logowanie</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
 <router-outlet></router-outlet>

@@ -1,1 +1,70 @@
-<p>Strona główna aplikacji</p>
+<main class="dashboard">
+  <section class="dashboard-hero" aria-labelledby="dashboard-title">
+    <div class="dashboard-hero__content">
+      <span class="dashboard-hero__eyebrow">Centrum pomocy</span>
+      <h1 id="dashboard-title">Wszystkie zgłoszenia. <span>W jednym miejscu.</span></h1>
+      <p>
+        Zgłaszaj problemy, śledź postęp i sprawnie komunikuj się z zespołem wsparcia.
+        pawdesk pomaga uporządkować codzienną pracę.
+      </p>
+      <div class="dashboard-hero__actions">
+        <a class="dashboard-button dashboard-button--primary" routerLink="/login">
+          Zaloguj się
+        </a>
+        <a class="dashboard-button dashboard-button--secondary" routerLink="/signup">
+          Zarejestruj się
+        </a>
+      </div>
+    </div>
+
+    <div class="dashboard-preview" aria-label="Podgląd panelu zgłoszeń">
+      <div class="dashboard-preview__top">
+        <span class="dashboard-preview__dot"></span>
+        <span class="dashboard-preview__dot"></span>
+        <span class="dashboard-preview__dot"></span>
+        <span class="dashboard-preview__label">Twoje zgłoszenia</span>
+      </div>
+      <div class="dashboard-preview__summary">
+        <div>
+          <span class="dashboard-preview__caption">Aktywne zgłoszenia</span>
+          <strong>08</strong>
+        </div>
+        <span class="dashboard-preview__trend">+12% w tym tygodniu</span>
+      </div>
+      <div class="dashboard-preview__ticket">
+        <span class="dashboard-preview__ticket-icon">!</span>
+        <div>
+          <strong>Problem z dostępem do konta</strong>
+          <span>Zaktualizowano przed chwilą</span>
+        </div>
+        <span class="dashboard-preview__status">W toku</span>
+      </div>
+      <div class="dashboard-preview__ticket">
+        <span class="dashboard-preview__ticket-icon dashboard-preview__ticket-icon--muted">✓</span>
+        <div>
+          <strong>Konfiguracja nowego urządzenia</strong>
+          <span>Odpowiedź zespołu wsparcia</span>
+        </div>
+        <span class="dashboard-preview__status dashboard-preview__status--done">Gotowe</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-features" aria-label="Najważniejsze funkcje">
+    <article class="dashboard-feature">
+      <span class="dashboard-feature__number">01</span>
+      <h2>Zgłaszaj szybko</h2>
+      <p>Dodaj nowe zgłoszenie i opisz problem bez zbędnych formalności.</p>
+    </article>
+    <article class="dashboard-feature">
+      <span class="dashboard-feature__number">02</span>
+      <h2>Śledź postęp</h2>
+      <p>Sprawdzaj status swoich spraw i zawsze wiesz, co dzieje się dalej.</p>
+    </article>
+    <article class="dashboard-feature">
+      <span class="dashboard-feature__number">03</span>
+      <h2>Rozmawiaj z zespołem</h2>
+      <p>Wszystkie odpowiedzi i najważniejsze informacje masz w jednym miejscu.</p>
+    </article>
+  </section>
+</main>
