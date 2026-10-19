@@ -11,6 +11,8 @@ import { RouterLink } from '@angular/router';
 })
 export class Signup {
   message = signal<string>('');
+  messageType = signal<'success' | 'error'>('success');
+
   constructor(private http: HttpClient) {}
 
   register(form: NgForm) {
@@ -18,9 +20,11 @@ export class Signup {
 
     this.http.post<any>('http://localhost:3000/api/registration', values).subscribe({
       next: (res) => {
+        this.messageType.set('success');
         this.message.set(res.message);
       },
       error: (res) => {
+        this.messageType.set('error');
         this.message.set('Błąd rejestracji: ' + res.error.message);
       },
     });
