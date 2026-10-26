@@ -19,6 +19,8 @@ export class Login {
 
   signIn(form: NgForm) {
     const values = form.value as LoginData;
+    const login = values['login'];
+    const password = values['password'];
 
     this.http
       .post<any>('http://localhost:3000/api/login', values, { withCredentials: true })

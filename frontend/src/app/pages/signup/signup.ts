@@ -16,7 +16,7 @@ export class Signup {
   constructor(private http: HttpClient) {}
 
   register(form: NgForm) {
-    const values = form.value as Student;
+    const values = form.value as User;
 
     this.http.post<any>('http://localhost:3000/api/registration', values).subscribe({
       next: (res) => {

@@ -3,3 +3,29 @@
 <button type="button" (click)="logout()">Wyloguj</button>
 
 <p>{{ info() }}</p>
+
+<form>
+  <label>
+    Tytuł:
+    <input type="text" name="title" id="title" [(ngModel)]="title" />
+  </label>
+
+  <button (click)="addEntry()">Dodaj</button>
+</form>
+
+<p>{{ entryInfo() }}</p>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Tytuł</th>
+      <th>Akcje</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let e of entries()">
+      <td>{{e.title}}</td>
+      <td>AKCJE</td>
+    </tr>
+  </tbody>
+</table>

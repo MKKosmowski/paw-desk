@@ -1,4 +1,4 @@
-interface Student {
+interface User {
   firstname: String;
   lastname: String;
   login: String;

@@ -1,4 +1,5 @@
-import {Injectable, signal} from '@angular/core';
+import {inject, Injectable, signal} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
@@ -7,6 +8,9 @@ export class User {
   loggedIn = signal<boolean>(false);
   firstName = "";
   lastName = "";
+  user: User | null = null;
+
+  httpClient = inject(HttpClient);
 
   public login(firstname: string, lastname: string) {
     this.loggedIn = signal<boolean>(true);
