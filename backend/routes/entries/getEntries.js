@@ -5,7 +5,10 @@ const {db} = require('../../database')
 router.get('/entries', async (req, res) => {
     try {
         const entriesCollection = db.collection("entry");
-        const entriesList = await entriesCollection.find({}).toArray();
+        const entriesList = await entriesCollection
+            .find({userId: req.session.userId})
+            .sort({createdAt: -1})
+            .toArray();
 
         return res.status(200).send({entries: entriesList});
     } catch (err) {
