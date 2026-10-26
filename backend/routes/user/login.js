@@ -12,7 +12,15 @@ const router = express.Router();
 router.post("/login", async (req, res) => {
 	const user = req.body;
 
-	if (!user.login || !user.password)
+	if (
+		!user ||
+		typeof user !== "object" ||
+		Array.isArray(user) ||
+		typeof user.login !== "string" ||
+		!user.login.trim() ||
+		typeof user.password !== "string" ||
+		!user.password
+	)
 		return res
 			.status(400)
 			.json({ message: "Login oraz hasło nie zostały podane" });
@@ -45,7 +53,7 @@ router.post("/login", async (req, res) => {
 	try {
 		const users = db.collection("users");
 
-		const foundUser = await users.findOne({login: user.login});
+		const foundUser = await users.findOne({login: user.login.trim()});
 
 		if(!foundUser) return res.status(404).send({message: "Niepoprawny login"});
 

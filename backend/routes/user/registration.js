@@ -9,14 +9,18 @@ const router = express.Router();
 router.post("/", async (req, res) => {
     const user = req.body;
 
-    if (!user.firstname) {
+    if (!user || typeof user !== "object" || Array.isArray(user)) {
+        return res.status(400).json({message: "Dane użytkownika są nieprawidłowe"});
+    } else if (typeof user.firstname !== "string" || !user.firstname.trim()) {
         return res.status(400).json({message: "Imię musi być podane"});
-    } else if (!user.lastname) {
-        return res.status(400).json({message: "Imię musi być podane"});
-    } else if (!user.login) {
-        return res.status(400).json({message: "Imię musi być podane"});
-    } else if (!user.password) {
-        return res.status(400).json({message: "Imię musi być podane"});
+    } else if (typeof user.lastname !== "string" || !user.lastname.trim()) {
+        return res.status(400).json({message: "Nazwisko musi być podane"});
+    } else if (typeof user.login !== "string" || !user.login.trim()) {
+        return res.status(400).json({message: "Login musi być podany"});
+    } else if (typeof user.password !== "string" || !user.password) {
+        return res.status(400).json({message: "Hasło musi być podane"});
+    } else if (user.password.length < 6) {
+        return res.status(400).json({message: "Hasło musi mieć co najmniej 6 znaków"});
     }
 
     // File database
@@ -52,13 +56,14 @@ router.post("/", async (req, res) => {
 
     try {
         const users = db.collection("users");
-        const loginFound = await users.findOne({login: user.login})
+        const login = user.login.trim();
+        const loginFound = await users.findOne({login: login});
 
         if (loginFound) return res.status(400).send({message: "Użytkownik o tym loginie już istnieje"})
 
         const cleanUser = {
-            password: bcrypt.hashSync(user.password, 10),
-            login: user.login.trim(),
+            password: await bcrypt.hash(user.password, 10),
+            login: login,
             firstname: user.firstname.trim(),
             lastname: user.lastname.trim(),
         }
