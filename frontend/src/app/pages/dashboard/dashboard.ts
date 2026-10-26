@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Entry as EntryData } from '../../../models/entry';
+import { Entry as EntryData, EntryCategory } from '../../../models/entry';
 import { Entry } from '../../services/entry';
 import { User } from '../../services/user';
 
@@ -19,6 +19,8 @@ export class Dashboard implements OnInit {
   entryService = inject(Entry);
 
   title = '';
+  description = '';
+  category: EntryCategory = 'other';
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
 
@@ -38,6 +40,8 @@ export class Dashboard implements OnInit {
   addEntry() {
     this.entryService.addEntry(
       this.title,
+      this.description,
+      this.category,
       (message) => {
         this.entryInfo.set(message);
         this.fetchEntries();

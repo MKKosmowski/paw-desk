@@ -23,13 +23,17 @@ describe('Entry', () => {
   it('adds an entry', () => {
     let message = '';
 
-    service.addEntry('Pierwszy wpis', (responseMessage) => {
+    service.addEntry('Pierwszy wpis', 'Opis wpisu', 'technical', (responseMessage) => {
       message = responseMessage;
     }, () => {});
 
     const request = httpTesting.expectOne('http://localhost:3000/api/entry');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ title: 'Pierwszy wpis' });
+    expect(request.request.body).toEqual({
+      title: 'Pierwszy wpis',
+      description: 'Opis wpisu',
+      category: 'technical',
+    });
     expect(request.request.withCredentials).toBe(true);
 
     request.flush({ message: 'Wpis dodano poprawnie' });
@@ -46,8 +50,25 @@ describe('Entry', () => {
 
     const request = httpTesting.expectOne('http://localhost:3000/api/entries/');
     expect(request.request.method).toBe('GET');
-    request.flush({ entries: [{ title: 'Pierwszy wpis' }] });
+    expect(request.request.withCredentials).toBe(true);
+    request.flush({
+      entries: [{
+        userId: 'user-id',
+        title: 'Pierwszy wpis',
+        description: 'Opis wpisu',
+        category: 'technical',
+        status: 'new',
+        createdAt: '2026-10-26T17:50:00.000Z',
+      }],
+    });
 
-    expect(entries).toEqual([{ title: 'Pierwszy wpis' }]);
+    expect(entries).toEqual([{
+      userId: 'user-id',
+      title: 'Pierwszy wpis',
+      description: 'Opis wpisu',
+      category: 'technical',
+      status: 'new',
+      createdAt: '2026-10-26T17:50:00.000Z',
+    }]);
   });
 });

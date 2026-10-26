@@ -1,5 +1,4 @@
-- regenrate w logowaniu
-
-- wygląd
-
--.env
+- działanie
+- crud entries
+- crud userów
+- rola admina

@@ -4,13 +4,28 @@
 
 <p>{{ info() }}</p>
 
-<form>
+<form (ngSubmit)="addEntry()">
   <label>
     Tytuł:
     <input type="text" name="title" id="title" [(ngModel)]="title" />
   </label>
 
-  <button (click)="addEntry()">Dodaj</button>
+  <label>
+    Opis:
+    <textarea name="description" id="description" [(ngModel)]="description"></textarea>
+  </label>
+
+  <label>
+    Kategoria:
+    <select name="category" id="category" [(ngModel)]="category">
+      <option value="technical">Problem techniczny</option>
+      <option value="account">Konto</option>
+      <option value="billing">Płatności</option>
+      <option value="other">Inne</option>
+    </select>
+  </label>
+
+  <button type="submit">Dodaj</button>
 </form>
 
 <p>{{ entryInfo() }}</p>
@@ -19,12 +34,20 @@
   <thead>
     <tr>
       <th>Tytuł</th>
+      <th>Opis</th>
+      <th>Kategoria</th>
+      <th>Status</th>
+      <th>Data wysłania</th>
       <th>Akcje</th>
     </tr>
   </thead>
   <tbody>
     <tr *ngFor="let e of entries()">
       <td>{{e.title}}</td>
+      <td>{{e.description}}</td>
+      <td>{{e.category}}</td>
+      <td>{{e.status}}</td>
+      <td>{{e.createdAt | date:'short'}}</td>
       <td>AKCJE</td>
     </tr>
   </tbody>

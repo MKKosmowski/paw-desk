@@ -1,6 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { AddEntryResponse, EntriesResponse, Entry as EntryData } from '../../models/entry';
+import {
+  AddEntryResponse,
+  EntriesResponse,
+  Entry as EntryData,
+  EntryCategory,
+} from '../../models/entry';
 
 const API_URL = 'http://localhost:3000';
 
@@ -10,11 +15,17 @@ const API_URL = 'http://localhost:3000';
 export class Entry {
   private readonly httpClient = inject(HttpClient);
 
-  addEntry(title: string, onSuccess: (message: string) => void, onError: () => void): void {
+  addEntry(
+    title: string,
+    description: string,
+    category: EntryCategory,
+    onSuccess: (message: string) => void,
+    onError: () => void,
+  ): void {
     this.httpClient
       .post<AddEntryResponse>(
         `${API_URL}/api/entry`,
-        { title },
+        { title, description, category },
         { withCredentials: true },
       )
       .subscribe({
@@ -24,9 +35,11 @@ export class Entry {
   }
 
   getEntries(onSuccess: (entries: EntryData[]) => void, onError: () => void): void {
-    this.httpClient.get<EntriesResponse>(`${API_URL}/api/entries/`).subscribe({
-      next: (response) => onSuccess(response.entries),
-      error: () => onError(),
-    });
+    this.httpClient
+      .get<EntriesResponse>(`${API_URL}/api/entries/`, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.entries),
+        error: () => onError(),
+      });
   }
 }
