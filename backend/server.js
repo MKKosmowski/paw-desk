@@ -49,6 +49,7 @@ const loginRouter = require("./routes/user/login");
 const registrationRouter = require("./routes/user/registration");
 const toolsRouter = require("./routes/tools");
 const securityRouter = require("./routes/security");
+const entriesRouter = require("./routes/entries/router");
 // const {MongoClient} = require("mongodb");
 const {client} = require("./database");
 
@@ -56,6 +57,7 @@ app.use("/api/registration", registrationRouter);
 app.use("/api/", loginRouter);
 app.use("/", toolsRouter);
 app.use("/", securityRouter)
+app.use("/api/", entriesRouter);
 
 const startServer = async () => {
 	try {
