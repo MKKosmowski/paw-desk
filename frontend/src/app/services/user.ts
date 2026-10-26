@@ -1,26 +1,79 @@
-import {inject, Injectable, signal} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import {
+  AuthResponse,
+  LoginData,
+  MessageResponse,
+  RegistrationData,
+  SessionResponse,
+  User as UserData,
+} from '../../models/user';
+
+const API_URL = 'http://localhost:3000';
 
 @Injectable({
   providedIn: 'root',
 })
 export class User {
-  loggedIn = signal<boolean>(false);
-  firstName = "";
-  lastName = "";
-  user: User | null = null;
+  private readonly currentUserSignal = signal<UserData | null>(null);
+  readonly currentUser = this.currentUserSignal.asReadonly();
+  readonly loggedIn = computed(() => this.currentUser() !== null);
 
-  httpClient = inject(HttpClient);
+  private readonly httpClient = inject(HttpClient);
 
-  public login(firstname: string, lastname: string) {
-    this.loggedIn = signal<boolean>(true);
-    this.firstName = firstname
-    this.lastName = lastname
+  login(credentials: LoginData, onSuccess: () => void, onError: (message: string) => void): void {
+    this.httpClient
+      .post<AuthResponse>(`${API_URL}/api/login`, credentials, { withCredentials: true })
+      .subscribe({
+        next: (response) => {
+          this.currentUserSignal.set(response.user);
+          onSuccess();
+        },
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
   }
 
-  public logout(): void {
-    this.firstName = "";
-    this.lastName = "";
-    this.loggedIn.set(false);
+  register(
+    data: RegistrationData,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient.post<MessageResponse>(`${API_URL}/api/registration`, data).subscribe({
+      next: (response) => onSuccess(response.message),
+      error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+    });
+  }
+
+  logout(onSuccess: () => void, onError: () => void): void {
+    this.httpClient
+      .post<MessageResponse>(`${API_URL}/api/logout`, {}, { withCredentials: true })
+      .subscribe({
+        next: () => {
+          this.currentUserSignal.set(null);
+          onSuccess();
+        },
+        error: () => onError(),
+      });
+  }
+
+  checkSession(): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.httpClient
+        .get<SessionResponse>(`${API_URL}/check`, { withCredentials: true })
+        .subscribe({
+          next: (response) => {
+            this.currentUserSignal.set(response.signedIn ? response.user : null);
+            resolve(response.signedIn);
+          },
+          error: () => {
+            this.currentUserSignal.set(null);
+            resolve(false);
+          },
+        });
+    });
+  }
+
+  private getErrorMessage(error: HttpErrorResponse): string {
+    return error.error?.message ?? 'Nieznany błąd';
   }
 }

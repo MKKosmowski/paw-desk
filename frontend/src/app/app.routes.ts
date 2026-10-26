@@ -3,21 +3,17 @@ import { Login } from './pages/login/login';
 import { Signup } from './pages/signup/signup';
 import { Home } from './pages/home/home';
 import { Dashboard } from './pages/dashboard/dashboard';
-import {inject} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {catchError, map, of, throwError} from 'rxjs';
+import { inject } from '@angular/core';
+import { User } from './services/user';
 
 const loginRequire: CanActivateFn = () => {
-  const http = inject(HttpClient);
   const router = inject(Router);
+  const userService = inject(User);
 
-  return http.get("http://localhost:3000/api/me", {withCredentials: true}).pipe(
-    map(() => true),
-    catchError(error => error.status==401
-      ? of(router.createUrlTree(['/login']))
-      : throwError(() => error))
-  )
-}
+  return userService.checkSession().then((signedIn) => (
+    signedIn ? true : router.createUrlTree(['/login'])
+  ));
+};
 
 export const routes: Routes = [
   {

@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { RegistrationData } from '../../../models/user';
+import { User } from '../../services/user';
 
 @Component({
   selector: 'app-signup',
@@ -13,20 +14,26 @@ export class Signup {
   message = signal<string>('');
   messageType = signal<'success' | 'error'>('success');
 
-  constructor(private http: HttpClient) {}
+  constructor(private userService: User) {}
 
   register(form: NgForm) {
-    const values = form.value as User;
+    const values: RegistrationData = {
+      firstname: form.value.firstname ?? '',
+      lastname: form.value.lastname ?? '',
+      login: form.value.login ?? '',
+      password: form.value.password ?? '',
+    };
 
-    this.http.post<any>('http://localhost:3000/api/registration', values).subscribe({
-      next: (res) => {
+    this.userService.register(
+      values,
+      (message) => {
         this.messageType.set('success');
-        this.message.set(res.message);
+        this.message.set(message);
       },
-      error: (res) => {
+      (message) => {
         this.messageType.set('error');
-        this.message.set('Błąd rejestracji: ' + res.error.message);
+        this.message.set(`Błąd rejestracji: ${message}`);
       },
-    });
+    );
   }
 }
