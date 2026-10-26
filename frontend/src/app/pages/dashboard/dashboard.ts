@@ -1,11 +1,10 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { EntriesResponse, Entry } from '../../../models/entry';
+import { Entry as EntryData } from '../../../models/entry';
+import { Entry } from '../../services/entry';
 import { User } from '../../services/user';
-import { MessageResponse } from '../../../models/user';
 
 @Component({
   selector: 'app-dashboard',
@@ -17,12 +16,11 @@ export class Dashboard implements OnInit {
   info = signal<string>('');
   router = inject(Router);
   userService = inject(User);
+  entryService = inject(Entry);
 
   title = '';
   entryInfo = signal<string>('');
-  entries = signal<Entry[]>([]);
-
-  constructor(private httpClient: HttpClient) {}
+  entries = signal<EntryData[]>([]);
 
   ngOnInit() {
     const currentUser = this.userService.currentUser();
@@ -38,25 +36,20 @@ export class Dashboard implements OnInit {
   }
 
   addEntry() {
-    this.httpClient.post<MessageResponse>(
-      'http://localhost:3000/api/entry',
-      { title: this.title },
-      { withCredentials: true },
-    ).subscribe({
-      next: (res) => {
-        this.entryInfo.set(res.message);
+    this.entryService.addEntry(
+      this.title,
+      (message) => {
+        this.entryInfo.set(message);
         this.fetchEntries();
       },
-      error: () => this.entryInfo.set('Błąd dodawania'),
-    });
+      () => this.entryInfo.set('Błąd dodawania'),
+    );
   }
 
   fetchEntries() {
-    this.httpClient.get<EntriesResponse>('http://localhost:3000/api/entries/').subscribe({
-      next: (res) => {
-        this.entries.set(res.entries);
-      },
-      error: () => this.entryInfo.set('Błąd pobierania'),
-    });
+    this.entryService.getEntries(
+      (entries) => this.entries.set(entries),
+      () => this.entryInfo.set('Błąd pobierania'),
+    );
   }
 }
