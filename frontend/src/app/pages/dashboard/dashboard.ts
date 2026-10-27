@@ -23,6 +23,10 @@ export class Dashboard implements OnInit {
   category: EntryCategory = 'other';
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
+  editingEntryId = signal<string | null>(null);
+  editTitle = '';
+  editDescription = '';
+  editCategory: EntryCategory = 'other';
 
   ngOnInit() {
     const currentUser = this.userService.currentUser();
@@ -54,6 +58,52 @@ export class Dashboard implements OnInit {
     this.entryService.getEntries(
       (entries) => this.entries.set(entries),
       () => this.entryInfo.set('Błąd pobierania'),
+    );
+  }
+
+  editEntry(entry: EntryData) {
+    this.editingEntryId.set(entry._id);
+    this.editTitle = entry.title;
+    this.editDescription = entry.description;
+    this.editCategory = entry.category;
+  }
+
+  cancelEdit() {
+    this.editingEntryId.set(null);
+  }
+
+  updateEntry() {
+    const entryId = this.editingEntryId();
+    if (!entryId) {
+      return;
+    }
+
+    this.entryService.updateEntry(
+      entryId,
+      this.editTitle,
+      this.editDescription,
+      this.editCategory,
+      (message) => {
+        this.entryInfo.set(message);
+        this.cancelEdit();
+        this.fetchEntries();
+      },
+      () => this.entryInfo.set('Błąd aktualizacji'),
+    );
+  }
+
+  deleteEntry(id: string) {
+    if (!window.confirm('Czy na pewno chcesz usunąć ten wpis?')) {
+      return;
+    }
+
+    this.entryService.deleteEntry(
+      id,
+      (message) => {
+        this.entryInfo.set(message);
+        this.fetchEntries();
+      },
+      () => this.entryInfo.set('Błąd usuwania'),
     );
   }
 }

@@ -43,12 +43,35 @@
   </thead>
   <tbody>
     <tr *ngFor="let e of entries()">
-      <td>{{e.title}}</td>
-      <td>{{e.description}}</td>
-      <td>{{e.category}}</td>
+      <td *ngIf="editingEntryId() !== e._id">{{e.title}}</td>
+      <td *ngIf="editingEntryId() === e._id">
+        <input type="text" [name]="'edit-title-' + e._id" [(ngModel)]="editTitle" />
+      </td>
+      <td *ngIf="editingEntryId() !== e._id">{{e.description}}</td>
+      <td *ngIf="editingEntryId() === e._id">
+        <textarea [name]="'edit-description-' + e._id" [(ngModel)]="editDescription"></textarea>
+      </td>
+      <td *ngIf="editingEntryId() !== e._id">{{e.category}}</td>
+      <td *ngIf="editingEntryId() === e._id">
+        <select [name]="'edit-category-' + e._id" [(ngModel)]="editCategory">
+          <option value="technical">Problem techniczny</option>
+          <option value="account">Konto</option>
+          <option value="billing">Płatności</option>
+          <option value="other">Inne</option>
+        </select>
+      </td>
       <td>{{e.status}}</td>
       <td>{{e.createdAt | date:'short'}}</td>
-      <td>AKCJE</td>
+      <td>
+        <ng-container *ngIf="editingEntryId() === e._id; else viewActions">
+          <button type="button" (click)="updateEntry()">Zapisz</button>
+          <button type="button" (click)="cancelEdit()">Anuluj</button>
+        </ng-container>
+        <ng-template #viewActions>
+          <button type="button" (click)="editEntry(e)">Edytuj</button>
+          <button type="button" (click)="deleteEntry(e._id)">Usuń</button>
+        </ng-template>
+      </td>
     </tr>
   </tbody>
 </table>

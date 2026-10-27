@@ -1,0 +1,94 @@
+const assert = require("node:assert/strict");
+const test = require("node:test");
+
+const databasePath = require.resolve("../../database");
+const routePath = require.resolve("./entryById");
+let updateFilter;
+let deleteFilter;
+
+require.cache[databasePath] = {
+    id: databasePath,
+    filename: databasePath,
+    loaded: true,
+    exports: {
+        db: {
+            collection: () => ({
+                updateOne: async (filter) => {
+                    updateFilter = filter;
+                    return {matchedCount: 1};
+                },
+                deleteOne: async (filter) => {
+                    deleteFilter = filter;
+                    return {deletedCount: 1};
+                },
+            }),
+        },
+    },
+};
+
+const router = require("./entryById");
+
+function getHandler(method) {
+    const layer = router.stack.find(
+        (item) => item.route?.path === "/entry/:id" && item.route.methods[method],
+    );
+    return layer.route.stack[0].handle;
+}
+
+function createResponse() {
+    return {
+        statusCode: 200,
+        body: null,
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        json(body) {
+            this.body = body;
+            return this;
+        },
+    };
+}
+
+test("updates only the logged-in user's entry", async () => {
+    const response = createResponse();
+    const request = {
+        params: {id: "507f1f77bcf86cd799439011"},
+        body: {title: "New title", description: "New description", category: "account"},
+        session: {userId: "user-id"},
+    };
+
+    await getHandler("put")(request, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(updateFilter.userId, "user-id");
+    assert.equal(updateFilter._id.toString(), request.params.id);
+});
+
+test("deletes only the logged-in user's entry", async () => {
+    const response = createResponse();
+    const request = {
+        params: {id: "507f1f77bcf86cd799439011"},
+        session: {userId: "user-id"},
+    };
+
+    await getHandler("delete")(request, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(deleteFilter.userId, "user-id");
+    assert.equal(deleteFilter._id.toString(), request.params.id);
+});
+
+test("rejects an invalid entry id", async () => {
+    const response = createResponse();
+
+    await getHandler("delete")(
+        {params: {id: "not-an-object-id"}, session: {userId: "user-id"}},
+        response,
+    );
+
+    assert.equal(response.statusCode, 400);
+});
+
+delete require.cache[routePath];
+delete require.cache[databasePath];

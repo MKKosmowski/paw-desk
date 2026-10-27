@@ -42,7 +42,7 @@ describe('Entry', () => {
   });
 
   it('gets entries', () => {
-    let entries: { title: string }[] = [];
+    let entries: { _id: string; title: string }[] = [];
 
     service.getEntries((responseEntries) => {
       entries = responseEntries;
@@ -53,6 +53,7 @@ describe('Entry', () => {
     expect(request.request.withCredentials).toBe(true);
     request.flush({
       entries: [{
+        _id: 'entry-id',
         userId: 'user-id',
         title: 'Pierwszy wpis',
         description: 'Opis wpisu',
@@ -63,6 +64,7 @@ describe('Entry', () => {
     });
 
     expect(entries).toEqual([{
+      _id: 'entry-id',
       userId: 'user-id',
       title: 'Pierwszy wpis',
       description: 'Opis wpisu',
@@ -70,5 +72,53 @@ describe('Entry', () => {
       status: 'new',
       createdAt: '2026-10-26T17:50:00.000Z',
     }]);
+  });
+
+  it('updates an entry', () => {
+    let message = '';
+
+    service.updateEntry(
+      'entry-id',
+      'Zmieniony tytuł',
+      'Zmieniony opis',
+      'account',
+      (responseMessage) => {
+        message = responseMessage;
+      },
+      () => {},
+    );
+
+    const request = httpTesting.expectOne('http://localhost:3000/api/entry/entry-id');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      title: 'Zmieniony tytuł',
+      description: 'Zmieniony opis',
+      category: 'account',
+    });
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({ message: 'Wpis zaktualizowano poprawnie' });
+
+    expect(message).toBe('Wpis zaktualizowano poprawnie');
+  });
+
+  it('deletes an entry', () => {
+    let message = '';
+
+    service.deleteEntry(
+      'entry-id',
+      (responseMessage) => {
+        message = responseMessage;
+      },
+      () => {},
+    );
+
+    const request = httpTesting.expectOne('http://localhost:3000/api/entry/entry-id');
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({ message: 'Wpis usunięto poprawnie' });
+
+    expect(message).toBe('Wpis usunięto poprawnie');
   });
 });
