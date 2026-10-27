@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -10,6 +10,8 @@ import {
 } from '../../../models/entry';
 import { Entry } from '../../services/entry';
 import { User } from '../../services/user';
+
+type ModalType = 'add-entry' | 'edit-entry' | 'add-message' | 'delete-entry' | null;
 
 @Component({
   selector: 'app-dashboard',
@@ -41,6 +43,9 @@ export class Dashboard implements OnInit {
   messages = signal<EntryMessage[]>([]);
   messageContent = '';
   closeMessage = false;
+  activeModal = signal<ModalType>(null);
+  pendingDeleteEntry = signal<EntryData | null>(null);
+  entryInfoIsError = computed(() => this.entryInfo().startsWith('Błąd'));
 
   ngOnInit() {
     const currentUser = this.userService.currentUser();
@@ -63,6 +68,7 @@ export class Dashboard implements OnInit {
       this.status,
       (message) => {
         this.entryInfo.set(message);
+        this.closeModal();
         this.fetchEntries();
       },
       () => this.entryInfo.set('Błąd dodawania'),
@@ -82,10 +88,12 @@ export class Dashboard implements OnInit {
     this.editDescription = entry.description;
     this.editCategory = entry.category;
     this.editStatus = entry.status;
+    this.activeModal.set('edit-entry');
   }
 
   cancelEdit() {
     this.editingEntryId.set(null);
+    this.closeModal();
   }
 
   updateEntry() {
@@ -109,15 +117,22 @@ export class Dashboard implements OnInit {
     );
   }
 
-  deleteEntry(id: string) {
-    if (!window.confirm('Czy na pewno chcesz usunąć ten wpis?')) {
+  requestDeleteEntry(entry: EntryData) {
+    this.pendingDeleteEntry.set(entry);
+    this.activeModal.set('delete-entry');
+  }
+
+  confirmDeleteEntry() {
+    const entry = this.pendingDeleteEntry();
+    if (!entry) {
       return;
     }
 
     this.entryService.deleteEntry(
-      id,
+      entry._id,
       (message) => {
         this.entryInfo.set(message);
+        this.closeModal();
         this.fetchEntries();
       },
       () => this.entryInfo.set('Błąd usuwania'),
@@ -155,6 +170,7 @@ export class Dashboard implements OnInit {
       this.closeMessage,
       (message) => {
         this.entryInfo.set(message);
+        this.closeModal();
         this.messageContent = '';
         this.closeMessage = false;
         this.fetchEntries();
@@ -162,5 +178,49 @@ export class Dashboard implements OnInit {
       },
       () => this.entryInfo.set('Błąd dodawania wiadomości'),
     );
+  }
+
+  openAddEntryModal() {
+    this.title = '';
+    this.description = '';
+    this.category = 'other';
+    this.status = 'in_progress';
+    this.activeModal.set('add-entry');
+  }
+
+  openMessageModal() {
+    this.messageContent = '';
+    this.closeMessage = false;
+    this.activeModal.set('add-message');
+  }
+
+  closeModal() {
+    this.activeModal.set(null);
+    this.pendingDeleteEntry.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  handleEscape() {
+    if (!this.activeModal()) {
+      return;
+    }
+
+    this.editingEntryId.set(null);
+    this.closeModal();
+  }
+
+  categoryLabel(category: EntryCategory): string {
+    const labels: Record<EntryCategory, string> = {
+      technical: 'Problem techniczny',
+      account: 'Konto',
+      billing: 'Płatności',
+      other: 'Inne',
+    };
+
+    return labels[category];
+  }
+
+  statusLabel(status: EntryStatus): string {
+    return status === 'in_progress' ? 'W toku' : 'Zamknięty';
   }
 }
