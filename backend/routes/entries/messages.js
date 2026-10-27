@@ -24,7 +24,23 @@ router.get("/entry/:id/messages", async (req, res) => {
             .sort({createdAt: 1})
             .toArray();
 
-        return res.status(200).json({messages});
+        const messagesWithAuthors = await Promise.all(
+            messages.map(async (message) => {
+                const userId = ObjectId.isValid(message.userId)
+                    ? new ObjectId(message.userId)
+                    : message.userId;
+                const author = await db.collection("users").findOne({_id: userId});
+                const authorName = author
+                    ? [author.firstname, author.lastname].filter(Boolean).join(" ") ||
+                      author.login ||
+                      "Nieznany użytkownik"
+                    : "Nieznany użytkownik";
+
+                return {...message, authorName};
+            }),
+        );
+
+        return res.status(200).json({messages: messagesWithAuthors});
     } catch (err) {
         console.error(err);
         return res.status(500).json({message: "Błąd pobierania wiadomości"});

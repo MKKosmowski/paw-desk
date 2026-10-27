@@ -47,7 +47,7 @@
               <span class="entry-category">{{ categoryLabel(entry.category) }}</span>
               <span
                 class="entry-status"
-                [class.entry-status--in-progress]="entry.status === 'in_progress'"
+                [class.entry-status--in-progress]="entry.status !== 'closed'"
                 [class.entry-status--closed]="entry.status === 'closed'"
               >
                 <span class="entry-status__dot" aria-hidden="true"></span>
@@ -100,7 +100,7 @@
               <h4 [id]="'messages-title-' + entry._id">Wiadomości</h4>
             </div>
             <button
-              *ngIf="entry.status === 'in_progress'"
+              *ngIf="entry.status !== 'closed'"
               class="btn btn-primary"
               type="button"
               (click)="openMessageModal()"
@@ -111,12 +111,12 @@
 
           <div *ngIf="messages().length; else noMessages" class="message-list">
             <div *ngFor="let message of messages()" class="message-item">
-              <div class="message-avatar" aria-hidden="true">
-                {{ message.isEntryAuthor ? 'A' : 'U' }}
+                  <div class="message-avatar" aria-hidden="true">
+                    {{ message.authorName.charAt(0) }}
               </div>
               <div class="message-item__content">
                 <div class="message-item__meta">
-                  <strong>{{ message.isEntryAuthor ? 'Autor wpisu' : 'Użytkownik' }}</strong>
+                  <strong>{{ message.authorName }}</strong>
                   <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'d MMM y, HH:mm' }}</time>
                 </div>
                 <p>{{ message.content }}</p>
@@ -181,12 +181,8 @@
                 <option value="other">Inne</option>
               </select>
             </div>
-            <div class="col-sm-6">
-              <label class="form-label" for="status">Status</label>
-              <select class="form-select" name="status" id="status" [(ngModel)]="status">
-                <option value="in_progress">W toku</option>
-                <option value="closed">Zamknięty</option>
-              </select>
+            <div class="col-sm-6 d-flex align-items-end">
+              <span class="entry-status entry-status--in-progress">Status: Otwarty</span>
             </div>
           </div>
         </div>
@@ -232,7 +228,7 @@
             <div class="col-sm-6">
               <label class="form-label" for="edit-status">Status</label>
               <select class="form-select" name="edit-status" id="edit-status" [(ngModel)]="editStatus">
-                <option value="in_progress">W toku</option>
+                <option value="open">Otwarty</option>
                 <option value="closed">Zamknięty</option>
               </select>
             </div>

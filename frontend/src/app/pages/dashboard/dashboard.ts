@@ -28,14 +28,13 @@ export class Dashboard implements OnInit {
   title = '';
   description = '';
   category: EntryCategory = 'other';
-  status: EntryStatus = 'in_progress';
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
   editingEntryId = signal<string | null>(null);
   editTitle = '';
   editDescription = '';
   editCategory: EntryCategory = 'other';
-  editStatus: EntryStatus = 'in_progress';
+  editStatus: EntryStatus = 'open';
   selectedEntryId = signal<string | null>(null);
   selectedEntry = computed(() =>
     this.entries().find((entry) => entry._id === this.selectedEntryId()) ?? null,
@@ -65,7 +64,6 @@ export class Dashboard implements OnInit {
       this.title,
       this.description,
       this.category,
-      this.status,
       (message) => {
         this.entryInfo.set(message);
         this.closeModal();
@@ -87,7 +85,7 @@ export class Dashboard implements OnInit {
     this.editTitle = entry.title;
     this.editDescription = entry.description;
     this.editCategory = entry.category;
-    this.editStatus = entry.status;
+    this.editStatus = entry.status === 'closed' ? 'closed' : 'open';
     this.activeModal.set('edit-entry');
   }
 
@@ -184,7 +182,6 @@ export class Dashboard implements OnInit {
     this.title = '';
     this.description = '';
     this.category = 'other';
-    this.status = 'in_progress';
     this.activeModal.set('add-entry');
   }
 
@@ -221,6 +218,6 @@ export class Dashboard implements OnInit {
   }
 
   statusLabel(status: EntryStatus): string {
-    return status === 'in_progress' ? 'W toku' : 'Zamknięty';
+    return status === 'closed' ? 'Zamknięty' : 'Otwarty';
   }
 }

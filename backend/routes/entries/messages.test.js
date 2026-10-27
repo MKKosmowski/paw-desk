@@ -5,6 +5,7 @@ const databasePath = require.resolve("../../database");
 const routePath = require.resolve("./messages");
 let insertedMessage;
 let entryUpdate;
+let requestedUserId;
 let foundEntry = {
     _id: "507f1f77bcf86cd799439011",
     userId: "entry-owner",
@@ -28,13 +29,31 @@ require.cache[databasePath] = {
                     };
                 }
 
+                if (name === "users") {
+                    return {
+                        findOne: async (filter) => {
+                            requestedUserId = filter._id.toString();
+                            return {
+                                _id: filter._id,
+                                firstname: "Jan",
+                                lastname: "Kowalski",
+                                login: "jan",
+                            };
+                        },
+                    };
+                }
+
                 return {
                     insertOne: async (message) => {
                         insertedMessage = message;
                     },
                     find: (filter) => ({
                         sort: () => ({
-                            toArray: async () => [{...filter, content: "Odpowiedź"}],
+                            toArray: async () => [{
+                                ...filter,
+                                userId: "another-user",
+                                content: "Odpowiedź",
+                            }],
                         }),
                     }),
                 };
@@ -125,6 +144,8 @@ test("gets messages for an entry without filtering by the current user", async (
 
     assert.equal(response.statusCode, 200);
     assert.equal(response.body.messages[0].entryId.toString(), "507f1f77bcf86cd799439011");
+    assert.equal(response.body.messages[0].authorName, "Jan Kowalski");
+    assert.equal(requestedUserId, "another-user");
 });
 
 test("rejects an invalid entry id", async () => {

@@ -27,7 +27,6 @@ describe('Entry', () => {
       'Pierwszy wpis',
       'Opis wpisu',
       'technical',
-      'in_progress',
       (responseMessage) => {
         message = responseMessage;
       },
@@ -40,7 +39,6 @@ describe('Entry', () => {
       title: 'Pierwszy wpis',
       description: 'Opis wpisu',
       category: 'technical',
-      status: 'in_progress',
     });
     expect(request.request.withCredentials).toBe(true);
 
@@ -66,7 +64,7 @@ describe('Entry', () => {
         title: 'Pierwszy wpis',
         description: 'Opis wpisu',
         category: 'technical',
-        status: 'in_progress',
+        status: 'open',
         createdAt: '2026-10-26T17:50:00.000Z',
       }],
     });
@@ -77,7 +75,7 @@ describe('Entry', () => {
       title: 'Pierwszy wpis',
       description: 'Opis wpisu',
       category: 'technical',
-      status: 'in_progress',
+      status: 'open',
       createdAt: '2026-10-26T17:50:00.000Z',
     }]);
   });

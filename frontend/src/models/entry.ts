@@ -1,5 +1,5 @@
 export type EntryCategory = 'technical' | 'account' | 'billing' | 'other';
-export type EntryStatus = 'in_progress' | 'closed';
+export type EntryStatus = 'open' | 'closed';
 
 export interface Entry {
   _id: string;
@@ -30,6 +30,7 @@ export interface EntryMessage {
   userId: string;
   content: string;
   isEntryAuthor: boolean;
+  authorName: string;
   createdAt: string;
 }
 

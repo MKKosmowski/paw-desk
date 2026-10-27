@@ -10,7 +10,7 @@ router.put('/entry/:id', async (req, res) => {
         return res.status(400).json({message: "Nieprawidłowy identyfikator wpisu"});
     }
 
-    if (!["in_progress", "closed"].includes(req.body?.status)) {
+    if (!["open", "in_progress", "closed"].includes(req.body?.status)) {
         return res.status(400).json({message: "Nieprawidłowy status wpisu"});
     }
 

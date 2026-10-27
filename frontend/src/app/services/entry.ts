@@ -23,14 +23,13 @@ export class Entry {
     title: string,
     description: string,
     category: EntryCategory,
-    status: EntryStatus,
     onSuccess: (message: string) => void,
     onError: () => void,
   ): void {
     this.httpClient
       .post<AddEntryResponse>(
         `${API_URL}/api/entry`,
-        { title, description, category, status },
+        { title, description, category },
         { withCredentials: true },
       )
       .subscribe({
