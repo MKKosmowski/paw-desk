@@ -10,6 +10,10 @@ router.put('/entry/:id', async (req, res) => {
         return res.status(400).json({message: "Nieprawidłowy identyfikator wpisu"});
     }
 
+    if (!["in_progress", "closed"].includes(req.body?.status)) {
+        return res.status(400).json({message: "Nieprawidłowy status wpisu"});
+    }
+
     const entryData = validateEntryData(req.body);
     if (entryData.message) {
         return res.status(400).json(entryData);
@@ -18,7 +22,7 @@ router.put('/entry/:id', async (req, res) => {
     try {
         const result = await db.collection("entry").updateOne(
             {_id: new ObjectId(req.params.id), userId: req.session.userId},
-            {$set: {...entryData, updatedAt: new Date()}},
+            {$set: {...entryData, status: req.body.status, updatedAt: new Date()}},
         );
 
         if (result.matchedCount === 0) {

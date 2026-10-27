@@ -1,5 +1,5 @@
 export type EntryCategory = 'technical' | 'account' | 'billing' | 'other';
-export type EntryStatus = 'new' | 'in_progress' | 'closed';
+export type EntryStatus = 'in_progress' | 'closed';
 
 export interface Entry {
   _id: string;
@@ -22,4 +22,17 @@ export interface EntryMutationResponse {
 
 export interface EntriesResponse {
   entries: Entry[];
+}
+
+export interface EntryMessage {
+  _id: string;
+  entryId: string;
+  userId: string;
+  content: string;
+  isEntryAuthor: boolean;
+  createdAt: string;
+}
+
+export interface MessagesResponse {
+  messages: EntryMessage[];
 }

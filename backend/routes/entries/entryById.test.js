@@ -4,6 +4,7 @@ const test = require("node:test");
 const databasePath = require.resolve("../../database");
 const routePath = require.resolve("./entryById");
 let updateFilter;
+let updateData;
 let deleteFilter;
 
 require.cache[databasePath] = {
@@ -13,8 +14,9 @@ require.cache[databasePath] = {
     exports: {
         db: {
             collection: () => ({
-                updateOne: async (filter) => {
+                updateOne: async (filter, update) => {
                     updateFilter = filter;
+                    updateData = update;
                     return {matchedCount: 1};
                 },
                 deleteOne: async (filter) => {
@@ -54,7 +56,12 @@ test("updates only the logged-in user's entry", async () => {
     const response = createResponse();
     const request = {
         params: {id: "507f1f77bcf86cd799439011"},
-        body: {title: "New title", description: "New description", category: "account"},
+        body: {
+            title: "New title",
+            description: "New description",
+            category: "account",
+            status: "closed",
+        },
         session: {userId: "user-id"},
     };
 
@@ -63,6 +70,7 @@ test("updates only the logged-in user's entry", async () => {
     assert.equal(response.statusCode, 200);
     assert.equal(updateFilter.userId, "user-id");
     assert.equal(updateFilter._id.toString(), request.params.id);
+    assert.equal(updateData.$set.status, "closed");
 });
 
 test("deletes only the logged-in user's entry", async () => {

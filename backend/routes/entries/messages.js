@@ -1,0 +1,85 @@
+const express = require("express");
+const {ObjectId} = require("mongodb");
+const {db} = require("../../database");
+const validateMessageData = require("./messageValidation");
+
+const router = express.Router();
+
+router.get("/entry/:id/messages", async (req, res) => {
+    if (!ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({message: "Nieprawidłowy identyfikator wpisu"});
+    }
+
+    const entryId = new ObjectId(req.params.id);
+
+    try {
+        const entry = await db.collection("entry").findOne({_id: entryId});
+        if (!entry) {
+            return res.status(404).json({message: "Nie znaleziono wpisu"});
+        }
+
+        const messages = await db
+            .collection("messages")
+            .find({entryId})
+            .sort({createdAt: 1})
+            .toArray();
+
+        return res.status(200).json({messages});
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({message: "Błąd pobierania wiadomości"});
+    }
+});
+
+router.post("/entry/:id/messages", async (req, res) => {
+    if (!ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({message: "Nieprawidłowy identyfikator wpisu"});
+    }
+
+    const messageData = validateMessageData(req.body);
+    if (messageData.message) {
+        return res.status(400).json(messageData);
+    }
+
+    const entryId = new ObjectId(req.params.id);
+
+    try {
+        const entry = await db.collection("entry").findOne({_id: entryId});
+        if (!entry) {
+            return res.status(404).json({message: "Nie znaleziono wpisu"});
+        }
+
+        if (entry.status === "closed") {
+            return res.status(400).json({message: "Wpis jest już zamknięty"});
+        }
+
+        await db.collection("messages").insertOne({
+            entryId,
+            userId: req.session.userId,
+            content: messageData.content,
+            isEntryAuthor: String(entry.userId) === String(req.session.userId),
+            createdAt: new Date(),
+        });
+
+        if (messageData.closeEntry) {
+            await db.collection("entry").updateOne(
+                {_id: entryId, status: {$ne: "closed"}},
+                {
+                    $set: {
+                        status: "closed",
+                        closedAt: new Date(),
+                        closedBy: req.session.userId,
+                        updatedAt: new Date(),
+                    },
+                },
+            );
+        }
+
+        return res.status(201).json({message: "Wiadomość dodano poprawnie"});
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({message: "Błąd dodawania wiadomości"});
+    }
+});
+
+module.exports = router;

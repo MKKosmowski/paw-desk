@@ -25,6 +25,14 @@
     </select>
   </label>
 
+  <label>
+    Status:
+    <select name="status" id="status" [(ngModel)]="status">
+      <option value="in_progress">W toku</option>
+      <option value="closed">Zamknięty</option>
+    </select>
+  </label>
+
   <button type="submit">Dodaj</button>
 </form>
 
@@ -60,9 +68,21 @@
           <option value="other">Inne</option>
         </select>
       </td>
-      <td>{{e.status}}</td>
+      <td *ngIf="editingEntryId() !== e._id">
+        {{e.status === 'in_progress' ? 'W toku' : 'Zamknięty'}}
+      </td>
+      <td *ngIf="editingEntryId() === e._id">
+        <select [name]="'edit-status-' + e._id" [(ngModel)]="editStatus">
+          <option value="in_progress">W toku</option>
+          <option value="closed">Zamknięty</option>
+        </select>
+      </td>
       <td>{{e.createdAt | date:'short'}}</td>
       <td>
+        <button type="button" (click)="toggleMessages(e._id)">
+          {{selectedEntryId() === e._id ? 'Ukryj wiadomości' : 'Pokaż wiadomości'}}
+        </button>
+        <ng-container *ngIf="e.userId === userService.currentUser()?.id">
         <ng-container *ngIf="editingEntryId() === e._id; else viewActions">
           <button type="button" (click)="updateEntry()">Zapisz</button>
           <button type="button" (click)="cancelEdit()">Anuluj</button>
@@ -71,7 +91,45 @@
           <button type="button" (click)="editEntry(e)">Edytuj</button>
           <button type="button" (click)="deleteEntry(e._id)">Usuń</button>
         </ng-template>
+        </ng-container>
       </td>
     </tr>
   </tbody>
 </table>
+
+<section *ngIf="selectedEntry() as entry">
+  <h3>Wiadomości: {{entry.title}}</h3>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Autor</th>
+        <th>Treść</th>
+        <th>Data</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let message of messages()">
+        <td>{{message.isEntryAuthor ? 'Autor wpisu' : 'Użytkownik'}}</td>
+        <td>{{message.content}}</td>
+        <td>{{message.createdAt | date:'short'}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <form *ngIf="entry.status === 'in_progress'" (ngSubmit)="addMessage()">
+    <label>
+      Wiadomość:
+      <textarea name="message-content" [(ngModel)]="messageContent"></textarea>
+    </label>
+
+    <label>
+      <input type="checkbox" name="close-message" [(ngModel)]="closeMessage" />
+      Zamknij wpis
+    </label>
+
+    <button type="submit">Dodaj wiadomość</button>
+  </form>
+
+  <p *ngIf="entry.status === 'closed'">Ten wpis jest zamknięty.</p>
+</section>

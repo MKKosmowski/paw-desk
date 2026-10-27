@@ -23,9 +23,16 @@ describe('Entry', () => {
   it('adds an entry', () => {
     let message = '';
 
-    service.addEntry('Pierwszy wpis', 'Opis wpisu', 'technical', (responseMessage) => {
-      message = responseMessage;
-    }, () => {});
+    service.addEntry(
+      'Pierwszy wpis',
+      'Opis wpisu',
+      'technical',
+      'in_progress',
+      (responseMessage) => {
+        message = responseMessage;
+      },
+      () => {},
+    );
 
     const request = httpTesting.expectOne('http://localhost:3000/api/entry');
     expect(request.request.method).toBe('POST');
@@ -33,6 +40,7 @@ describe('Entry', () => {
       title: 'Pierwszy wpis',
       description: 'Opis wpisu',
       category: 'technical',
+      status: 'in_progress',
     });
     expect(request.request.withCredentials).toBe(true);
 
@@ -58,7 +66,7 @@ describe('Entry', () => {
         title: 'Pierwszy wpis',
         description: 'Opis wpisu',
         category: 'technical',
-        status: 'new',
+        status: 'in_progress',
         createdAt: '2026-10-26T17:50:00.000Z',
       }],
     });
@@ -69,7 +77,7 @@ describe('Entry', () => {
       title: 'Pierwszy wpis',
       description: 'Opis wpisu',
       category: 'technical',
-      status: 'new',
+      status: 'in_progress',
       createdAt: '2026-10-26T17:50:00.000Z',
     }]);
   });
@@ -82,6 +90,7 @@ describe('Entry', () => {
       'Zmieniony tytuł',
       'Zmieniony opis',
       'account',
+      'closed',
       (responseMessage) => {
         message = responseMessage;
       },
@@ -94,6 +103,7 @@ describe('Entry', () => {
       title: 'Zmieniony tytuł',
       description: 'Zmieniony opis',
       category: 'account',
+      status: 'closed',
     });
     expect(request.request.withCredentials).toBe(true);
 
@@ -120,5 +130,51 @@ describe('Entry', () => {
     request.flush({ message: 'Wpis usunięto poprawnie' });
 
     expect(message).toBe('Wpis usunięto poprawnie');
+  });
+
+  it('gets messages for an entry', () => {
+    let messages: { content: string }[] = [];
+
+    service.getMessages('entry-id', (responseMessages) => {
+      messages = responseMessages;
+    }, () => {});
+
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/entry/entry-id/messages',
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({messages: [{content: 'Rozwiązanie'}]});
+
+    expect(messages).toEqual([{content: 'Rozwiązanie'}]);
+  });
+
+  it('adds a message to an entry', () => {
+    let message = '';
+
+    service.addMessage(
+      'entry-id',
+      'Rozwiązanie',
+      true,
+      (responseMessage) => {
+        message = responseMessage;
+      },
+      () => {},
+    );
+
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/entry/entry-id/messages',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      content: 'Rozwiązanie',
+      closeEntry: true,
+    });
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({message: 'Wiadomość dodano poprawnie'});
+
+    expect(message).toBe('Wiadomość dodano poprawnie');
   });
 });
