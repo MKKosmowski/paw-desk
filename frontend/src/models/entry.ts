@@ -1,4 +1,15 @@
-export type EntryCategory = 'technical' | 'account' | 'billing' | 'other';
+export type EntryCategory =
+  | 'kotlin'
+  | 'xaml'
+  | 'angular'
+  | 'express'
+  | 'wpf'
+  | 'csharp'
+  | 'theory'
+  | 'technical'
+  | 'account'
+  | 'billing'
+  | 'other';
 export type EntryStatus = 'open' | 'closed';
 
 export interface Entry {

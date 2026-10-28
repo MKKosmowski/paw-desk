@@ -104,6 +104,30 @@ test("adds a message and closes the entry when requested", async () => {
     assert.equal(entryUpdate.update.$set.status, "closed");
 });
 
+test("rejects closing an entry when the current user is not the owner", async () => {
+    foundEntry = {
+        _id: "507f1f77bcf86cd799439011",
+        userId: "entry-owner",
+        status: "in_progress",
+    };
+    insertedMessage = undefined;
+    entryUpdate = undefined;
+    const response = createResponse();
+
+    await getHandler("post")(
+        {
+            params: {id: "507f1f77bcf86cd799439011"},
+            body: {content: "Nie mogę zamknąć wpisu", closeEntry: true},
+            session: {userId: "another-user"},
+        },
+        response,
+    );
+
+    assert.equal(response.statusCode, 403);
+    assert.equal(insertedMessage, undefined);
+    assert.equal(entryUpdate, undefined);
+});
+
 test("does not add a message to a closed entry", async () => {
     foundEntry = {
         _id: "507f1f77bcf86cd799439011",

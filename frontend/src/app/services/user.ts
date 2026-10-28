@@ -9,7 +9,7 @@ import {
   User as UserData,
 } from '../../models/user';
 
-const API_URL = 'http://localhost:3000';
+const API_URL = `http://${window.location.hostname}:3000`;
 
 @Injectable({
   providedIn: 'root',

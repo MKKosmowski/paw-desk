@@ -1,4 +1,16 @@
-const categories = ["technical", "account", "billing", "other"];
+const categories = [
+    "kotlin",
+    "xaml",
+    "angular",
+    "express",
+    "wpf",
+    "csharp",
+    "theory",
+    "technical",
+    "account",
+    "billing",
+    "other",
+];
 
 function validateEntryData(body) {
     const title = body?.title;
@@ -17,14 +29,15 @@ function validateEntryData(body) {
         return {message: "Opis wpisu musi być podany"};
     }
 
-    if (typeof category !== "string" || !categories.includes(category.trim())) {
+    const normalizedCategory = typeof category === "string" ? category.trim().toLowerCase() : "";
+    if (!categories.includes(normalizedCategory)) {
         return {message: "Nieprawidłowa kategoria wpisu"};
     }
 
     return {
         title: title.trim(),
         description: description.trim(),
-        category: category.trim(),
+        category: normalizedCategory,
     };
 }
 

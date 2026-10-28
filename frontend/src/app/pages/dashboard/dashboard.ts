@@ -27,13 +27,13 @@ export class Dashboard implements OnInit {
 
   title = '';
   description = '';
-  category: EntryCategory = 'other';
+  category: EntryCategory = 'angular';
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
   editingEntryId = signal<string | null>(null);
   editTitle = '';
   editDescription = '';
-  editCategory: EntryCategory = 'other';
+  editCategory: EntryCategory = 'angular';
   editStatus: EntryStatus = 'open';
   selectedEntryId = signal<string | null>(null);
   selectedEntry = computed(() =>
@@ -162,10 +162,12 @@ export class Dashboard implements OnInit {
       return;
     }
 
+    const shouldCloseEntry = this.canCloseEntry() && this.closeMessage;
+
     this.entryService.addMessage(
       entryId,
       this.messageContent,
-      this.closeMessage,
+      shouldCloseEntry,
       (message) => {
         this.entryInfo.set(message);
         this.closeModal();
@@ -185,10 +187,51 @@ export class Dashboard implements OnInit {
     this.activeModal.set('add-entry');
   }
 
-  openMessageModal() {
+  openMessageModal(entry?: EntryData) {
+    const entryId = entry ? entry._id : this.selectedEntryId();
+    if (!entryId) {
+      return;
+    }
+
+    this.selectedEntryId.set(entryId);
+    if (entry) {
+      this.fetchMessages(entryId);
+    }
+
     this.messageContent = '';
     this.closeMessage = false;
     this.activeModal.set('add-message');
+  }
+
+  canManageEntry(entry: EntryData | null | undefined): boolean {
+    return !!entry && entry.userId === this.userService.currentUser()?.id;
+  }
+
+  canCloseEntry(): boolean {
+    const entry = this.selectedEntry();
+    return this.canManageEntry(entry) && !!entry && entry.status !== 'closed';
+  }
+
+  closeEntry(entry: EntryData) {
+    if (!this.canManageEntry(entry)) {
+      return;
+    }
+
+    this.entryService.updateEntry(
+      entry._id,
+      entry.title,
+      entry.description,
+      entry.category,
+      'closed',
+      (message) => {
+        this.entryInfo.set(message);
+        this.fetchEntries();
+        if (this.selectedEntryId() === entry._id) {
+          this.fetchMessages(entry._id);
+        }
+      },
+      () => this.entryInfo.set('Błąd zamykania zgłoszenia'),
+    );
   }
 
   closeModal() {
@@ -208,6 +251,13 @@ export class Dashboard implements OnInit {
 
   categoryLabel(category: EntryCategory): string {
     const labels: Record<EntryCategory, string> = {
+      kotlin: 'Kotlin',
+      xaml: 'XAML',
+      angular: 'Angular',
+      express: 'Express',
+      wpf: 'WPF',
+      csharp: 'C#',
+      theory: 'Teoria',
       technical: 'Problem techniczny',
       account: 'Konto',
       billing: 'Płatności',

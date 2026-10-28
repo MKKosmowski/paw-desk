@@ -11,7 +11,7 @@ import {
   MessagesResponse,
 } from '../../models/entry';
 
-const API_URL = 'http://localhost:3000';
+const API_URL = `http://${window.location.hostname}:3000`;
 
 @Injectable({
   providedIn: 'root',

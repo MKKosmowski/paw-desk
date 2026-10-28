@@ -8,12 +8,9 @@
       </p>
     </div>
     <div class="dashboard-heading__actions">
-      <button class="btn btn-primary dashboard-new-button" type="button" (click)="openAddEntryModal()">
+      <button class="btn dashboard-action-button dashboard-action-button--primary dashboard-new-button" type="button" (click)="openAddEntryModal()">
         <span aria-hidden="true">+</span>
         Nowe zgłoszenie
-      </button>
-      <button class="btn btn-light dashboard-logout-button" type="button" (click)="logout()">
-        Wyloguj
       </button>
     </div>
   </section>
@@ -63,26 +60,45 @@
           <p class="entry-description">{{ entry.description }}</p>
 
           <div class="entry-card__footer">
-            <button
-              class="btn btn-link entry-messages-button"
-              type="button"
-              [attr.aria-expanded]="selectedEntryId() === entry._id"
-              (click)="toggleMessages(entry._id)"
-            >
-              <span aria-hidden="true">▤</span>
-              {{ selectedEntryId() === entry._id ? 'Ukryj wiadomości' : 'Pokaż wiadomości' }}
-              <span
-                class="entry-messages-button__arrow"
-                [class.is-open]="selectedEntryId() === entry._id"
-                aria-hidden="true"
-              ></span>
-            </button>
+            <div class="entry-card__primary-actions">
+              <button
+                *ngIf="entry.status !== 'closed'"
+                class="btn dashboard-action-button dashboard-action-button--primary"
+                type="button"
+                (click)="openMessageModal(entry)"
+              >
+                Dodaj wiadomość
+              </button>
 
-            <div *ngIf="entry.userId === userService.currentUser()?.id" class="entry-actions">
-              <button class="btn btn-outline-secondary" type="button" (click)="editEntry(entry)">
+              <button
+                class="btn entry-messages-button"
+                type="button"
+                [attr.aria-expanded]="selectedEntryId() === entry._id"
+                (click)="toggleMessages(entry._id)"
+              >
+                <span aria-hidden="true">▤</span>
+                {{ selectedEntryId() === entry._id ? 'Ukryj wiadomości' : 'Pokaż wiadomości' }}
+                <span
+                  class="entry-messages-button__arrow"
+                  [class.is-open]="selectedEntryId() === entry._id"
+                  aria-hidden="true"
+                ></span>
+              </button>
+            </div>
+
+            <div *ngIf="canManageEntry(entry)" class="entry-actions">
+              <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="editEntry(entry)">
                 Edytuj
               </button>
-              <button class="btn btn-outline-danger" type="button" (click)="requestDeleteEntry(entry)">
+              <button
+                *ngIf="entry.status !== 'closed'"
+                class="btn dashboard-action-button dashboard-action-button--success"
+                type="button"
+                (click)="closeEntry(entry)"
+              >
+                Zamknij
+              </button>
+              <button class="btn dashboard-action-button dashboard-action-button--danger" type="button" (click)="requestDeleteEntry(entry)">
                 Usuń
               </button>
             </div>
@@ -101,9 +117,9 @@
             </div>
             <button
               *ngIf="entry.status !== 'closed'"
-              class="btn btn-primary"
+              class="btn dashboard-action-button dashboard-action-button--primary"
               type="button"
-              (click)="openMessageModal()"
+              (click)="openMessageModal(entry)"
             >
               Dodaj wiadomość
             </button>
@@ -143,7 +159,7 @@
         <div class="empty-state__icon" aria-hidden="true">✦</div>
         <h3>Nie masz jeszcze żadnych zgłoszeń</h3>
         <p>Opisz swój problem, a zespół wsparcia pomoże Ci go rozwiązać.</p>
-        <button class="btn btn-primary" type="button" (click)="openAddEntryModal()">
+        <button class="btn dashboard-action-button dashboard-action-button--primary" type="button" (click)="openAddEntryModal()">
           Dodaj pierwsze zgłoszenie
         </button>
       </div>
@@ -175,10 +191,13 @@
             <div class="col-sm-6">
               <label class="form-label" for="category">Kategoria</label>
               <select class="form-select" name="category" id="category" [(ngModel)]="category">
-                <option value="technical">Problem techniczny</option>
-                <option value="account">Konto</option>
-                <option value="billing">Płatności</option>
-                <option value="other">Inne</option>
+                <option value="kotlin">Kotlin</option>
+                <option value="xaml">XAML</option>
+                <option value="angular">Angular</option>
+                <option value="express">Express</option>
+                <option value="wpf">WPF</option>
+                <option value="csharp">C#</option>
+                <option value="theory">Teoria</option>
               </select>
             </div>
             <div class="col-sm-6 d-flex align-items-end">
@@ -219,10 +238,13 @@
             <div class="col-sm-6">
               <label class="form-label" for="edit-category">Kategoria</label>
               <select class="form-select" name="edit-category" id="edit-category" [(ngModel)]="editCategory">
-                <option value="technical">Problem techniczny</option>
-                <option value="account">Konto</option>
-                <option value="billing">Płatności</option>
-                <option value="other">Inne</option>
+                <option value="kotlin">Kotlin</option>
+                <option value="xaml">XAML</option>
+                <option value="angular">Angular</option>
+                <option value="express">Express</option>
+                <option value="wpf">WPF</option>
+                <option value="csharp">C#</option>
+                <option value="theory">Teoria</option>
               </select>
             </div>
             <div class="col-sm-6">
@@ -257,7 +279,7 @@
         <div class="modal-body">
           <label class="form-label" for="message-content">Treść wiadomości</label>
           <textarea class="form-control" name="message-content" id="message-content" [(ngModel)]="messageContent" required rows="5" placeholder="Napisz wiadomość..."></textarea>
-          <div class="form-check mt-3">
+          <div *ngIf="canCloseEntry()" class="form-check mt-3">
             <input class="form-check-input" type="checkbox" name="close-message" id="close-message" [(ngModel)]="closeMessage" />
             <label class="form-check-label" for="close-message">Zamknij zgłoszenie po wysłaniu</label>
           </div>

@@ -69,6 +69,10 @@ router.post("/entry/:id/messages", async (req, res) => {
             return res.status(400).json({message: "Wpis jest już zamknięty"});
         }
 
+        if (messageData.closeEntry && String(entry.userId) !== String(req.session.userId)) {
+            return res.status(403).json({message: "Tylko właściciel może zamknąć zgłoszenie"});
+        }
+
         await db.collection("messages").insertOne({
             entryId,
             userId: req.session.userId,

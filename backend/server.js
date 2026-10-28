@@ -26,7 +26,7 @@ const PORT = 3000;
 // Middlewares
 app.use(
 	cors({
-		origin: "http://localhost:4200",
+		origin: true,
 		credentials: true,
 	}),
 );
@@ -64,7 +64,7 @@ const startServer = async () => {
 		await client.connect();
 
 		// Listening
-		app.listen(PORT, () => {
+		app.listen(PORT, "0.0.0.0", () => {
 			console.log(`Listening on port ${PORT}`);
 		});
 	} catch(err) {
@@ -73,4 +73,3 @@ const startServer = async () => {
 }
 
 startServer();
-
