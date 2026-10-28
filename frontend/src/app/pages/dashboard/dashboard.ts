@@ -19,6 +19,9 @@ type ModalType =
   | 'delete-entry'
   | null;
 
+type FormErrorField = 'title' | 'description' | 'category' | 'message';
+type FormErrors = Partial<Record<FormErrorField, string>>;
+
 @Component({
   selector: 'app-dashboard',
   imports: [FormsModule, CommonModule],
@@ -33,13 +36,13 @@ export class Dashboard implements OnInit {
 
   title = '';
   description = '';
-  category: EntryCategory = 'angular';
+  category: EntryCategory | '' = '';
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
   editingEntryId = signal<string | null>(null);
   editTitle = '';
   editDescription = '';
-  editCategory: EntryCategory = 'angular';
+  editCategory: EntryCategory | '' = '';
   editStatus: EntryStatus = 'open';
   selectedEntryId = signal<string | null>(null);
   selectedEntry = computed(() =>
@@ -51,6 +54,7 @@ export class Dashboard implements OnInit {
   closeMessage = false;
   activeModal = signal<ModalType>(null);
   pendingDeleteEntry = signal<EntryData | null>(null);
+  formErrors = signal<FormErrors>({});
   entryInfoIsError = computed(() => this.entryInfo().startsWith('Błąd'));
 
   ngOnInit() {
@@ -67,6 +71,11 @@ export class Dashboard implements OnInit {
   }
 
   addEntry() {
+    if (!this.validateEntryForm(this.title, this.description, this.category) ||
+      !this.isEntryCategory(this.category)) {
+      return;
+    }
+
     this.entryService.addEntry(
       this.title,
       this.description,
@@ -93,6 +102,7 @@ export class Dashboard implements OnInit {
     this.editDescription = entry.description;
     this.editCategory = entry.category;
     this.editStatus = entry.status === 'closed' ? 'closed' : 'open';
+    this.formErrors.set({});
     this.activeModal.set('edit-entry');
   }
 
@@ -104,6 +114,11 @@ export class Dashboard implements OnInit {
   updateEntry() {
     const entryId = this.editingEntryId();
     if (!entryId) {
+      return;
+    }
+
+    if (!this.validateEntryForm(this.editTitle, this.editDescription, this.editCategory) ||
+      !this.isEntryCategory(this.editCategory)) {
       return;
     }
 
@@ -169,6 +184,10 @@ export class Dashboard implements OnInit {
       return;
     }
 
+    if (!this.validateMessageForm()) {
+      return;
+    }
+
     const shouldCloseEntry = this.canCloseEntry() && this.closeMessage;
 
     this.entryService.addMessage(
@@ -190,6 +209,7 @@ export class Dashboard implements OnInit {
   editMessage(message: EntryMessage) {
     this.editingMessageId.set(message._id);
     this.messageContent = message.content;
+    this.formErrors.set({});
     this.activeModal.set('edit-message');
   }
 
@@ -197,6 +217,10 @@ export class Dashboard implements OnInit {
     const entryId = this.selectedEntryId();
     const messageId = this.editingMessageId();
     if (!entryId || !messageId) {
+      return;
+    }
+
+    if (!this.validateMessageForm()) {
       return;
     }
 
@@ -233,7 +257,8 @@ export class Dashboard implements OnInit {
   openAddEntryModal() {
     this.title = '';
     this.description = '';
-    this.category = 'other';
+    this.category = '';
+    this.formErrors.set({});
     this.activeModal.set('add-entry');
   }
 
@@ -250,6 +275,7 @@ export class Dashboard implements OnInit {
 
     this.messageContent = '';
     this.closeMessage = false;
+    this.formErrors.set({});
     this.activeModal.set('add-message');
   }
 
@@ -299,6 +325,61 @@ export class Dashboard implements OnInit {
     this.activeModal.set(null);
     this.pendingDeleteEntry.set(null);
     this.editingMessageId.set(null);
+    this.formErrors.set({});
+  }
+
+  clearFormError(field: FormErrorField) {
+    if (!this.formErrors()[field]) {
+      return;
+    }
+
+    const errors = { ...this.formErrors() };
+    delete errors[field];
+    this.formErrors.set(errors);
+  }
+
+  private validateEntryForm(
+    title: string,
+    description: string,
+    category: EntryCategory | '',
+  ): boolean {
+    const errors: FormErrors = {};
+    const trimmedTitle = title.trim();
+
+    if (!trimmedTitle) {
+      errors.title = 'Tytuł zgłoszenia jest wymagany.';
+    } else if (trimmedTitle.length > 120) {
+      errors.title = 'Tytuł zgłoszenia może mieć maksymalnie 120 znaków.';
+    }
+
+    if (!description.trim()) {
+      errors.description = 'Opis problemu jest wymagany.';
+    }
+
+    if (!this.isEntryCategory(category)) {
+      errors.category = 'Kategoria zgłoszenia jest wymagana.';
+    }
+
+    this.formErrors.set(errors);
+    return Object.keys(errors).length === 0;
+  }
+
+  private isEntryCategory(category: EntryCategory | ''): category is EntryCategory {
+    return category !== '';
+  }
+
+  private validateMessageForm(): boolean {
+    const errors: FormErrors = {};
+    const trimmedMessage = this.messageContent.trim();
+
+    if (!trimmedMessage) {
+      errors.message = 'Treść wiadomości jest wymagana.';
+    } else if (trimmedMessage.length > 2000) {
+      errors.message = 'Wiadomość może mieć maksymalnie 2000 znaków.';
+    }
+
+    this.formErrors.set(errors);
+    return Object.keys(errors).length === 0;
   }
 
   @HostListener('document:keydown.escape')

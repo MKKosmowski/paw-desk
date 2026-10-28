@@ -29,7 +29,11 @@ function validateEntryData(body) {
         return {message: "Opis wpisu musi być podany"};
     }
 
-    const normalizedCategory = typeof category === "string" ? category.trim().toLowerCase() : "";
+    if (typeof category !== "string" || !category.trim()) {
+        return {message: "Kategoria wpisu musi być podana"};
+    }
+
+    const normalizedCategory = category.trim().toLowerCase();
     if (!categories.includes(normalizedCategory)) {
         return {message: "Nieprawidłowa kategoria wpisu"};
     }

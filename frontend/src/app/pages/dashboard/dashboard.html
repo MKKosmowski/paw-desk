@@ -200,16 +200,58 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label" for="title">Tytuł zgłoszenia</label>
-            <input class="form-control" type="text" name="title" id="title" [(ngModel)]="title" required maxlength="120" placeholder="Np. Problem z logowaniem" />
+            <input
+              class="form-control"
+              [class.is-invalid]="formErrors().title"
+              type="text"
+              name="title"
+              id="title"
+              [(ngModel)]="title"
+              (ngModelChange)="clearFormError('title')"
+              required
+              maxlength="120"
+              placeholder="Np. Problem z logowaniem"
+              [attr.aria-invalid]="formErrors().title ? 'true' : null"
+              aria-describedby="title-error"
+            />
+            <div *ngIf="formErrors().title" id="title-error" class="invalid-feedback d-block">
+              {{ formErrors().title }}
+            </div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="description">Opis problemu</label>
-            <textarea class="form-control" name="description" id="description" [(ngModel)]="description" required rows="5" placeholder="Opisz dokładnie, co się stało..."></textarea>
+            <textarea
+              class="form-control"
+              [class.is-invalid]="formErrors().description"
+              name="description"
+              id="description"
+              [(ngModel)]="description"
+              (ngModelChange)="clearFormError('description')"
+              required
+              rows="5"
+              placeholder="Opisz dokładnie, co się stało..."
+              [attr.aria-invalid]="formErrors().description ? 'true' : null"
+              aria-describedby="description-error"
+            ></textarea>
+            <div *ngIf="formErrors().description" id="description-error" class="invalid-feedback d-block">
+              {{ formErrors().description }}
+            </div>
           </div>
           <div class="row g-3">
             <div class="col-sm-6">
               <label class="form-label" for="category">Kategoria</label>
-              <select class="form-select" name="category" id="category" [(ngModel)]="category">
+              <select
+                class="form-select"
+                [class.is-invalid]="formErrors().category"
+                name="category"
+                id="category"
+                [(ngModel)]="category"
+                (ngModelChange)="clearFormError('category')"
+                required
+                [attr.aria-invalid]="formErrors().category ? 'true' : null"
+                aria-describedby="category-error"
+              >
+                <option value="" disabled>Wybierz kategorię</option>
                 <option value="kotlin">Kotlin</option>
                 <option value="xaml">XAML</option>
                 <option value="angular">Angular</option>
@@ -217,7 +259,11 @@
                 <option value="wpf">WPF</option>
                 <option value="csharp">C#</option>
                 <option value="theory">Teoria</option>
+                <option value="other">Inne</option>
               </select>
+              <div *ngIf="formErrors().category" id="category-error" class="invalid-feedback d-block">
+                {{ formErrors().category }}
+              </div>
             </div>
             <div class="col-sm-6 d-flex align-items-end">
               <span class="entry-status entry-status--in-progress">Status: Otwarty</span>
@@ -247,16 +293,56 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label" for="edit-title">Tytuł zgłoszenia</label>
-            <input class="form-control" type="text" name="edit-title" id="edit-title" [(ngModel)]="editTitle" required maxlength="120" />
+            <input
+              class="form-control"
+              [class.is-invalid]="formErrors().title"
+              type="text"
+              name="edit-title"
+              id="edit-title"
+              [(ngModel)]="editTitle"
+              (ngModelChange)="clearFormError('title')"
+              required
+              maxlength="120"
+              [attr.aria-invalid]="formErrors().title ? 'true' : null"
+              aria-describedby="edit-title-error"
+            />
+            <div *ngIf="formErrors().title" id="edit-title-error" class="invalid-feedback d-block">
+              {{ formErrors().title }}
+            </div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="edit-description">Opis problemu</label>
-            <textarea class="form-control" name="edit-description" id="edit-description" [(ngModel)]="editDescription" required rows="5"></textarea>
+            <textarea
+              class="form-control"
+              [class.is-invalid]="formErrors().description"
+              name="edit-description"
+              id="edit-description"
+              [(ngModel)]="editDescription"
+              (ngModelChange)="clearFormError('description')"
+              required
+              rows="5"
+              [attr.aria-invalid]="formErrors().description ? 'true' : null"
+              aria-describedby="edit-description-error"
+            ></textarea>
+            <div *ngIf="formErrors().description" id="edit-description-error" class="invalid-feedback d-block">
+              {{ formErrors().description }}
+            </div>
           </div>
           <div class="row g-3">
             <div class="col-sm-6">
               <label class="form-label" for="edit-category">Kategoria</label>
-              <select class="form-select" name="edit-category" id="edit-category" [(ngModel)]="editCategory">
+              <select
+                class="form-select"
+                [class.is-invalid]="formErrors().category"
+                name="edit-category"
+                id="edit-category"
+                [(ngModel)]="editCategory"
+                (ngModelChange)="clearFormError('category')"
+                required
+                [attr.aria-invalid]="formErrors().category ? 'true' : null"
+                aria-describedby="edit-category-error"
+              >
+                <option value="" disabled>Wybierz kategorię</option>
                 <option value="kotlin">Kotlin</option>
                 <option value="xaml">XAML</option>
                 <option value="angular">Angular</option>
@@ -264,7 +350,11 @@
                 <option value="wpf">WPF</option>
                 <option value="csharp">C#</option>
                 <option value="theory">Teoria</option>
+                <option value="other">Inne</option>
               </select>
+              <div *ngIf="formErrors().category" id="edit-category-error" class="invalid-feedback d-block">
+                {{ formErrors().category }}
+              </div>
             </div>
             <div class="col-sm-6">
               <label class="form-label" for="edit-status">Status</label>
@@ -303,7 +393,23 @@
       <form (ngSubmit)="editingMessageId() ? updateMessage() : addMessage()">
         <div class="modal-body">
           <label class="form-label" for="message-content">Treść wiadomości</label>
-          <textarea class="form-control" name="message-content" id="message-content" [(ngModel)]="messageContent" required rows="5" placeholder="Napisz wiadomość..."></textarea>
+          <textarea
+            class="form-control"
+            [class.is-invalid]="formErrors().message"
+            name="message-content"
+            id="message-content"
+            [(ngModel)]="messageContent"
+            (ngModelChange)="clearFormError('message')"
+            required
+            maxlength="2000"
+            rows="5"
+            placeholder="Napisz wiadomość..."
+            [attr.aria-invalid]="formErrors().message ? 'true' : null"
+            aria-describedby="message-error"
+          ></textarea>
+          <div *ngIf="formErrors().message" id="message-error" class="invalid-feedback d-block">
+            {{ formErrors().message }}
+          </div>
           <div *ngIf="!editingMessageId() && canCloseEntry()" class="form-check mt-3">
             <input class="form-check-input" type="checkbox" name="close-message" id="close-message" [(ngModel)]="closeMessage" />
             <label class="form-check-label" for="close-message">Zamknij zgłoszenie po wysłaniu</label>
