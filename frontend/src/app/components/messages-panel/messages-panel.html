@@ -1,0 +1,52 @@
+<section class="messages-panel" [attr.aria-labelledby]="'messages-title-' + entry()._id">
+  <div class="messages-panel__heading">
+    <div>
+      <span class="section-kicker">Historia rozmowy</span>
+      <h4 [id]="'messages-title-' + entry()._id">Wiadomości</h4>
+    </div>
+    @if (entry().status !== 'closed') {
+      <button class="btn dashboard-action-button dashboard-action-button--primary" type="button" (click)="add.emit()">
+        Dodaj wiadomość
+      </button>
+    }
+  </div>
+
+  @if (messages().length) {
+    <div class="message-list">
+      @for (message of messages(); track message._id) {
+        <div class="message-item">
+          <div class="message-avatar" aria-hidden="true">{{ message.authorName.charAt(0) }}</div>
+          <div class="message-item__content">
+            <div class="message-item__meta">
+              <strong>{{ message.authorName }}</strong>
+              <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'d MMM y, HH:mm' }}</time>
+            </div>
+            <p>{{ message.content }}</p>
+            @if (canManageMessage(message)) {
+              <div class="message-item__actions">
+                <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="edit.emit(message)">
+                  Edytuj
+                </button>
+                <button class="btn dashboard-action-button dashboard-action-button--danger" type="button" (click)="remove.emit(message)">
+                  Usuń
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="messages-empty">
+      <span aria-hidden="true">☷</span>
+      <p>Brak wiadomości. Rozpocznij rozmowę, gdy potrzebujesz pomocy.</p>
+    </div>
+  }
+
+  @if (entry().status === 'closed') {
+    <div class="closed-entry-note">
+      <span aria-hidden="true">✓</span>
+      Ten wpis jest zamknięty.
+    </div>
+  }
+</section>

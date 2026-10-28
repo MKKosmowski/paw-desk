@@ -1,0 +1,63 @@
+<article class="entry-card">
+  <div class="entry-card__accent" [class.entry-card__accent--closed]="entry().status === 'closed'"></div>
+  <div class="entry-card__body">
+    <div class="entry-card__topline">
+      <div class="entry-card__labels">
+        <span class="entry-category">{{ categoryLabel(entry().category) }}</span>
+        <span
+          class="entry-status"
+          [class.entry-status--in-progress]="entry().status !== 'closed'"
+          [class.entry-status--closed]="entry().status === 'closed'"
+        >
+          <span class="entry-status__dot" aria-hidden="true"></span>
+          {{ statusLabel(entry().status) }}
+        </span>
+      </div>
+      <time class="entry-date" [attr.datetime]="entry().createdAt">
+        {{ entry().createdAt | date:'d MMM y, HH:mm' }}
+      </time>
+    </div>
+
+    <h3>{{ entry().title }}</h3>
+    <p class="entry-description">{{ entry().description }}</p>
+
+    <div class="entry-card__footer">
+      <div class="entry-card__primary-actions">
+        @if (entry().status !== 'closed') {
+          <button class="btn dashboard-action-button dashboard-action-button--primary" type="button" (click)="addMessage.emit()">
+            Dodaj wiadomość
+          </button>
+        }
+
+        <button
+          class="btn entry-messages-button"
+          type="button"
+          [attr.aria-expanded]="messagesOpen()"
+          (click)="toggleMessages.emit()"
+        >
+          <span aria-hidden="true">▤</span>
+          {{ messagesOpen() ? 'Ukryj wiadomości' : 'Pokaż wiadomości' }}
+          <span class="entry-messages-button__arrow" [class.is-open]="messagesOpen()" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      @if (canManage()) {
+        <div class="entry-actions">
+          <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="edit.emit()">
+            Edytuj
+          </button>
+          @if (entry().status !== 'closed') {
+            <button class="btn dashboard-action-button dashboard-action-button--success" type="button" (click)="close.emit()">
+              Zamknij
+            </button>
+          }
+          <button class="btn dashboard-action-button dashboard-action-button--danger" type="button" (click)="remove.emit()">
+            Usuń
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <ng-content />
+</article>

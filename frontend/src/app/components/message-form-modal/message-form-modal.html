@@ -1,0 +1,49 @@
+<div class="modal-backdrop-custom" (click)="cancel.emit()">
+  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="message-modal-title" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">{{ message() ? 'Edycja wiadomości' : 'Odpowiedź do zgłoszenia' }}</span>
+          <h2 class="modal-title" id="message-modal-title">
+            {{ message() ? 'Edytuj wiadomość' : 'Dodaj wiadomość' }}
+          </h2>
+        </div>
+        <button class="btn-close" type="button" aria-label="Zamknij" (click)="cancel.emit()"></button>
+      </div>
+      <form (ngSubmit)="save.emit({ content: content, closeEntry: closeEntry })">
+        <div class="modal-body">
+          <label class="form-label" for="message-content">Treść wiadomości</label>
+          <textarea
+            class="form-control"
+            [class.is-invalid]="error()"
+            name="message-content"
+            id="message-content"
+            [(ngModel)]="content"
+            (ngModelChange)="clearError.emit()"
+            required
+            maxlength="2000"
+            rows="5"
+            placeholder="Napisz wiadomość..."
+            [attr.aria-invalid]="error() ? 'true' : null"
+            aria-describedby="message-error"
+          ></textarea>
+          @if (error()) {
+            <div id="message-error" class="invalid-feedback d-block">{{ error() }}</div>
+          }
+          @if (!message() && canCloseEntry()) {
+            <div class="form-check mt-3">
+              <input class="form-check-input" type="checkbox" name="close-message" id="close-message" [(ngModel)]="closeEntry" />
+              <label class="form-check-label" for="close-message">Zamknij zgłoszenie po wysłaniu</label>
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" type="button" (click)="cancel.emit()">Anuluj</button>
+          <button class="btn btn-primary" type="submit">
+            {{ message() ? 'Zapisz zmiany' : 'Wyślij wiadomość' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

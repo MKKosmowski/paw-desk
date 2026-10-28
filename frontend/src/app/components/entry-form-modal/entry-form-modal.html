@@ -1,0 +1,104 @@
+<div class="modal-backdrop-custom" (click)="cancel.emit()">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">{{ entry() ? 'Edycja zgłoszenia' : 'Nowe zgłoszenie' }}</span>
+          <h2 class="modal-title" id="entry-modal-title">
+            {{ entry() ? 'Zaktualizuj szczegóły' : 'W czym możemy pomóc?' }}
+          </h2>
+        </div>
+        <button class="btn-close" type="button" aria-label="Zamknij" (click)="cancel.emit()"></button>
+      </div>
+      <form (ngSubmit)="submit()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="title">Tytuł zgłoszenia</label>
+            <input
+              class="form-control"
+              [class.is-invalid]="errors().title"
+              type="text"
+              name="title"
+              id="title"
+              [(ngModel)]="title"
+              (ngModelChange)="clearError.emit('title')"
+              required
+              maxlength="120"
+              placeholder="Np. Problem z logowaniem"
+              [attr.aria-invalid]="errors().title ? 'true' : null"
+              aria-describedby="title-error"
+            />
+            @if (errors().title) {
+              <div id="title-error" class="invalid-feedback d-block">{{ errors().title }}</div>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="description">Opis problemu</label>
+            <textarea
+              class="form-control"
+              [class.is-invalid]="errors().description"
+              name="description"
+              id="description"
+              [(ngModel)]="description"
+              (ngModelChange)="clearError.emit('description')"
+              required
+              rows="5"
+              placeholder="Opisz dokładnie, co się stało..."
+              [attr.aria-invalid]="errors().description ? 'true' : null"
+              aria-describedby="description-error"
+            ></textarea>
+            @if (errors().description) {
+              <div id="description-error" class="invalid-feedback d-block">{{ errors().description }}</div>
+            }
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="category">Kategoria</label>
+              <select
+                class="form-select"
+                [class.is-invalid]="errors().category"
+                name="category"
+                id="category"
+                [(ngModel)]="category"
+                (ngModelChange)="clearError.emit('category')"
+                required
+                [attr.aria-invalid]="errors().category ? 'true' : null"
+                aria-describedby="category-error"
+              >
+                <option value="" disabled>Wybierz kategorię</option>
+                <option value="kotlin">Kotlin</option>
+                <option value="xaml">XAML</option>
+                <option value="angular">Angular</option>
+                <option value="express">Express</option>
+                <option value="wpf">WPF</option>
+                <option value="csharp">C#</option>
+                <option value="theory">Teoria</option>
+                <option value="other">Inne</option>
+              </select>
+              @if (errors().category) {
+                <div id="category-error" class="invalid-feedback d-block">{{ errors().category }}</div>
+              }
+            </div>
+            @if (entry()) {
+              <div class="col-sm-6">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" name="status" id="status" [(ngModel)]="status">
+                  <option value="open">Otwarty</option>
+                  <option value="closed">Zamknięty</option>
+                </select>
+              </div>
+            } @else {
+              <div class="col-sm-6 d-flex align-items-end">
+                <span class="entry-status entry-status--in-progress">Status: Otwarty</span>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" type="button" (click)="cancel.emit()">Anuluj</button>
+          <button class="btn btn-primary" type="submit">{{ entry() ? 'Zapisz zmiany' : 'Dodaj zgłoszenie' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
