@@ -39,138 +39,26 @@
     </div>
 
     <div *ngIf="entries().length; else emptyEntries" class="entries-list">
-      <article *ngFor="let entry of entries()" class="entry-card">
-        <div class="entry-card__accent" [class.entry-card__accent--closed]="entry.status === 'closed'"></div>
-        <div class="entry-card__body">
-          <div class="entry-card__topline">
-            <div class="entry-card__labels">
-              <span class="entry-category">{{ categoryLabel(entry.category) }}</span>
-              <span
-                class="entry-status"
-                [class.entry-status--in-progress]="entry.status !== 'closed'"
-                [class.entry-status--closed]="entry.status === 'closed'"
-              >
-                <span class="entry-status__dot" aria-hidden="true"></span>
-                {{ statusLabel(entry.status) }}
-              </span>
-            </div>
-            <time class="entry-date" [attr.datetime]="entry.createdAt">
-              {{ entry.createdAt | date:'d MMM y, HH:mm' }}
-            </time>
-          </div>
-
-          <h3>{{ entry.title }}</h3>
-          <p class="entry-description">{{ entry.description }}</p>
-
-          <div class="entry-card__footer">
-            <div class="entry-card__primary-actions">
-              <button
-                *ngIf="entry.status !== 'closed'"
-                class="btn dashboard-action-button dashboard-action-button--primary"
-                type="button"
-                (click)="openMessageModal(entry)"
-              >
-                Dodaj wiadomość
-              </button>
-
-              <button
-                class="btn entry-messages-button"
-                type="button"
-                [attr.aria-expanded]="selectedEntryId() === entry._id"
-                (click)="toggleMessages(entry._id)"
-              >
-                <span aria-hidden="true">▤</span>
-                {{ selectedEntryId() === entry._id ? 'Ukryj wiadomości' : 'Pokaż wiadomości' }}
-                <span
-                  class="entry-messages-button__arrow"
-                  [class.is-open]="selectedEntryId() === entry._id"
-                  aria-hidden="true"
-                ></span>
-              </button>
-            </div>
-
-            <div *ngIf="canManageEntry(entry)" class="entry-actions">
-              <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="editEntry(entry)">
-                Edytuj
-              </button>
-              <button
-                *ngIf="entry.status !== 'closed'"
-                class="btn dashboard-action-button dashboard-action-button--success"
-                type="button"
-                (click)="closeEntry(entry)"
-              >
-                Zamknij
-              </button>
-              <button class="btn dashboard-action-button dashboard-action-button--danger" type="button" (click)="requestDeleteEntry(entry)">
-                Usuń
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <section
+      <app-entry-card
+        *ngFor="let entry of entries()"
+        [entry]="entry"
+        [canManage]="canManageEntry(entry)"
+        [messagesOpen]="selectedEntryId() === entry._id"
+        (addMessage)="openMessageModal(entry)"
+        (toggleMessages)="toggleMessages(entry._id)"
+        (edit)="editEntry(entry)"
+        (close)="closeEntry(entry)"
+        (remove)="requestDeleteEntry(entry)"
+      >
+        <app-messages-panel
           *ngIf="selectedEntryId() === entry._id"
-          class="messages-panel"
-          [attr.aria-labelledby]="'messages-title-' + entry._id"
-        >
-          <div class="messages-panel__heading">
-            <div>
-              <span class="section-kicker">Historia rozmowy</span>
-              <h4 [id]="'messages-title-' + entry._id">Wiadomości</h4>
-            </div>
-            <button
-              *ngIf="entry.status !== 'closed'"
-              class="btn dashboard-action-button dashboard-action-button--primary"
-              type="button"
-              (click)="openMessageModal(entry)"
-            >
-              Dodaj wiadomość
-            </button>
-          </div>
-
-          <div *ngIf="messages().length; else noMessages" class="message-list">
-            <div *ngFor="let message of messages()" class="message-item">
-                  <div class="message-avatar" aria-hidden="true">
-                    {{ message.authorName.charAt(0) }}
-              </div>
-              <div class="message-item__content">
-                <div class="message-item__meta">
-                  <strong>{{ message.authorName }}</strong>
-                  <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'d MMM y, HH:mm' }}</time>
-                </div>
-                <p>{{ message.content }}</p>
-                <div *ngIf="canManageMessage(message)" class="message-item__actions">
-                  <button
-                    class="btn dashboard-action-button dashboard-action-button--secondary"
-                    type="button"
-                    (click)="editMessage(message)"
-                  >
-                    Edytuj
-                  </button>
-                  <button
-                    class="btn dashboard-action-button dashboard-action-button--danger"
-                    type="button"
-                    (click)="deleteMessage(message)"
-                  >
-                    Usuń
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <ng-template #noMessages>
-            <div class="messages-empty">
-              <span aria-hidden="true">☷</span>
-              <p>Brak wiadomości. Rozpocznij rozmowę, gdy potrzebujesz pomocy.</p>
-            </div>
-          </ng-template>
-
-          <div *ngIf="entry.status === 'closed'" class="closed-entry-note">
-            <span aria-hidden="true">✓</span>
-            Ten wpis jest zamknięty.
-          </div>
-        </section>
-      </article>
+          [entry]="entry"
+          [messages]="messages()"
+          (add)="openMessageModal(entry)"
+          (edit)="editMessage($event)"
+          (remove)="deleteMessage($event)"
+        />
+      </app-entry-card>
     </div>
 
     <ng-template #emptyEntries>
@@ -186,263 +74,31 @@
   </section>
 </main>
 
-<div *ngIf="activeModal() === 'add-entry'" class="modal-backdrop-custom" (click)="closeModal()">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="add-entry-modal-title" tabindex="-1">
-      <div class="modal-header">
-        <div>
-          <span class="section-kicker">Nowe zgłoszenie</span>
-          <h2 class="modal-title" id="add-entry-modal-title">W czym możemy pomóc?</h2>
-        </div>
-        <button class="btn-close" type="button" aria-label="Zamknij" (click)="closeModal()"></button>
-      </div>
-      <form (ngSubmit)="addEntry()">
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label" for="title">Tytuł zgłoszenia</label>
-            <input
-              class="form-control"
-              [class.is-invalid]="formErrors().title"
-              type="text"
-              name="title"
-              id="title"
-              [(ngModel)]="title"
-              (ngModelChange)="clearFormError('title')"
-              required
-              maxlength="120"
-              placeholder="Np. Problem z logowaniem"
-              [attr.aria-invalid]="formErrors().title ? 'true' : null"
-              aria-describedby="title-error"
-            />
-            <div *ngIf="formErrors().title" id="title-error" class="invalid-feedback d-block">
-              {{ formErrors().title }}
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="description">Opis problemu</label>
-            <textarea
-              class="form-control"
-              [class.is-invalid]="formErrors().description"
-              name="description"
-              id="description"
-              [(ngModel)]="description"
-              (ngModelChange)="clearFormError('description')"
-              required
-              rows="5"
-              placeholder="Opisz dokładnie, co się stało..."
-              [attr.aria-invalid]="formErrors().description ? 'true' : null"
-              aria-describedby="description-error"
-            ></textarea>
-            <div *ngIf="formErrors().description" id="description-error" class="invalid-feedback d-block">
-              {{ formErrors().description }}
-            </div>
-          </div>
-          <div class="row g-3">
-            <div class="col-sm-6">
-              <label class="form-label" for="category">Kategoria</label>
-              <select
-                class="form-select"
-                [class.is-invalid]="formErrors().category"
-                name="category"
-                id="category"
-                [(ngModel)]="category"
-                (ngModelChange)="clearFormError('category')"
-                required
-                [attr.aria-invalid]="formErrors().category ? 'true' : null"
-                aria-describedby="category-error"
-              >
-                <option value="" disabled>Wybierz kategorię</option>
-                <option value="kotlin">Kotlin</option>
-                <option value="xaml">XAML</option>
-                <option value="angular">Angular</option>
-                <option value="express">Express</option>
-                <option value="wpf">WPF</option>
-                <option value="csharp">C#</option>
-                <option value="theory">Teoria</option>
-                <option value="other">Inne</option>
-              </select>
-              <div *ngIf="formErrors().category" id="category-error" class="invalid-feedback d-block">
-                {{ formErrors().category }}
-              </div>
-            </div>
-            <div class="col-sm-6 d-flex align-items-end">
-              <span class="entry-status entry-status--in-progress">Status: Otwarty</span>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-light" type="button" (click)="closeModal()">Anuluj</button>
-          <button class="btn btn-primary" type="submit">Dodaj zgłoszenie</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+<app-entry-form-modal
+  *ngIf="activeModal() === 'add-entry' || activeModal() === 'edit-entry'"
+  [entry]="editingEntry()"
+  [errors]="formErrors()"
+  (save)="saveEntry($event)"
+  (cancel)="closeModal()"
+  (clearError)="clearFormError($event)"
+/>
 
-<div *ngIf="activeModal() === 'edit-entry'" class="modal-backdrop-custom" (click)="cancelEdit()">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="edit-entry-modal-title" tabindex="-1">
-      <div class="modal-header">
-        <div>
-          <span class="section-kicker">Edycja zgłoszenia</span>
-          <h2 class="modal-title" id="edit-entry-modal-title">Zaktualizuj szczegóły</h2>
-        </div>
-        <button class="btn-close" type="button" aria-label="Zamknij" (click)="cancelEdit()"></button>
-      </div>
-      <form (ngSubmit)="updateEntry()">
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label" for="edit-title">Tytuł zgłoszenia</label>
-            <input
-              class="form-control"
-              [class.is-invalid]="formErrors().title"
-              type="text"
-              name="edit-title"
-              id="edit-title"
-              [(ngModel)]="editTitle"
-              (ngModelChange)="clearFormError('title')"
-              required
-              maxlength="120"
-              [attr.aria-invalid]="formErrors().title ? 'true' : null"
-              aria-describedby="edit-title-error"
-            />
-            <div *ngIf="formErrors().title" id="edit-title-error" class="invalid-feedback d-block">
-              {{ formErrors().title }}
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="edit-description">Opis problemu</label>
-            <textarea
-              class="form-control"
-              [class.is-invalid]="formErrors().description"
-              name="edit-description"
-              id="edit-description"
-              [(ngModel)]="editDescription"
-              (ngModelChange)="clearFormError('description')"
-              required
-              rows="5"
-              [attr.aria-invalid]="formErrors().description ? 'true' : null"
-              aria-describedby="edit-description-error"
-            ></textarea>
-            <div *ngIf="formErrors().description" id="edit-description-error" class="invalid-feedback d-block">
-              {{ formErrors().description }}
-            </div>
-          </div>
-          <div class="row g-3">
-            <div class="col-sm-6">
-              <label class="form-label" for="edit-category">Kategoria</label>
-              <select
-                class="form-select"
-                [class.is-invalid]="formErrors().category"
-                name="edit-category"
-                id="edit-category"
-                [(ngModel)]="editCategory"
-                (ngModelChange)="clearFormError('category')"
-                required
-                [attr.aria-invalid]="formErrors().category ? 'true' : null"
-                aria-describedby="edit-category-error"
-              >
-                <option value="" disabled>Wybierz kategorię</option>
-                <option value="kotlin">Kotlin</option>
-                <option value="xaml">XAML</option>
-                <option value="angular">Angular</option>
-                <option value="express">Express</option>
-                <option value="wpf">WPF</option>
-                <option value="csharp">C#</option>
-                <option value="theory">Teoria</option>
-                <option value="other">Inne</option>
-              </select>
-              <div *ngIf="formErrors().category" id="edit-category-error" class="invalid-feedback d-block">
-                {{ formErrors().category }}
-              </div>
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label" for="edit-status">Status</label>
-              <select class="form-select" name="edit-status" id="edit-status" [(ngModel)]="editStatus">
-                <option value="open">Otwarty</option>
-                <option value="closed">Zamknięty</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-light" type="button" (click)="cancelEdit()">Anuluj</button>
-          <button class="btn btn-primary" type="submit">Zapisz zmiany</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<div
+<app-message-form-modal
   *ngIf="activeModal() === 'add-message' || activeModal() === 'edit-message'"
-  class="modal-backdrop-custom"
-  (click)="closeModal()"
->
-  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="add-message-modal-title" tabindex="-1">
-      <div class="modal-header">
-        <div>
-          <span class="section-kicker">{{ editingMessageId() ? 'Edycja wiadomości' : 'Odpowiedź do zgłoszenia' }}</span>
-          <h2 class="modal-title" id="add-message-modal-title">
-            {{ editingMessageId() ? 'Edytuj wiadomość' : 'Dodaj wiadomość' }}
-          </h2>
-        </div>
-        <button class="btn-close" type="button" aria-label="Zamknij" (click)="closeModal()"></button>
-      </div>
-      <form (ngSubmit)="editingMessageId() ? updateMessage() : addMessage()">
-        <div class="modal-body">
-          <label class="form-label" for="message-content">Treść wiadomości</label>
-          <textarea
-            class="form-control"
-            [class.is-invalid]="formErrors().message"
-            name="message-content"
-            id="message-content"
-            [(ngModel)]="messageContent"
-            (ngModelChange)="clearFormError('message')"
-            required
-            maxlength="2000"
-            rows="5"
-            placeholder="Napisz wiadomość..."
-            [attr.aria-invalid]="formErrors().message ? 'true' : null"
-            aria-describedby="message-error"
-          ></textarea>
-          <div *ngIf="formErrors().message" id="message-error" class="invalid-feedback d-block">
-            {{ formErrors().message }}
-          </div>
-          <div *ngIf="!editingMessageId() && canCloseEntry()" class="form-check mt-3">
-            <input class="form-check-input" type="checkbox" name="close-message" id="close-message" [(ngModel)]="closeMessage" />
-            <label class="form-check-label" for="close-message">Zamknij zgłoszenie po wysłaniu</label>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-light" type="button" (click)="closeModal()">Anuluj</button>
-          <button class="btn btn-primary" type="submit">
-            {{ editingMessageId() ? 'Zapisz zmiany' : 'Wyślij wiadomość' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+  [message]="editingMessage()"
+  [error]="formErrors().message"
+  [canCloseEntry]="canCloseEntry()"
+  (save)="saveMessage($event.content, $event.closeEntry)"
+  (cancel)="closeModal()"
+  (clearError)="clearFormError('message')"
+/>
 
-<div *ngIf="activeModal() === 'delete-entry'" class="modal-backdrop-custom" (click)="closeModal()">
-  <div class="modal-dialog modal-dialog-centered modal-dialog--small" (click)="$event.stopPropagation()">
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="delete-entry-modal-title" tabindex="-1">
-      <div class="modal-header">
-        <div>
-          <span class="section-kicker section-kicker--danger">Usuwanie zgłoszenia</span>
-          <h2 class="modal-title" id="delete-entry-modal-title">Usunąć ten wpis?</h2>
-        </div>
-        <button class="btn-close" type="button" aria-label="Zamknij" (click)="closeModal()"></button>
-      </div>
-      <div class="modal-body">
-        <p class="mb-0">Zgłoszenie „{{ pendingDeleteEntry()?.title }}” oraz jego wiadomości zostaną bezpowrotnie usunięte.</p>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-light" type="button" (click)="closeModal()">Anuluj</button>
-        <button class="btn btn-danger" type="button" (click)="confirmDeleteEntry()">Usuń wpis</button>
-      </div>
-    </div>
-  </div>
-</div>
+<app-confirm-dialog
+  *ngIf="activeModal() === 'delete-entry'"
+  kicker="Usuwanie zgłoszenia"
+  title="Usunąć ten wpis?"
+  [message]="'Zgłoszenie „' + pendingDeleteEntry()?.title + '” oraz jego wiadomości zostaną bezpowrotnie usunięte.'"
+  confirmText="Usuń wpis"
+  (confirm)="confirmDeleteEntry()"
+  (cancel)="closeModal()"
+/>

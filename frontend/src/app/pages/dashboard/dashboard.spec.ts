@@ -70,7 +70,8 @@ describe('Dashboard', () => {
 
   it('shows add-entry validation inside the modal without calling the service', () => {
     component.openAddEntryModal();
-    component.addEntry();
+    fixture.detectChanges();
+    component.addEntry({ title: '', description: '', category: '', status: 'open' });
     fixture.detectChanges();
 
     expect(entryServiceMock.addEntry).not.toHaveBeenCalled();
@@ -83,11 +84,7 @@ describe('Dashboard', () => {
   });
 
   it('does not submit an entry without a category', () => {
-    component.title = 'Problem';
-    component.description = 'Opis problemu';
-    component.category = '';
-
-    component.addEntry();
+    component.addEntry({ title: 'Problem', description: 'Opis problemu', category: '', status: 'open' });
 
     expect(entryServiceMock.addEntry).not.toHaveBeenCalled();
     expect(component.formErrors().category).toBe('Kategoria zgłoszenia jest wymagana.');
@@ -96,7 +93,8 @@ describe('Dashboard', () => {
   it('shows add-message validation inside the modal without calling the service', () => {
     component.selectedEntryId.set('entry-id');
     component.openMessageModal();
-    component.addMessage();
+    fixture.detectChanges();
+    component.addMessage('', false);
     fixture.detectChanges();
 
     expect(entryServiceMock.addMessage).not.toHaveBeenCalled();

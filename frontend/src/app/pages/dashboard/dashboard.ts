@@ -1,15 +1,21 @@
-import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnInit, signal, ViewEncapsulation } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
   Entry as EntryData,
   EntryCategory,
+  EntryFormData,
   EntryMessage,
-  EntryStatus,
+  FormErrorField,
+  FormErrors,
 } from '../../../models/entry';
 import { Entry } from '../../services/entry';
 import { User } from '../../services/user';
+import { EntryCardComponent } from '../../components/entry-card/entry-card';
+import { MessagesPanelComponent } from '../../components/messages-panel/messages-panel';
+import { EntryFormModalComponent } from '../../components/entry-form-modal/entry-form-modal';
+import { MessageFormModalComponent } from '../../components/message-form-modal/message-form-modal';
+import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog';
 
 type ModalType =
   | 'add-entry'
@@ -19,14 +25,20 @@ type ModalType =
   | 'delete-entry'
   | null;
 
-type FormErrorField = 'title' | 'description' | 'category' | 'message';
-type FormErrors = Partial<Record<FormErrorField, string>>;
-
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, CommonModule],
+  imports: [
+    CommonModule,
+    EntryCardComponent,
+    MessagesPanelComponent,
+    EntryFormModalComponent,
+    MessageFormModalComponent,
+    ConfirmDialogComponent,
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
+  // style dashboardu mają działać też w komponentach potomnych
+  encapsulation: ViewEncapsulation.None,
 })
 export class Dashboard implements OnInit {
   info = signal<string>('');
@@ -34,24 +46,15 @@ export class Dashboard implements OnInit {
   userService = inject(User);
   entryService = inject(Entry);
 
-  title = '';
-  description = '';
-  category: EntryCategory | '' = '';
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
-  editingEntryId = signal<string | null>(null);
-  editTitle = '';
-  editDescription = '';
-  editCategory: EntryCategory | '' = '';
-  editStatus: EntryStatus = 'open';
+  editingEntry = signal<EntryData | null>(null);
   selectedEntryId = signal<string | null>(null);
   selectedEntry = computed(() =>
     this.entries().find((entry) => entry._id === this.selectedEntryId()) ?? null,
   );
   messages = signal<EntryMessage[]>([]);
-  editingMessageId = signal<string | null>(null);
-  messageContent = '';
-  closeMessage = false;
+  editingMessage = signal<EntryMessage | null>(null);
   activeModal = signal<ModalType>(null);
   pendingDeleteEntry = signal<EntryData | null>(null);
   formErrors = signal<FormErrors>({});
@@ -70,16 +73,23 @@ export class Dashboard implements OnInit {
     );
   }
 
-  addEntry() {
-    if (!this.validateEntryForm(this.title, this.description, this.category) ||
-      !this.isEntryCategory(this.category)) {
+  saveEntry(data: EntryFormData) {
+    if (this.editingEntry()) {
+      this.updateEntry(data);
+    } else {
+      this.addEntry(data);
+    }
+  }
+
+  addEntry(data: EntryFormData) {
+    if (!this.validateEntryForm(data) || !this.isEntryCategory(data.category)) {
       return;
     }
 
     this.entryService.addEntry(
-      this.title,
-      this.description,
-      this.category,
+      data.title,
+      data.description,
+      data.category,
       (message) => {
         this.entryInfo.set(message);
         this.closeModal();
@@ -97,40 +107,30 @@ export class Dashboard implements OnInit {
   }
 
   editEntry(entry: EntryData) {
-    this.editingEntryId.set(entry._id);
-    this.editTitle = entry.title;
-    this.editDescription = entry.description;
-    this.editCategory = entry.category;
-    this.editStatus = entry.status === 'closed' ? 'closed' : 'open';
+    this.editingEntry.set(entry);
     this.formErrors.set({});
     this.activeModal.set('edit-entry');
   }
 
-  cancelEdit() {
-    this.editingEntryId.set(null);
-    this.closeModal();
-  }
-
-  updateEntry() {
-    const entryId = this.editingEntryId();
-    if (!entryId) {
+  updateEntry(data: EntryFormData) {
+    const entry = this.editingEntry();
+    if (!entry) {
       return;
     }
 
-    if (!this.validateEntryForm(this.editTitle, this.editDescription, this.editCategory) ||
-      !this.isEntryCategory(this.editCategory)) {
+    if (!this.validateEntryForm(data) || !this.isEntryCategory(data.category)) {
       return;
     }
 
     this.entryService.updateEntry(
-      entryId,
-      this.editTitle,
-      this.editDescription,
-      this.editCategory,
-      this.editStatus,
+      entry._id,
+      data.title,
+      data.description,
+      data.category,
+      data.status,
       (message) => {
         this.entryInfo.set(message);
-        this.cancelEdit();
+        this.closeModal();
         this.fetchEntries();
       },
       () => this.entryInfo.set('Błąd aktualizacji'),
@@ -178,27 +178,33 @@ export class Dashboard implements OnInit {
     );
   }
 
-  addMessage() {
+  saveMessage(content: string, closeEntry: boolean) {
+    if (this.editingMessage()) {
+      this.updateMessage(content);
+    } else {
+      this.addMessage(content, closeEntry);
+    }
+  }
+
+  addMessage(content: string, closeEntry: boolean) {
     const entryId = this.selectedEntryId();
     if (!entryId) {
       return;
     }
 
-    if (!this.validateMessageForm()) {
+    if (!this.validateMessageForm(content)) {
       return;
     }
 
-    const shouldCloseEntry = this.canCloseEntry() && this.closeMessage;
+    const shouldCloseEntry = this.canCloseEntry() && closeEntry;
 
     this.entryService.addMessage(
       entryId,
-      this.messageContent,
+      content,
       shouldCloseEntry,
       (message) => {
         this.entryInfo.set(message);
         this.closeModal();
-        this.messageContent = '';
-        this.closeMessage = false;
         this.fetchEntries();
         this.fetchMessages(entryId);
       },
@@ -207,29 +213,28 @@ export class Dashboard implements OnInit {
   }
 
   editMessage(message: EntryMessage) {
-    this.editingMessageId.set(message._id);
-    this.messageContent = message.content;
+    this.editingMessage.set(message);
     this.formErrors.set({});
     this.activeModal.set('edit-message');
   }
 
-  updateMessage() {
+  updateMessage(content: string) {
     const entryId = this.selectedEntryId();
-    const messageId = this.editingMessageId();
-    if (!entryId || !messageId) {
+    const message = this.editingMessage();
+    if (!entryId || !message) {
       return;
     }
 
-    if (!this.validateMessageForm()) {
+    if (!this.validateMessageForm(content)) {
       return;
     }
 
     this.entryService.updateMessage(
       entryId,
-      messageId,
-      this.messageContent,
-      (message) => {
-        this.entryInfo.set(message);
+      message._id,
+      content,
+      (responseMessage) => {
+        this.entryInfo.set(responseMessage);
         this.closeModal();
         this.fetchMessages(entryId);
       },
@@ -255,9 +260,7 @@ export class Dashboard implements OnInit {
   }
 
   openAddEntryModal() {
-    this.title = '';
-    this.description = '';
-    this.category = '';
+    this.editingEntry.set(null);
     this.formErrors.set({});
     this.activeModal.set('add-entry');
   }
@@ -273,8 +276,7 @@ export class Dashboard implements OnInit {
       this.fetchMessages(entryId);
     }
 
-    this.messageContent = '';
-    this.closeMessage = false;
+    this.editingMessage.set(null);
     this.formErrors.set({});
     this.activeModal.set('add-message');
   }
@@ -284,13 +286,6 @@ export class Dashboard implements OnInit {
       !!entry &&
       (this.userService.currentUser()?.role === 'admin' ||
         entry.userId === this.userService.currentUser()?.id)
-    );
-  }
-
-  canManageMessage(message: EntryMessage): boolean {
-    return (
-      this.userService.currentUser()?.role === 'admin' ||
-      message.userId === this.userService.currentUser()?.id
     );
   }
 
@@ -324,7 +319,8 @@ export class Dashboard implements OnInit {
   closeModal() {
     this.activeModal.set(null);
     this.pendingDeleteEntry.set(null);
-    this.editingMessageId.set(null);
+    this.editingEntry.set(null);
+    this.editingMessage.set(null);
     this.formErrors.set({});
   }
 
@@ -338,13 +334,9 @@ export class Dashboard implements OnInit {
     this.formErrors.set(errors);
   }
 
-  private validateEntryForm(
-    title: string,
-    description: string,
-    category: EntryCategory | '',
-  ): boolean {
+  private validateEntryForm(data: EntryFormData): boolean {
     const errors: FormErrors = {};
-    const trimmedTitle = title.trim();
+    const trimmedTitle = data.title.trim();
 
     if (!trimmedTitle) {
       errors.title = 'Tytuł zgłoszenia jest wymagany.';
@@ -352,11 +344,11 @@ export class Dashboard implements OnInit {
       errors.title = 'Tytuł zgłoszenia może mieć maksymalnie 120 znaków.';
     }
 
-    if (!description.trim()) {
+    if (!data.description.trim()) {
       errors.description = 'Opis problemu jest wymagany.';
     }
 
-    if (!this.isEntryCategory(category)) {
+    if (!this.isEntryCategory(data.category)) {
       errors.category = 'Kategoria zgłoszenia jest wymagana.';
     }
 
@@ -368,9 +360,9 @@ export class Dashboard implements OnInit {
     return category !== '';
   }
 
-  private validateMessageForm(): boolean {
+  private validateMessageForm(content: string): boolean {
     const errors: FormErrors = {};
-    const trimmedMessage = this.messageContent.trim();
+    const trimmedMessage = content.trim();
 
     if (!trimmedMessage) {
       errors.message = 'Treść wiadomości jest wymagana.';
@@ -388,29 +380,6 @@ export class Dashboard implements OnInit {
       return;
     }
 
-    this.editingEntryId.set(null);
     this.closeModal();
-  }
-
-  categoryLabel(category: EntryCategory): string {
-    const labels: Record<EntryCategory, string> = {
-      kotlin: 'Kotlin',
-      xaml: 'XAML',
-      angular: 'Angular',
-      express: 'Express',
-      wpf: 'WPF',
-      csharp: 'C#',
-      theory: 'Teoria',
-      technical: 'Problem techniczny',
-      account: 'Konto',
-      billing: 'Płatności',
-      other: 'Inne',
-    };
-
-    return labels[category];
-  }
-
-  statusLabel(status: EntryStatus): string {
-    return status === 'closed' ? 'Zamknięty' : 'Otwarty';
   }
 }

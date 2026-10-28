@@ -23,6 +23,16 @@ export interface Entry {
   updatedAt?: string;
 }
 
+export interface EntryFormData {
+  title: string;
+  description: string;
+  category: EntryCategory | '';
+  status: EntryStatus;
+}
+
+export type FormErrorField = 'title' | 'description' | 'category' | 'message';
+export type FormErrors = Partial<Record<FormErrorField, string>>;
+
 export interface AddEntryResponse {
   message: string;
 }
