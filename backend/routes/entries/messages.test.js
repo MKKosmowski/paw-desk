@@ -5,6 +5,8 @@ const databasePath = require.resolve("../../database");
 const routePath = require.resolve("./messages");
 let insertedMessage;
 let entryUpdate;
+let messageUpdateFilter;
+let messageDeleteFilter;
 let requestedUserId;
 let foundEntry = {
     _id: "507f1f77bcf86cd799439011",
@@ -47,6 +49,14 @@ require.cache[databasePath] = {
                     insertOne: async (message) => {
                         insertedMessage = message;
                     },
+                    updateOne: async (filter) => {
+                        messageUpdateFilter = filter;
+                        return {matchedCount: 1};
+                    },
+                    deleteOne: async (filter) => {
+                        messageDeleteFilter = filter;
+                        return {deletedCount: 1};
+                    },
                     find: (filter) => ({
                         sort: () => ({
                             toArray: async () => [{
@@ -67,6 +77,15 @@ const router = require("./messages");
 function getHandler(method) {
     const layer = router.stack.find(
         (item) => item.route?.path === "/entry/:id/messages" && item.route.methods[method],
+    );
+    return layer.route.stack[0].handle;
+}
+
+function getMessageHandler(method) {
+    const layer = router.stack.find(
+        (item) =>
+            item.route?.path === "/entry/:id/messages/:messageId" &&
+            item.route.methods[method],
     );
     return layer.route.stack[0].handle;
 }
@@ -170,6 +189,43 @@ test("gets messages for an entry without filtering by the current user", async (
     assert.equal(response.body.messages[0].entryId.toString(), "507f1f77bcf86cd799439011");
     assert.equal(response.body.messages[0].authorName, "Jan Kowalski");
     assert.equal(requestedUserId, "another-user");
+});
+
+test("allows an admin to update any message", async () => {
+    const response = createResponse();
+
+    await getMessageHandler("put")(
+        {
+            params: {
+                id: "507f1f77bcf86cd799439011",
+                messageId: "507f1f77bcf86cd799439012",
+            },
+            body: {content: "Zmieniona wiadomość"},
+            session: {userId: "admin-id", user: {role: "admin"}},
+        },
+        response,
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(messageUpdateFilter.userId, undefined);
+});
+
+test("allows an admin to delete any message", async () => {
+    const response = createResponse();
+
+    await getMessageHandler("delete")(
+        {
+            params: {
+                id: "507f1f77bcf86cd799439011",
+                messageId: "507f1f77bcf86cd799439012",
+            },
+            session: {userId: "admin-id", user: {role: "admin"}},
+        },
+        response,
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(messageDeleteFilter.userId, undefined);
 });
 
 test("rejects an invalid entry id", async () => {

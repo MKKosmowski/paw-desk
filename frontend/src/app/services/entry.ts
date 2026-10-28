@@ -110,4 +110,40 @@ export class Entry {
         error: () => onError(),
       });
   }
+
+  updateMessage(
+    entryId: string,
+    messageId: string,
+    content: string,
+    onSuccess: (message: string) => void,
+    onError: () => void,
+  ): void {
+    this.httpClient
+      .put<EntryMutationResponse>(
+        `${API_URL}/api/entry/${entryId}/messages/${messageId}`,
+        {content},
+        {withCredentials: true},
+      )
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: () => onError(),
+      });
+  }
+
+  deleteMessage(
+    entryId: string,
+    messageId: string,
+    onSuccess: (message: string) => void,
+    onError: () => void,
+  ): void {
+    this.httpClient
+      .delete<EntryMutationResponse>(
+        `${API_URL}/api/entry/${entryId}/messages/${messageId}`,
+        {withCredentials: true},
+      )
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: () => onError(),
+      });
+  }
 }

@@ -45,4 +45,16 @@ describe('Dashboard', () => {
   it('shows the administrator account label for an admin', () => {
     expect(fixture.nativeElement.textContent).toContain('Konto administratorskie');
   });
+
+  it('allows an admin to manage another user’s entry', () => {
+    expect(component.canManageEntry({
+      _id: 'entry-id',
+      userId: 'another-user',
+      title: 'Wpis',
+      description: 'Opis',
+      category: 'other',
+      status: 'open',
+      createdAt: '',
+    })).toBe(true);
+  });
 });

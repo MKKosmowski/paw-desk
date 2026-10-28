@@ -4,6 +4,7 @@ const {db} = require("../../database");
 const validateEntryData = require("./entryValidation");
 
 const router = express.Router();
+const isAdmin = (req) => req.session.user?.role === "admin";
 
 router.put('/entry/:id', async (req, res) => {
     if (!ObjectId.isValid(req.params.id)) {
@@ -20,8 +21,13 @@ router.put('/entry/:id', async (req, res) => {
     }
 
     try {
+        const filter = {_id: new ObjectId(req.params.id)};
+        if (!isAdmin(req)) {
+            filter.userId = req.session.userId;
+        }
+
         const result = await db.collection("entry").updateOne(
-            {_id: new ObjectId(req.params.id), userId: req.session.userId},
+            filter,
             {$set: {...entryData, status: req.body.status, updatedAt: new Date()}},
         );
 
@@ -42,10 +48,12 @@ router.delete('/entry/:id', async (req, res) => {
     }
 
     try {
-        const result = await db.collection("entry").deleteOne({
-            _id: new ObjectId(req.params.id),
-            userId: req.session.userId,
-        });
+        const filter = {_id: new ObjectId(req.params.id)};
+        if (!isAdmin(req)) {
+            filter.userId = req.session.userId;
+        }
+
+        const result = await db.collection("entry").deleteOne(filter);
 
         if (result.deletedCount === 0) {
             return res.status(404).json({message: "Nie znaleziono wpisu"});

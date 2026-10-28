@@ -87,6 +87,36 @@ test("deletes only the logged-in user's entry", async () => {
     assert.equal(deleteFilter._id.toString(), request.params.id);
 });
 
+test("allows an admin to update any entry", async () => {
+    const response = createResponse();
+
+    await getHandler("put")({
+        params: {id: "507f1f77bcf86cd799439011"},
+        body: {
+            title: "Admin title",
+            description: "Admin description",
+            category: "account",
+            status: "open",
+        },
+        session: {userId: "admin-id", user: {role: "admin"}},
+    }, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(updateFilter.userId, undefined);
+});
+
+test("allows an admin to delete any entry", async () => {
+    const response = createResponse();
+
+    await getHandler("delete")({
+        params: {id: "507f1f77bcf86cd799439011"},
+        session: {userId: "admin-id", user: {role: "admin"}},
+    }, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(deleteFilter.userId, undefined);
+});
+
 test("rejects an invalid entry id", async () => {
     const response = createResponse();
 

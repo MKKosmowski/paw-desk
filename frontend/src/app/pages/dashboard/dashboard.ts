@@ -11,7 +11,13 @@ import {
 import { Entry } from '../../services/entry';
 import { User } from '../../services/user';
 
-type ModalType = 'add-entry' | 'edit-entry' | 'add-message' | 'delete-entry' | null;
+type ModalType =
+  | 'add-entry'
+  | 'edit-entry'
+  | 'add-message'
+  | 'edit-message'
+  | 'delete-entry'
+  | null;
 
 @Component({
   selector: 'app-dashboard',
@@ -40,6 +46,7 @@ export class Dashboard implements OnInit {
     this.entries().find((entry) => entry._id === this.selectedEntryId()) ?? null,
   );
   messages = signal<EntryMessage[]>([]);
+  editingMessageId = signal<string | null>(null);
   messageContent = '';
   closeMessage = false;
   activeModal = signal<ModalType>(null);
@@ -180,6 +187,49 @@ export class Dashboard implements OnInit {
     );
   }
 
+  editMessage(message: EntryMessage) {
+    this.editingMessageId.set(message._id);
+    this.messageContent = message.content;
+    this.activeModal.set('edit-message');
+  }
+
+  updateMessage() {
+    const entryId = this.selectedEntryId();
+    const messageId = this.editingMessageId();
+    if (!entryId || !messageId) {
+      return;
+    }
+
+    this.entryService.updateMessage(
+      entryId,
+      messageId,
+      this.messageContent,
+      (message) => {
+        this.entryInfo.set(message);
+        this.closeModal();
+        this.fetchMessages(entryId);
+      },
+      () => this.entryInfo.set('Błąd aktualizacji wiadomości'),
+    );
+  }
+
+  deleteMessage(message: EntryMessage) {
+    const entryId = this.selectedEntryId();
+    if (!entryId) {
+      return;
+    }
+
+    this.entryService.deleteMessage(
+      entryId,
+      message._id,
+      (responseMessage) => {
+        this.entryInfo.set(responseMessage);
+        this.fetchMessages(entryId);
+      },
+      () => this.entryInfo.set('Błąd usuwania wiadomości'),
+    );
+  }
+
   openAddEntryModal() {
     this.title = '';
     this.description = '';
@@ -204,7 +254,18 @@ export class Dashboard implements OnInit {
   }
 
   canManageEntry(entry: EntryData | null | undefined): boolean {
-    return !!entry && entry.userId === this.userService.currentUser()?.id;
+    return (
+      !!entry &&
+      (this.userService.currentUser()?.role === 'admin' ||
+        entry.userId === this.userService.currentUser()?.id)
+    );
+  }
+
+  canManageMessage(message: EntryMessage): boolean {
+    return (
+      this.userService.currentUser()?.role === 'admin' ||
+      message.userId === this.userService.currentUser()?.id
+    );
   }
 
   canCloseEntry(): boolean {
@@ -237,6 +298,7 @@ export class Dashboard implements OnInit {
   closeModal() {
     this.activeModal.set(null);
     this.pendingDeleteEntry.set(null);
+    this.editingMessageId.set(null);
   }
 
   @HostListener('document:keydown.escape')

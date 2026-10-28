@@ -139,6 +139,22 @@
                   <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'d MMM y, HH:mm' }}</time>
                 </div>
                 <p>{{ message.content }}</p>
+                <div *ngIf="canManageMessage(message)" class="message-item__actions">
+                  <button
+                    class="btn dashboard-action-button dashboard-action-button--secondary"
+                    type="button"
+                    (click)="editMessage(message)"
+                  >
+                    Edytuj
+                  </button>
+                  <button
+                    class="btn dashboard-action-button dashboard-action-button--danger"
+                    type="button"
+                    (click)="deleteMessage(message)"
+                  >
+                    Usuń
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -268,28 +284,36 @@
   </div>
 </div>
 
-<div *ngIf="activeModal() === 'add-message'" class="modal-backdrop-custom" (click)="closeModal()">
+<div
+  *ngIf="activeModal() === 'add-message' || activeModal() === 'edit-message'"
+  class="modal-backdrop-custom"
+  (click)="closeModal()"
+>
   <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
     <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="add-message-modal-title" tabindex="-1">
       <div class="modal-header">
         <div>
-          <span class="section-kicker">Odpowiedź do zgłoszenia</span>
-          <h2 class="modal-title" id="add-message-modal-title">Dodaj wiadomość</h2>
+          <span class="section-kicker">{{ editingMessageId() ? 'Edycja wiadomości' : 'Odpowiedź do zgłoszenia' }}</span>
+          <h2 class="modal-title" id="add-message-modal-title">
+            {{ editingMessageId() ? 'Edytuj wiadomość' : 'Dodaj wiadomość' }}
+          </h2>
         </div>
         <button class="btn-close" type="button" aria-label="Zamknij" (click)="closeModal()"></button>
       </div>
-      <form (ngSubmit)="addMessage()">
+      <form (ngSubmit)="editingMessageId() ? updateMessage() : addMessage()">
         <div class="modal-body">
           <label class="form-label" for="message-content">Treść wiadomości</label>
           <textarea class="form-control" name="message-content" id="message-content" [(ngModel)]="messageContent" required rows="5" placeholder="Napisz wiadomość..."></textarea>
-          <div *ngIf="canCloseEntry()" class="form-check mt-3">
+          <div *ngIf="!editingMessageId() && canCloseEntry()" class="form-check mt-3">
             <input class="form-check-input" type="checkbox" name="close-message" id="close-message" [(ngModel)]="closeMessage" />
             <label class="form-check-label" for="close-message">Zamknij zgłoszenie po wysłaniu</label>
           </div>
         </div>
         <div class="modal-footer">
           <button class="btn btn-light" type="button" (click)="closeModal()">Anuluj</button>
-          <button class="btn btn-primary" type="submit">Wyślij wiadomość</button>
+          <button class="btn btn-primary" type="submit">
+            {{ editingMessageId() ? 'Zapisz zmiany' : 'Wyślij wiadomość' }}
+          </button>
         </div>
       </form>
     </div>

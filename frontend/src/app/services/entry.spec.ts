@@ -175,4 +175,52 @@ describe('Entry', () => {
 
     expect(message).toBe('Wiadomość dodano poprawnie');
   });
+
+  it('updates a message', () => {
+    let message = '';
+
+    service.updateMessage(
+      'entry-id',
+      'message-id',
+      'Zmieniona wiadomość',
+      (responseMessage) => {
+        message = responseMessage;
+      },
+      () => {},
+    );
+
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/entry/entry-id/messages/message-id',
+    );
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({content: 'Zmieniona wiadomość'});
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({message: 'Wiadomość zaktualizowano poprawnie'});
+
+    expect(message).toBe('Wiadomość zaktualizowano poprawnie');
+  });
+
+  it('deletes a message', () => {
+    let message = '';
+
+    service.deleteMessage(
+      'entry-id',
+      'message-id',
+      (responseMessage) => {
+        message = responseMessage;
+      },
+      () => {},
+    );
+
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/entry/entry-id/messages/message-id',
+    );
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({message: 'Wiadomość usunięto poprawnie'});
+
+    expect(message).toBe('Wiadomość usunięto poprawnie');
+  });
 });
