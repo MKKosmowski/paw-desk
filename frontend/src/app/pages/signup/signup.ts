@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { RegistrationData } from '../../../models/user';
 import { User } from '../../services/user';
 
@@ -14,7 +14,10 @@ export class Signup {
   message = signal<string>('');
   messageType = signal<'success' | 'error'>('success');
 
-  constructor(private userService: User) {}
+  constructor(
+    private userService: User,
+    private router: Router,
+  ) {}
 
   register(form: NgForm) {
     const values: RegistrationData = {
@@ -29,6 +32,7 @@ export class Signup {
       (message) => {
         this.messageType.set('success');
         this.message.set(message);
+        this.router.navigate(['/login']);
       },
       (message) => {
         this.messageType.set('error');
