@@ -1,9 +1,12 @@
+export type UserRole = 'user' | 'admin';
+
 export interface User {
   id: string;
   firstname: string;
   lastname: string;
   login: string;
   email?: string;
+  role: UserRole;
 }
 
 export interface LoginData {

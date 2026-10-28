@@ -66,6 +66,7 @@ router.post("/", async (req, res) => {
             login: login,
             firstname: user.firstname.trim(),
             lastname: user.lastname.trim(),
+            role: "user",
         }
 
         await users.insertOne({...cleanUser, createdAt: new Date(), updatedAt: new Date()});

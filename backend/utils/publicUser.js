@@ -5,6 +5,7 @@ const publicUser = (user) => {
         firstname: user.firstname,
         lastname: user.lastname,
         email: user.email,
+        role: user.role === "admin" ? "admin" : "user",
     }
 }
 

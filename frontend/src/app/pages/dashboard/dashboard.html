@@ -3,6 +3,9 @@
     <div>
       <span class="dashboard-eyebrow">Centrum pomocy</span>
       <h1 id="dashboard-title">Twoje zgłoszenia</h1>
+      <span *ngIf="userService.currentUser()?.role === 'admin'" class="admin-account-label">
+        Konto administratorskie
+      </span>
       <p class="dashboard-lead">
         {{ info() || 'Zarządzaj zgłoszeniami i sprawnie komunikuj się z zespołem wsparcia.' }}
       </p>
