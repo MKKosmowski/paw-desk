@@ -58,7 +58,7 @@ export class Dashboard implements OnInit {
   activeModal = signal<ModalType>(null);
   pendingDeleteEntry = signal<EntryData | null>(null);
   formErrors = signal<FormErrors>({});
-  entryInfoIsError = computed(() => this.entryInfo().startsWith('Błąd'));
+  entryInfoIsError = signal<boolean>(false);
 
   ngOnInit() {
     const currentUser = this.userService.currentUser();
@@ -91,18 +91,18 @@ export class Dashboard implements OnInit {
       data.description,
       data.category,
       (message) => {
-        this.entryInfo.set(message);
+        this.showInfo(message);
         this.closeModal();
         this.fetchEntries();
       },
-      () => this.entryInfo.set('Błąd dodawania'),
+      (message) => this.showError(message || 'Błąd dodawania'),
     );
   }
 
   fetchEntries() {
     this.entryService.getEntries(
       (entries) => this.entries.set(entries),
-      () => this.entryInfo.set('Błąd pobierania'),
+      (message) => this.showError(message || 'Błąd pobierania'),
     );
   }
 
@@ -129,11 +129,11 @@ export class Dashboard implements OnInit {
       data.category,
       data.status,
       (message) => {
-        this.entryInfo.set(message);
+        this.showInfo(message);
         this.closeModal();
         this.fetchEntries();
       },
-      () => this.entryInfo.set('Błąd aktualizacji'),
+      (message) => this.showError(message || 'Błąd aktualizacji'),
     );
   }
 
@@ -151,11 +151,11 @@ export class Dashboard implements OnInit {
     this.entryService.deleteEntry(
       entry._id,
       (message) => {
-        this.entryInfo.set(message);
+        this.showInfo(message);
         this.closeModal();
         this.fetchEntries();
       },
-      () => this.entryInfo.set('Błąd usuwania'),
+      (message) => this.showError(message || 'Błąd usuwania'),
     );
   }
 
@@ -174,7 +174,7 @@ export class Dashboard implements OnInit {
     this.entryService.getMessages(
       entryId,
       (messages) => this.messages.set(messages),
-      () => this.entryInfo.set('Błąd pobierania wiadomości'),
+      (message) => this.showError(message || 'Błąd pobierania wiadomości'),
     );
   }
 
@@ -203,12 +203,12 @@ export class Dashboard implements OnInit {
       content,
       shouldCloseEntry,
       (message) => {
-        this.entryInfo.set(message);
+        this.showInfo(message);
         this.closeModal();
         this.fetchEntries();
         this.fetchMessages(entryId);
       },
-      () => this.entryInfo.set('Błąd dodawania wiadomości'),
+      (message) => this.showError(message || 'Błąd dodawania wiadomości'),
     );
   }
 
@@ -234,11 +234,11 @@ export class Dashboard implements OnInit {
       message._id,
       content,
       (responseMessage) => {
-        this.entryInfo.set(responseMessage);
+        this.showInfo(responseMessage);
         this.closeModal();
         this.fetchMessages(entryId);
       },
-      () => this.entryInfo.set('Błąd aktualizacji wiadomości'),
+      (message) => this.showError(message || 'Błąd aktualizacji wiadomości'),
     );
   }
 
@@ -252,10 +252,10 @@ export class Dashboard implements OnInit {
       entryId,
       message._id,
       (responseMessage) => {
-        this.entryInfo.set(responseMessage);
+        this.showInfo(responseMessage);
         this.fetchMessages(entryId);
       },
-      () => this.entryInfo.set('Błąd usuwania wiadomości'),
+      (message) => this.showError(message || 'Błąd usuwania wiadomości'),
     );
   }
 
@@ -306,13 +306,13 @@ export class Dashboard implements OnInit {
       entry.category,
       'closed',
       (message) => {
-        this.entryInfo.set(message);
+        this.showInfo(message);
         this.fetchEntries();
         if (this.selectedEntryId() === entry._id) {
           this.fetchMessages(entry._id);
         }
       },
-      () => this.entryInfo.set('Błąd zamykania zgłoszenia'),
+      (message) => this.showError(message || 'Błąd zamykania zgłoszenia'),
     );
   }
 
@@ -332,6 +332,16 @@ export class Dashboard implements OnInit {
     const errors = { ...this.formErrors() };
     delete errors[field];
     this.formErrors.set(errors);
+  }
+
+  private showInfo(message: string) {
+    this.entryInfo.set(message);
+    this.entryInfoIsError.set(false);
+  }
+
+  private showError(message: string) {
+    this.entryInfo.set(message);
+    this.entryInfoIsError.set(true);
   }
 
   private validateEntryForm(data: EntryFormData): boolean {

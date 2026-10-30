@@ -47,6 +47,28 @@ describe('Entry', () => {
     expect(message).toBe('Wpis dodano poprawnie');
   });
 
+  it('passes the rate limit message to the add entry error callback', () => {
+    let errorMessage = '';
+
+    service.addEntry(
+      'Pierwszy wpis',
+      'Opis wpisu',
+      'technical',
+      () => {},
+      (message) => {
+        errorMessage = message;
+      },
+    );
+
+    const request = httpTesting.expectOne('http://localhost:3000/api/entry');
+    request.flush(
+      { message: 'Zbyt wiele zapytań. Spróbuj ponownie później.' },
+      { status: 429, statusText: 'Too Many Requests' },
+    );
+
+    expect(errorMessage).toBe('Zbyt wiele zapytań. Spróbuj ponownie później.');
+  });
+
   it('gets entries', () => {
     let entries: { _id: string; title: string }[] = [];
 

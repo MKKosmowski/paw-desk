@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   AddEntryResponse,
@@ -24,7 +24,7 @@ export class Entry {
     description: string,
     category: EntryCategory,
     onSuccess: (message: string) => void,
-    onError: () => void,
+    onError: (message: string) => void,
   ): void {
     this.httpClient
       .post<AddEntryResponse>(
@@ -34,16 +34,19 @@ export class Entry {
       )
       .subscribe({
         next: (response) => onSuccess(response.message),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
 
-  getEntries(onSuccess: (entries: EntryData[]) => void, onError: () => void): void {
+  getEntries(
+    onSuccess: (entries: EntryData[]) => void,
+    onError: (message: string) => void,
+  ): void {
     this.httpClient
       .get<EntriesResponse>(`${API_URL}/api/entries/`, { withCredentials: true })
       .subscribe({
         next: (response) => onSuccess(response.entries),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
 
@@ -54,7 +57,7 @@ export class Entry {
     category: EntryCategory,
     status: EntryStatus,
     onSuccess: (message: string) => void,
-    onError: () => void,
+    onError: (message: string) => void,
   ): void {
     this.httpClient
       .put<EntryMutationResponse>(
@@ -64,23 +67,27 @@ export class Entry {
       )
       .subscribe({
         next: (response) => onSuccess(response.message),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
 
-  deleteEntry(id: string, onSuccess: (message: string) => void, onError: () => void): void {
+  deleteEntry(
+    id: string,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
     this.httpClient
       .delete<EntryMutationResponse>(`${API_URL}/api/entry/${id}`, { withCredentials: true })
       .subscribe({
         next: (response) => onSuccess(response.message),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
 
   getMessages(
     entryId: string,
     onSuccess: (messages: EntryMessage[]) => void,
-    onError: () => void,
+    onError: (message: string) => void,
   ): void {
     this.httpClient
       .get<MessagesResponse>(`${API_URL}/api/entry/${entryId}/messages`, {
@@ -88,7 +95,7 @@ export class Entry {
       })
       .subscribe({
         next: (response) => onSuccess(response.messages),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
 
@@ -97,7 +104,7 @@ export class Entry {
     content: string,
     closeEntry: boolean,
     onSuccess: (message: string) => void,
-    onError: () => void,
+    onError: (message: string) => void,
   ): void {
     this.httpClient
       .post<EntryMutationResponse>(
@@ -107,7 +114,7 @@ export class Entry {
       )
       .subscribe({
         next: (response) => onSuccess(response.message),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
 
@@ -116,7 +123,7 @@ export class Entry {
     messageId: string,
     content: string,
     onSuccess: (message: string) => void,
-    onError: () => void,
+    onError: (message: string) => void,
   ): void {
     this.httpClient
       .put<EntryMutationResponse>(
@@ -126,7 +133,7 @@ export class Entry {
       )
       .subscribe({
         next: (response) => onSuccess(response.message),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
 
@@ -134,7 +141,7 @@ export class Entry {
     entryId: string,
     messageId: string,
     onSuccess: (message: string) => void,
-    onError: () => void,
+    onError: (message: string) => void,
   ): void {
     this.httpClient
       .delete<EntryMutationResponse>(
@@ -143,7 +150,24 @@ export class Entry {
       )
       .subscribe({
         next: (response) => onSuccess(response.message),
-        error: () => onError(),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
+  }
+
+  private getErrorMessage(error: HttpErrorResponse): string {
+    switch (error.status) {
+      case 0:
+        return 'Brak połączenia z serwerem';
+      case 401:
+        return 'Musisz być zalogowany';
+      case 403:
+        return 'Brak uprawnień';
+      case 404:
+        return 'Nie znaleziono';
+      case 429:
+        return 'Zbyt wiele zapytań. Spróbuj ponownie później.';
+      default:
+        return error.error?.message ?? '';
+    }
   }
 }

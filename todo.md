@@ -1,4 +1,7 @@
-- działanie
-- crud entries
+- zabezpieczenia
 - crud userów
-- rola admina
+- wymagania z markdowna
+
+
+ng serve --host 0.0.0.0
+npm run dev

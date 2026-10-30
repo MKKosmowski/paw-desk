@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
+const {rateLimit} = require("express-rate-limit");
 
 const authMiddleware = require("./middlewares/auth.js");
 
@@ -41,6 +42,50 @@ app.use(
 		cookie: COOKIE_OPTIONS,
 	}),
 );
+app.use(rateLimit({
+	windowMs: 15 * 60 * 1000, // 15 minutes
+	limit: 100, // 100 requests
+	message: { message: "Zbyt wiele zapytań. Spróbuj ponownie później." },
+	standardHeaders: "draft-8",
+	legacyHeaders: false
+}))
+
+const loginLimiter = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	limit: 10,
+	message: { message: "Zbyt wiele zapytań. Spróbuj ponownie później." },
+	standardHeaders: "draft-8",
+	legacyHeaders: false
+});
+
+const registrationLimiter = rateLimit({
+	windowMs: 60 * 60 * 1000,
+	limit: 5,
+	message: { message: "Zbyt wiele zapytań. Spróbuj ponownie później." },
+	standardHeaders: "draft-8",
+	legacyHeaders: false
+});
+
+const createEntryLimiter = rateLimit({
+	windowMs: 10 * 60 * 1000,
+	limit: 5,
+	message: { message: "Zbyt wiele zapytań. Spróbuj ponownie później." },
+	standardHeaders: "draft-8",
+	legacyHeaders: false
+});
+
+const messageLimiter = rateLimit({
+	windowMs: 10 * 60 * 1000,
+	limit: 20,
+	message: { message: "Zbyt wiele zapytań. Spróbuj ponownie później." },
+	standardHeaders: "draft-8",
+	legacyHeaders: false
+});
+
+app.post("/api/login", loginLimiter);
+app.post("/api/registration", registrationLimiter);
+app.post("/api/entry", createEntryLimiter);
+app.post("/api/entry/:id/messages", messageLimiter);
 
 app.use("/api/admin", authMiddleware);
 

@@ -74,6 +74,13 @@ export class User {
   }
 
   private getErrorMessage(error: HttpErrorResponse): string {
-    return error.error?.message ?? 'Nieznany błąd';
+    switch (error.status) {
+      case 0:
+        return 'Brak połączenia z serwerem';
+      case 429:
+        return 'Zbyt wiele zapytań. Spróbuj ponownie później.';
+      default:
+        return error.error?.message ?? 'Nieznany błąd';
+    }
   }
 }
