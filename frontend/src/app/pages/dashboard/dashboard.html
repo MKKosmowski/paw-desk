@@ -2,7 +2,9 @@
   <section class="dashboard-heading" aria-labelledby="dashboard-title">
     <div>
       <span class="dashboard-eyebrow">Centrum pomocy</span>
-      <h1 id="dashboard-title">Twoje zgłoszenia</h1>
+      <h1 id="dashboard-title">
+        {{ entryScope() === 'all' ? 'Zgłoszenia' : 'Twoje zgłoszenia' }}
+      </h1>
       <span *ngIf="userService.currentUser()?.role === 'admin'" class="admin-account-label">
         Konto administratorskie
       </span>
@@ -35,12 +37,34 @@
         <span class="section-kicker">Panel użytkownika</span>
         <h2 id="entries-title">Lista zgłoszeń</h2>
       </div>
-      <span class="entries-count">{{ entries().length }} {{ entries().length === 1 ? 'wpis' : 'wpisów' }}</span>
+      <div class="entry-scope-switch mx-auto" role="group" aria-label="Zakres zgłoszeń">
+        <button
+          class="entry-scope-button"
+          [class.is-active]="entryScope() === 'mine'"
+          type="button"
+          [attr.aria-pressed]="entryScope() === 'mine'"
+          (click)="setEntryScope('mine')"
+        >
+          Tylko moje
+        </button>
+        <button
+          class="entry-scope-button"
+          [class.is-active]="entryScope() === 'all'"
+          type="button"
+          [attr.aria-pressed]="entryScope() === 'all'"
+          (click)="setEntryScope('all')"
+        >
+          Wszystkie
+        </button>
+      </div>
+      <span class="entries-count">
+        {{ displayedEntries().length }} {{ displayedEntries().length === 1 ? 'wpis' : 'wpisów' }}
+      </span>
     </div>
 
-    <div *ngIf="entries().length; else emptyEntries" class="entries-list">
+    <div *ngIf="displayedEntries().length; else emptyEntries" class="entries-list">
       <app-entry-card
-        *ngFor="let entry of entries()"
+        *ngFor="let entry of displayedEntries()"
         [entry]="entry"
         [canManage]="canManageEntry(entry)"
         [messagesOpen]="selectedEntryId() === entry._id"
@@ -64,8 +88,16 @@
     <ng-template #emptyEntries>
       <div class="empty-state">
         <div class="empty-state__icon" aria-hidden="true">✦</div>
-        <h3>Nie masz jeszcze żadnych zgłoszeń</h3>
-        <p>Opisz swój problem, a zespół wsparcia pomoże Ci go rozwiązać.</p>
+        <h3>
+          {{ entryScope() === 'all' ? 'Nie ma jeszcze żadnych zgłoszeń' : 'Nie masz jeszcze żadnych zgłoszeń' }}
+        </h3>
+        <p>
+          {{
+            entryScope() === 'all'
+              ? 'Gdy pojawi się zgłoszenie, będzie widoczne tutaj.'
+              : 'Opisz swój problem, a zespół wsparcia pomoże Ci go rozwiązać.'
+          }}
+        </p>
         <button class="btn dashboard-action-button dashboard-action-button--primary" type="button" (click)="openAddEntryModal()">
           Dodaj pierwsze zgłoszenie
         </button>

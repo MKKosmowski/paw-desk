@@ -2,7 +2,7 @@ function validateMessageData(body) {
     const content = body?.content;
     const closeEntry = body?.closeEntry;
 
-    if (typeof content !== "string" || !content.trim()) {
+    if (isBlank(content)) {
         return {message: "Treść wiadomości musi być podana"};
     }
 
@@ -18,6 +18,10 @@ function validateMessageData(body) {
         content: content.trim(),
         closeEntry,
     };
+}
+
+function isBlank(value) {
+    return typeof value !== "string" || !/[^\s\u200B\uFEFF]/u.test(value);
 }
 
 module.exports = validateMessageData;

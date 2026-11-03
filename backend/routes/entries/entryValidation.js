@@ -17,7 +17,7 @@ function validateEntryData(body) {
     const description = body?.description;
     const category = body?.category;
 
-    if (typeof title !== "string" || !title.trim()) {
+    if (isBlank(title)) {
         return {message: "Tytuł wpisu musi być podany"};
     }
 
@@ -25,11 +25,11 @@ function validateEntryData(body) {
         return {message: "Tytuł wpisu może mieć maksymalnie 200 znaków"};
     }
 
-    if (typeof description !== "string" || !description.trim()) {
+    if (isBlank(description)) {
         return {message: "Opis wpisu musi być podany"};
     }
 
-    if (typeof category !== "string" || !category.trim()) {
+    if (isBlank(category)) {
         return {message: "Kategoria wpisu musi być podana"};
     }
 
@@ -43,6 +43,10 @@ function validateEntryData(body) {
         description: description.trim(),
         category: normalizedCategory,
     };
+}
+
+function isBlank(value) {
+    return typeof value !== "string" || !/[^\s\u200B\uFEFF]/u.test(value);
 }
 
 module.exports = validateEntryData;

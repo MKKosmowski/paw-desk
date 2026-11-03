@@ -25,6 +25,8 @@ type ModalType =
   | 'delete-entry'
   | null;
 
+type EntryScope = 'all' | 'mine';
+
 @Component({
   selector: 'app-dashboard',
   imports: [
@@ -48,6 +50,15 @@ export class Dashboard implements OnInit {
 
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
+  entryScope = signal<EntryScope>('mine');
+  displayedEntries = computed(() => {
+    if (this.entryScope() === 'all') {
+      return this.entries();
+    }
+
+    const userId = this.userService.currentUser()?.id;
+    return this.entries().filter((entry) => entry.userId === userId);
+  });
   editingEntry = signal<EntryData | null>(null);
   selectedEntryId = signal<string | null>(null);
   selectedEntry = computed(() =>
@@ -104,6 +115,12 @@ export class Dashboard implements OnInit {
       (entries) => this.entries.set(entries),
       (message) => this.showError(message || 'Błąd pobierania'),
     );
+  }
+
+  setEntryScope(scope: EntryScope) {
+    this.entryScope.set(scope);
+    this.selectedEntryId.set(null);
+    this.messages.set([]);
   }
 
   editEntry(entry: EntryData) {
@@ -348,13 +365,13 @@ export class Dashboard implements OnInit {
     const errors: FormErrors = {};
     const trimmedTitle = data.title.trim();
 
-    if (!trimmedTitle) {
+    if (this.isBlank(data.title)) {
       errors.title = 'Tytuł zgłoszenia jest wymagany.';
     } else if (trimmedTitle.length > 120) {
       errors.title = 'Tytuł zgłoszenia może mieć maksymalnie 120 znaków.';
     }
 
-    if (!data.description.trim()) {
+    if (this.isBlank(data.description)) {
       errors.description = 'Opis problemu jest wymagany.';
     }
 
@@ -374,7 +391,7 @@ export class Dashboard implements OnInit {
     const errors: FormErrors = {};
     const trimmedMessage = content.trim();
 
-    if (!trimmedMessage) {
+    if (this.isBlank(content)) {
       errors.message = 'Treść wiadomości jest wymagana.';
     } else if (trimmedMessage.length > 2000) {
       errors.message = 'Wiadomość może mieć maksymalnie 2000 znaków.';
@@ -382,6 +399,10 @@ export class Dashboard implements OnInit {
 
     this.formErrors.set(errors);
     return Object.keys(errors).length === 0;
+  }
+
+  private isBlank(value: string): boolean {
+    return !/[^\s\u200B\uFEFF]/u.test(value);
   }
 
   @HostListener('document:keydown.escape')

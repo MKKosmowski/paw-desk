@@ -25,3 +25,13 @@ test("accepts the other category", () => {
         category: "other",
     });
 });
+
+test("rejects invisible whitespace in entry fields", () => {
+    const result = validateEntryData({
+        title: "\u200B\uFEFF",
+        description: "Opis wpisu",
+        category: "other",
+    });
+
+    assert.deepEqual(result, {message: "Tytuł wpisu musi być podany"});
+});

@@ -56,6 +56,43 @@ describe('Dashboard', () => {
     expect(fixture.nativeElement.textContent).toContain('Konto administratorskie');
   });
 
+  it('shows only own entries by default and switches to all entries', () => {
+    component.entries.set([
+      {
+        _id: 'own-entry',
+        userId: '1',
+        title: 'Moje zgłoszenie',
+        description: 'Opis',
+        category: 'other',
+        status: 'open',
+        createdAt: '',
+      },
+      {
+        _id: 'other-entry',
+        userId: '2',
+        title: 'Inne zgłoszenie',
+        description: 'Opis',
+        category: 'other',
+        status: 'open',
+        createdAt: '',
+      },
+    ]);
+    fixture.detectChanges();
+
+    const scopeButtons = fixture.nativeElement.querySelectorAll('.entry-scope-button');
+    expect(scopeButtons).toHaveLength(2);
+    expect(scopeButtons[0].classList).toContain('is-active');
+    expect(fixture.nativeElement.querySelectorAll('app-entry-card')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Twoje zgłoszenia');
+
+    component.setEntryScope('all');
+    fixture.detectChanges();
+
+    expect(scopeButtons[1].classList).toContain('is-active');
+    expect(fixture.nativeElement.querySelectorAll('app-entry-card')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Zgłoszenia');
+  });
+
   it('allows an admin to manage another user’s entry', () => {
     expect(component.canManageEntry({
       _id: 'entry-id',
@@ -90,6 +127,19 @@ describe('Dashboard', () => {
     expect(component.formErrors().category).toBe('Kategoria zgłoszenia jest wymagana.');
   });
 
+  it('rejects invisible whitespace in entry fields', () => {
+    component.addEntry({
+      title: '\u200B\uFEFF',
+      description: '\u200B',
+      category: 'technical',
+      status: 'open',
+    });
+
+    expect(entryServiceMock.addEntry).not.toHaveBeenCalled();
+    expect(component.formErrors().title).toBe('Tytuł zgłoszenia jest wymagany.');
+    expect(component.formErrors().description).toBe('Opis problemu jest wymagany.');
+  });
+
   it('shows add-message validation inside the modal without calling the service', () => {
     component.selectedEntryId.set('entry-id');
     component.openMessageModal();
@@ -100,5 +150,13 @@ describe('Dashboard', () => {
     expect(entryServiceMock.addMessage).not.toHaveBeenCalled();
     expect(component.formErrors().message).toBe('Treść wiadomości jest wymagana.');
     expect(fixture.nativeElement.textContent).toContain('Treść wiadomości jest wymagana.');
+  });
+
+  it('rejects invisible whitespace in messages', () => {
+    component.selectedEntryId.set('entry-id');
+    component.addMessage('\u200B\uFEFF', false);
+
+    expect(entryServiceMock.addMessage).not.toHaveBeenCalled();
+    expect(component.formErrors().message).toBe('Treść wiadomości jest wymagana.');
   });
 });
