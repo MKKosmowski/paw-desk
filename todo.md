@@ -1,4 +1,4 @@
-- zabezpieczenia
+- naprawić żeby było widoczne z LANu
 - crud userów
 - wymagania z markdowna
 
