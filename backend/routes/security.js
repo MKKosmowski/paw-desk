@@ -1,5 +1,5 @@
 const express = require('express');
-const {db} = require("../database");
+const {db} = require("../db");
 const publicUser = require("../utils/publicUser");
 const {ObjectId} = require("mongodb");
 const requireLogin = require("../middlewares/requireLogin");

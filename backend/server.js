@@ -139,7 +139,7 @@ const toolsRouter = require("./routes/tools");
 const securityRouter = require("./routes/security");
 const entriesRouter = require("./routes/entries/router");
 // const {MongoClient} = require("mongodb");
-const {client} = require("./database");
+const {client} = require("./db");
 
 app.use("/api/registration", registrationRouter);
 app.use("/api/", loginRouter);

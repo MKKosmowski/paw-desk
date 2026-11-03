@@ -10,22 +10,30 @@
       <div class="auth-form__row">
         <div class="auth-form__field">
           <label for="firstname">Imię</label>
-          <input id="firstname" class="form-control" type="text" name="firstname" ngModel />
+          <input id="firstname" class="form-control" type="text" name="firstname" ngModel required />
         </div>
         <div class="auth-form__field">
           <label for="lastname">Nazwisko</label>
-          <input id="lastname" class="form-control" type="text" name="lastname" ngModel />
+          <input id="lastname" class="form-control" type="text" name="lastname" ngModel required />
         </div>
       </div>
 
       <div class="auth-form__field">
         <label for="login">Login</label>
-        <input id="login" class="form-control" type="text" name="login" ngModel />
+        <input id="login" class="form-control" type="text" name="login" ngModel required />
       </div>
 
       <div class="auth-form__field">
         <label for="password">Hasło</label>
-        <input id="password" class="form-control" type="password" name="password" ngModel />
+        <input
+          id="password"
+          class="form-control"
+          type="password"
+          name="password"
+          ngModel
+          required
+          minlength="6"
+        />
       </div>
 
       <button class="btn auth-form__submit" type="submit" name="zarejestruj">Zarejestruj się</button>

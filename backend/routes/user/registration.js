@@ -1,6 +1,6 @@
 const express = require("express");
 // const fs = require("fs");
-const {db} = require("../../database");
+const {db} = require("../../db");
 const bcrypt = require("bcrypt");
 // const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
 

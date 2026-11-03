@@ -20,13 +20,13 @@ describe('Signup', () => {
         {
           provide: User,
           useValue: {
-            register: (
+            register: vi.fn((
               _data: unknown,
               onSuccess: (message: string) => void,
               _onError: (message: string) => void,
             ) => {
               registrationSuccess = onSuccess;
-            },
+            }),
           },
         },
       ],
@@ -45,11 +45,20 @@ describe('Signup', () => {
   it('redirects to login after successful registration', () => {
     const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate');
 
-    component.register({ value: {} } as never);
+    component.register({ valid: true, value: {} } as never);
 
     expect(registrationSuccess).toBeDefined();
     registrationSuccess!('Rejestracja zakończona sukcesem');
 
     expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('does not send an invalid empty form', () => {
+    const register = TestBed.inject(User).register as ReturnType<typeof vi.fn>;
+
+    component.register({valid: false, value: {}} as never);
+
+    expect(register).not.toHaveBeenCalled();
+    expect(component.message()).toMatch(/uzupełnij/i);
   });
 });

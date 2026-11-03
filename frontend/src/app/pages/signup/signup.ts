@@ -20,6 +20,12 @@ export class Signup {
   ) {}
 
   register(form: NgForm) {
+    if (!form.valid) {
+      this.messageType.set('error');
+      this.message.set('Uzupełnij wymagane pola.');
+      return;
+    }
+
     const values: RegistrationData = {
       firstname: form.value.firstname ?? '',
       lastname: form.value.lastname ?? '',

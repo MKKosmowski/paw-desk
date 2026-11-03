@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
-const databasePath = require.resolve("../../database");
+const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./messages");
 let insertedMessage;
 let entryUpdate;

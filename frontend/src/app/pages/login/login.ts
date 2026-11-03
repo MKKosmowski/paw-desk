@@ -16,6 +16,11 @@ export class Login {
   userService = inject(User);
 
   signIn(form: NgForm) {
+    if (!form.valid) {
+      this.loginMessage.set('Uzupełnij wymagane pola.');
+      return;
+    }
+
     const values: LoginData = {
       login: form.value.login ?? '',
       password: form.value.password ?? '',

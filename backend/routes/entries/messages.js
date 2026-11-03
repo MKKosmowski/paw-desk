@@ -1,6 +1,6 @@
 const express = require("express");
 const {ObjectId} = require("mongodb");
-const {db} = require("../../database");
+const {db} = require("../../db");
 const validateMessageData = require("./messageValidation");
 
 const router = express.Router();

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const {db} = require('../../database')
+const {db} = require('../../db')
 
 router.get('/entries', async (req, res) => {
     try {
