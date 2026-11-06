@@ -18,7 +18,7 @@ export class EntryCardComponent {
   remove = output<void>();
 
   categoryLabel(category: EntryCategory): string {
-    const labels: Record<EntryCategory, string> = {
+    const labels: Record<string, string> = {
       kotlin: 'Kotlin',
       xaml: 'XAML',
       angular: 'Angular',
@@ -32,7 +32,7 @@ export class EntryCardComponent {
       other: 'Inne',
     };
 
-    return labels[category];
+    return labels[category] ?? category;
   }
 
   statusLabel(status: EntryStatus): string {

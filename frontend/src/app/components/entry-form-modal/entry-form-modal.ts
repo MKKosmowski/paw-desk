@@ -1,4 +1,4 @@
-import { Component, input, OnInit, output } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   Entry,
@@ -8,6 +8,8 @@ import {
   FormErrorField,
   FormErrors,
 } from '../../../models/entry';
+import { Category as CategoryData } from '../../../models/category';
+import { Category } from '../../services/category';
 
 @Component({
   selector: 'app-entry-form-modal',
@@ -15,6 +17,8 @@ import {
   templateUrl: './entry-form-modal.html',
 })
 export class EntryFormModalComponent implements OnInit {
+  private readonly categoryService = inject(Category);
+
   entry = input<Entry | null>(null);
   errors = input<FormErrors>({});
   save = output<EntryFormData>();
@@ -25,8 +29,15 @@ export class EntryFormModalComponent implements OnInit {
   description = '';
   category: EntryCategory | '' = '';
   status: EntryStatus = 'open';
+  categories = signal<CategoryData[]>([]);
+  categoryLoadError = signal('');
 
   ngOnInit() {
+    this.categoryService.getAvailableCategories(
+      (categories) => this.categories.set(categories),
+      (message) => this.categoryLoadError.set(message || 'Nie udało się pobrać kategorii'),
+    );
+
     const entry = this.entry();
     if (entry) {
       this.title = entry.title;

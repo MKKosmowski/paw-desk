@@ -66,15 +66,15 @@
                 aria-describedby="category-error"
               >
                 <option value="" disabled>Wybierz kategorię</option>
-                <option value="kotlin">Kotlin</option>
-                <option value="xaml">XAML</option>
-                <option value="angular">Angular</option>
-                <option value="express">Express</option>
-                <option value="wpf">WPF</option>
-                <option value="csharp">C#</option>
-                <option value="theory">Teoria</option>
-                <option value="other">Inne</option>
+                @for (categoryOption of categories(); track categoryOption._id) {
+                  <option [value]="categoryOption.normalizedName ?? categoryOption.name.toLowerCase()">
+                    {{ categoryOption.name }}
+                  </option>
+                }
               </select>
+              @if (categoryLoadError()) {
+                <div class="invalid-feedback d-block">{{ categoryLoadError() }}</div>
+              }
               @if (errors().category) {
                 <div id="category-error" class="invalid-feedback d-block">{{ errors().category }}</div>
               }

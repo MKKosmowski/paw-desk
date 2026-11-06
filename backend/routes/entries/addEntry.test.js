@@ -11,11 +11,11 @@ require.cache[databasePath] = {
     loaded: true,
     exports: {
         db: {
-            collection: () => ({
-                insertOne: async (entry) => {
+            collection: (name) => name === "categories"
+                ? {find: () => ({toArray: async () => [{normalizedName: "other"}]})}
+                : {insertOne: async (entry) => {
                     insertedEntry = entry;
-                },
-            }),
+                }},
         },
     },
 };

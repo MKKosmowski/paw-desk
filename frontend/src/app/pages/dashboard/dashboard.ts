@@ -16,6 +16,7 @@ import { MessagesPanelComponent } from '../../components/messages-panel/messages
 import { EntryFormModalComponent } from '../../components/entry-form-modal/entry-form-modal';
 import { MessageFormModalComponent } from '../../components/message-form-modal/message-form-modal';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog';
+import { CategoryManagementComponent } from '../../components/category-management/category-management';
 
 type ModalType =
   | 'add-entry'
@@ -26,6 +27,7 @@ type ModalType =
   | null;
 
 type EntryScope = 'all' | 'mine';
+type AdminView = 'menu' | 'entries' | 'categories';
 
 @Component({
   selector: 'app-dashboard',
@@ -36,6 +38,7 @@ type EntryScope = 'all' | 'mine';
     EntryFormModalComponent,
     MessageFormModalComponent,
     ConfirmDialogComponent,
+    CategoryManagementComponent,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
@@ -47,6 +50,8 @@ export class Dashboard implements OnInit {
   router = inject(Router);
   userService = inject(User);
   entryService = inject(Entry);
+  isAdmin = computed(() => this.userService.currentUser()?.role === 'admin');
+  adminView = signal<AdminView>('menu');
 
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
@@ -74,7 +79,20 @@ export class Dashboard implements OnInit {
   ngOnInit() {
     const currentUser = this.userService.currentUser();
     this.info.set(currentUser ? `Witaj ${currentUser.firstname} ${currentUser.lastname}` : '');
-    this.fetchEntries();
+    if (!this.isAdmin()) {
+      this.fetchEntries();
+    }
+  }
+
+  openAdminView(view: Exclude<AdminView, 'menu'>) {
+    this.adminView.set(view);
+    if (view === 'entries') {
+      this.fetchEntries();
+    }
+  }
+
+  showAdminMenu() {
+    this.adminView.set('menu');
   }
 
   logout() {

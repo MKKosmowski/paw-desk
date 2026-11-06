@@ -1,18 +1,4 @@
-const categories = [
-    "kotlin",
-    "xaml",
-    "angular",
-    "express",
-    "wpf",
-    "csharp",
-    "theory",
-    "technical",
-    "account",
-    "billing",
-    "other",
-];
-
-function validateEntryData(body) {
+function validateEntryData(body, validCategories = []) {
     const title = body?.title;
     const description = body?.description;
     const category = body?.category;
@@ -34,7 +20,7 @@ function validateEntryData(body) {
     }
 
     const normalizedCategory = category.trim().toLowerCase();
-    if (!categories.includes(normalizedCategory)) {
+    if (!validCategories.includes(normalizedCategory)) {
         return {message: "Nieprawidłowa kategoria wpisu"};
     }
 

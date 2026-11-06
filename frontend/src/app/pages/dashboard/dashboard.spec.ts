@@ -6,6 +6,8 @@ import { vi } from 'vitest';
 import { Dashboard } from './dashboard';
 import { User } from '../../services/user';
 import { Entry } from '../../services/entry';
+import { Category } from '../../services/category';
+import { User as UserData } from '../../../models/user';
 
 describe('Dashboard', () => {
   let component: Dashboard;
@@ -15,15 +17,22 @@ describe('Dashboard', () => {
     addEntry: ReturnType<typeof vi.fn>;
     addMessage: ReturnType<typeof vi.fn>;
   };
-  const currentUser = signal({
+  const currentUser = signal<UserData>({
     id: '1',
     firstname: 'Ada',
     lastname: 'Admin',
     login: 'admin',
-    role: 'admin' as const,
+    role: 'user' as const,
   });
 
   beforeEach(async () => {
+    currentUser.set({
+      id: '1',
+      firstname: 'Ada',
+      lastname: 'Admin',
+      login: 'admin',
+      role: 'user',
+    });
     entryServiceMock = {
       getEntries: vi.fn((onSuccess: (entries: never[]) => void) => onSuccess([])),
       addEntry: vi.fn(),
@@ -39,6 +48,16 @@ describe('Dashboard', () => {
           provide: Entry,
           useValue: entryServiceMock,
         },
+        {
+          provide: Category,
+          useValue: {
+            getCategories: vi.fn((onSuccess: (categories: never[]) => void) => onSuccess([])),
+            getAvailableCategories: vi.fn((onSuccess: (categories: never[]) => void) => onSuccess([])),
+            addCategory: vi.fn(),
+            updateCategory: vi.fn(),
+            deleteCategory: vi.fn(),
+          },
+        },
       ],
     })
     .compileComponents();
@@ -53,7 +72,30 @@ describe('Dashboard', () => {
   });
 
   it('shows the administrator account label for an admin', () => {
+    currentUser.set({...currentUser(), role: 'admin'});
+    fixture.detectChanges();
+
     expect(fixture.nativeElement.textContent).toContain('Konto administratorskie');
+  });
+
+  it('shows administration tiles instead of entries for an admin', () => {
+    currentUser.set({...currentUser(), role: 'admin'});
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Panel administratora');
+    expect(fixture.nativeElement.textContent).toContain('Wpisy');
+    expect(fixture.nativeElement.textContent).toContain('Użytkownicy');
+    expect(fixture.nativeElement.textContent).toContain('Kategorie');
+    expect(fixture.nativeElement.querySelectorAll('.admin-dashboard-card')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.entry-scope-button')).toHaveLength(0);
+  });
+
+  it('opens the category management view from the admin tiles', () => {
+    currentUser.set({...currentUser(), role: 'admin'});
+    component.openAdminView('categories');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-category-management')).toBeTruthy();
   });
 
   it('shows only own entries by default and switches to all entries', () => {
@@ -94,6 +136,8 @@ describe('Dashboard', () => {
   });
 
   it('allows an admin to manage another user’s entry', () => {
+    currentUser.set({...currentUser(), role: 'admin'});
+
     expect(component.canManageEntry({
       _id: 'entry-id',
       userId: 'another-user',

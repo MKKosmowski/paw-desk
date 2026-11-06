@@ -64,3 +64,202 @@ a { text-decoration: none; }
   background-color: var(--app-primary);
   border-color: var(--app-primary);
 }
+
+.admin-dashboard__heading {
+  align-items: flex-end;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  margin-bottom: 42px;
+}
+
+.admin-dashboard__heading h1 {
+  font-size: clamp(2.35rem, 5vw, 3.75rem);
+  letter-spacing: -.065em;
+  line-height: 1;
+  margin: 13px 0 15px;
+}
+
+.admin-dashboard__heading p {
+  color: var(--app-muted);
+  font-size: .98rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.admin-dashboard__heading .admin-account-label {
+  margin-bottom: 0;
+}
+
+.admin-dashboard__cards {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-height: 390px;
+}
+
+.admin-dashboard-card {
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(23, 48, 71, .04);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-height: 390px;
+  overflow: hidden;
+  padding: 28px 25px;
+  position: relative;
+  text-align: left;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.admin-dashboard-card::after {
+  background: currentColor;
+  border-radius: 50%;
+  content: '';
+  height: 180px;
+  opacity: .04;
+  position: absolute;
+  right: -65px;
+  top: -65px;
+  width: 180px;
+}
+
+.admin-dashboard-card:hover {
+  border-color: #b9d8de;
+  box-shadow: 0 16px 34px rgba(23, 48, 71, .09);
+  transform: translateY(-4px);
+}
+
+.admin-dashboard-card:focus-visible {
+  outline: 3px solid rgba(28, 109, 134, .25);
+  outline-offset: 3px;
+}
+
+.admin-dashboard-card:disabled {
+  background: #f8fafb;
+  cursor: not-allowed;
+  opacity: .72;
+}
+
+.admin-dashboard-card:disabled:hover {
+  border-color: var(--app-border);
+  box-shadow: 0 8px 24px rgba(23, 48, 71, .04);
+  transform: none;
+}
+
+.admin-dashboard-card__icon {
+  align-items: center;
+  background: #e8f4f6;
+  border-radius: 14px;
+  color: var(--app-primary);
+  display: inline-flex;
+  height: 58px;
+  justify-content: center;
+  margin-bottom: 34px;
+  position: relative;
+  width: 58px;
+  z-index: 1;
+}
+
+.admin-dashboard-card__icon svg {
+  height: 30px;
+  width: 30px;
+}
+
+.admin-dashboard-card--users .admin-dashboard-card__icon {
+  background: #f1eef9;
+  color: #7668a6;
+}
+
+.admin-dashboard-card--categories .admin-dashboard-card__icon {
+  background: #fff1df;
+  color: #b5792c;
+}
+
+.admin-dashboard-card__content {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-dashboard-card__eyebrow {
+  color: var(--app-muted);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.admin-dashboard-card strong {
+  color: var(--app-ink);
+  font-size: 1.55rem;
+  letter-spacing: -.04em;
+  margin-bottom: 11px;
+}
+
+.admin-dashboard-card__content > span:not(.admin-dashboard-card__eyebrow) {
+  color: var(--app-muted);
+  font-size: .84rem;
+  line-height: 1.55;
+  max-width: 230px;
+}
+
+.admin-dashboard-card__content small {
+  background: #ebe9f5;
+  border-radius: 20px;
+  color: #71669a;
+  font-size: .65rem;
+  font-weight: 800;
+  margin-top: 16px;
+  padding: 5px 9px;
+  width: max-content;
+}
+
+.admin-dashboard-card__arrow {
+  bottom: 25px;
+  color: var(--app-primary);
+  font-size: 1.35rem;
+  position: absolute;
+  right: 25px;
+}
+
+.admin-dashboard-card--users .admin-dashboard-card__arrow {
+  color: #8f88ae;
+}
+
+@media (max-width: 800px) {
+  .admin-dashboard__cards {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .admin-dashboard-card {
+    min-height: 230px;
+  }
+
+  .admin-dashboard-card__icon {
+    margin-bottom: 25px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .admin-dashboard__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 30px;
+  }
+
+  .admin-dashboard__heading .admin-account-label {
+    margin-bottom: 0;
+  }
+
+  .admin-dashboard-card {
+    min-height: 250px;
+    padding: 24px 21px;
+  }
+}

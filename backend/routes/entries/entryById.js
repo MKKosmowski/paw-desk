@@ -2,6 +2,7 @@ const express = require('express');
 const {ObjectId} = require('mongodb');
 const {db} = require("../../db");
 const validateEntryData = require("./entryValidation");
+const getCategoryNames = require("./getCategoryNames");
 
 const router = express.Router();
 const isAdmin = (req) => req.session.user?.role === "admin";
@@ -15,12 +16,12 @@ router.put('/entry/:id', async (req, res) => {
         return res.status(400).json({message: "Nieprawidłowy status wpisu"});
     }
 
-    const entryData = validateEntryData(req.body);
-    if (entryData.message) {
-        return res.status(400).json(entryData);
-    }
-
     try {
+        const entryData = validateEntryData(req.body, await getCategoryNames());
+        if (entryData.message) {
+            return res.status(400).json(entryData);
+        }
+
         const filter = {_id: new ObjectId(req.params.id)};
         if (!isAdmin(req)) {
             filter.userId = req.session.userId;

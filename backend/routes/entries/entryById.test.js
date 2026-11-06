@@ -13,17 +13,19 @@ require.cache[databasePath] = {
     loaded: true,
     exports: {
         db: {
-            collection: () => ({
-                updateOne: async (filter, update) => {
-                    updateFilter = filter;
-                    updateData = update;
-                    return {matchedCount: 1};
+            collection: (name) => name === "categories"
+                ? {find: () => ({toArray: async () => [{normalizedName: "account"}]})}
+                : {
+                    updateOne: async (filter, update) => {
+                        updateFilter = filter;
+                        updateData = update;
+                        return {matchedCount: 1};
+                    },
+                    deleteOne: async (filter) => {
+                        deleteFilter = filter;
+                        return {deletedCount: 1};
+                    },
                 },
-                deleteOne: async (filter) => {
-                    deleteFilter = filter;
-                    return {deletedCount: 1};
-                },
-            }),
         },
     },
 };
