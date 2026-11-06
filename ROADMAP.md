@@ -2,13 +2,15 @@
 
 Dokument opisuje prace pozostające po wykonaniu prostych poprawek. Kolejność jest celowa: najpierw bezpieczeństwo i model danych, potem panel administratora i dane do oddania.
 
-## Etap 1 — rozdzielenie dostępu do danych
+## Etap 1 — rozdzielenie dostępu do danych — Nie robić
 
 - [ ] Ograniczyć odczyt wpisów do rekordów bieżącego użytkownika.
-- [ ] Usunąć widok wszystkich wpisów dla zwykłego użytkownika.
+- [ ] Usunąć widok wszystkich wpisów dla zwykłego użytkownika. 
 - [ ] Zostawić CRUD wpisów wyłącznie dla właściciela rekordu.
 - [ ] Przenieść operacje administratora z wpisów na kolekcję `users`.
 - [ ] Dodać testy prób odczytu i modyfikacji cudzych danych.
+
+## Etap 1.5 — CRUD kategorii dla administratora
 
 ## Etap 2 — CRUD użytkowników dla administratora
 
