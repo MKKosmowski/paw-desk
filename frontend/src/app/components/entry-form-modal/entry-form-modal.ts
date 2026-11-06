@@ -43,7 +43,7 @@ export class EntryFormModalComponent implements OnInit {
       this.title = entry.title;
       this.description = entry.description;
       this.category = entry.category;
-      this.status = entry.status === 'closed' ? 'closed' : 'open';
+      this.status = entry.status;
     }
   }
 

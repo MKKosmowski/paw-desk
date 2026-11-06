@@ -6,10 +6,15 @@ import {
   EntryCategory,
   EntryFormData,
   EntryMessage,
+  EntrySort,
+  EntrySortOrder,
+  EntryStatus,
   FormErrorField,
   FormErrors,
 } from '../../../models/entry';
+import { Category as CategoryData } from '../../../models/category';
 import { Entry } from '../../services/entry';
+import { Category } from '../../services/category';
 import { User } from '../../services/user';
 import { EntryCardComponent } from '../../components/entry-card/entry-card';
 import { MessagesPanelComponent } from '../../components/messages-panel/messages-panel';
@@ -52,12 +57,22 @@ export class Dashboard implements OnInit {
   router = inject(Router);
   userService = inject(User);
   entryService = inject(Entry);
+  categoryService = inject(Category);
   isAdmin = computed(() => this.userService.currentUser()?.role === 'admin');
   adminView = signal<AdminView>('menu');
 
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
+  categories = signal<CategoryData[]>([]);
   entryScope = signal<EntryScope>('mine');
+  selectedCategory = signal('');
+  selectedStatus = signal<EntryStatus | ''>('');
+  selectedSort = signal<EntrySort>('createdAt');
+  selectedOrder = signal<EntrySortOrder>('desc');
+  currentPage = signal(1);
+  totalPages = signal(0);
+  totalEntries = signal(0);
+  readonly pageSize = 10;
   displayedEntries = computed(() => {
     if (this.entryScope() === 'all') {
       return this.entries();
@@ -81,6 +96,7 @@ export class Dashboard implements OnInit {
   ngOnInit() {
     const currentUser = this.userService.currentUser();
     this.info.set(currentUser ? `Witaj ${currentUser.firstname} ${currentUser.lastname}` : '');
+    this.fetchCategories();
     if (!this.isAdmin()) {
       this.fetchEntries();
     }
@@ -132,15 +148,84 @@ export class Dashboard implements OnInit {
 
   fetchEntries() {
     this.entryService.getEntries(
-      (entries) => this.entries.set(entries),
+      {
+        page: this.currentPage(),
+        limit: this.pageSize,
+        sort: this.selectedSort(),
+        order: this.selectedOrder(),
+        category: this.selectedCategory() || undefined,
+        status: this.selectedStatus() || undefined,
+        scope: this.entryScope(),
+      },
+      (response) => {
+        this.entries.set(response.entries);
+        this.totalEntries.set(response.pagination.total);
+        this.totalPages.set(response.pagination.totalPages);
+      },
       (message) => this.showError(message || 'Błąd pobierania'),
     );
   }
 
   setEntryScope(scope: EntryScope) {
     this.entryScope.set(scope);
+    this.currentPage.set(1);
     this.selectedEntryId.set(null);
     this.messages.set([]);
+    this.fetchEntries();
+  }
+
+  setCategory(category: string) {
+    this.selectedCategory.set(category);
+    this.currentPage.set(1);
+    this.fetchEntries();
+  }
+
+  setStatus(status: string) {
+    if (status !== '' && status !== 'open' && status !== 'in_progress' && status !== 'closed') {
+      return;
+    }
+
+    this.selectedStatus.set(status);
+    this.currentPage.set(1);
+    this.fetchEntries();
+  }
+
+  setSort(sort: string) {
+    if (sort !== 'createdAt' && sort !== 'title' && sort !== 'status' && sort !== 'category') {
+      return;
+    }
+
+    this.selectedSort.set(sort);
+    this.currentPage.set(1);
+    this.fetchEntries();
+  }
+
+  setOrder(order: string) {
+    if (order !== 'asc' && order !== 'desc') {
+      return;
+    }
+
+    this.selectedOrder.set(order);
+    this.currentPage.set(1);
+    this.fetchEntries();
+  }
+
+  goToPage(page: number) {
+    if (page < 1 || (this.totalPages() > 0 && page > this.totalPages())) {
+      return;
+    }
+
+    this.currentPage.set(page);
+    this.selectedEntryId.set(null);
+    this.messages.set([]);
+    this.fetchEntries();
+  }
+
+  fetchCategories() {
+    this.categoryService.getAvailableCategories(
+      (categories) => this.categories.set(categories),
+      (message) => this.showError(message || 'Błąd pobierania kategorii'),
+    );
   }
 
   editEntry(entry: EntryData) {

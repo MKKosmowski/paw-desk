@@ -72,11 +72,21 @@ describe('Entry', () => {
   it('gets entries', () => {
     let entries: { _id: string; title: string }[] = [];
 
-    service.getEntries((responseEntries) => {
-      entries = responseEntries;
+    service.getEntries({
+      page: 2,
+      limit: 2,
+      sort: 'title',
+      order: 'asc',
+      category: 'technical',
+      status: 'open',
+      scope: 'mine',
+    }, (response) => {
+      entries = response.entries;
     }, () => {});
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/entries/');
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/entries/?page=2&limit=2&sort=title&order=asc&category=technical&status=open&scope=mine',
+    );
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
     request.flush({
@@ -89,6 +99,7 @@ describe('Entry', () => {
         status: 'open',
         createdAt: '2026-10-26T17:50:00.000Z',
       }],
+      pagination: {page: 2, limit: 2, total: 1, totalPages: 1},
     });
 
     expect(entries).toEqual([{

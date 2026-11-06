@@ -12,13 +12,21 @@ Dokument opisuje prace pozostające po wykonaniu prostych poprawek. Kolejność 
 
 ## Etap 1.5 — CRUD kategorii dla administratora - Zrobione
 
-## Etap 2 — CRUD użytkowników dla administratora
+- [x] Dodać endpoint listowania kategorii.
+- [x] Dodać endpoint tworzenia kategorii przez administratora.
+- [x] Dodać endpointy edycji i usuwania kategorii.
+- [x] Zabezpieczyć endpointy kategorii middleware logowania i roli `admin`.
+- [x] Dodać prosty widok zarządzania kategoriami w dashboardzie administratora.
 
-- [ ] Dodać endpoint listowania użytkowników bez haseł.
-- [ ] Dodać endpoint tworzenia użytkownika przez administratora.
-- [ ] Dodać endpointy edycji i usuwania użytkownika.
-- [ ] Zabezpieczyć te endpointy middleware logowania i roli `admin`.
-- [ ] Dodać prosty widok tabeli użytkowników w dashboardzie administratora.
+## Etap 2 — CRUD użytkowników dla administratora - Zrobione
+
+- [x] Dodać endpoint listowania użytkowników bez haseł.
+- [x] Dodać endpoint tworzenia użytkownika przez administratora.
+- [x] Dodać endpointy edycji i usuwania użytkownika.
+- [x] Zabezpieczyć te endpointy middleware logowania i roli `admin`.
+- [x] Dodać prosty widok tabeli użytkowników w dashboardzie administratora.
+
+> Panel użytkowników jest obecnie prostą listą wierszy z akcjami CRUD, a nie literalnym elementem HTML `<table>`.
 
 ## Etap 3 — dane i spójność modelu
 

@@ -34,7 +34,7 @@ describe('Dashboard', () => {
       role: 'user',
     });
     entryServiceMock = {
-      getEntries: vi.fn((onSuccess: (entries: never[]) => void) => onSuccess([])),
+      getEntries: vi.fn(),
       addEntry: vi.fn(),
       addMessage: vi.fn(),
     };
@@ -133,6 +133,29 @@ describe('Dashboard', () => {
     expect(scopeButtons[1].classList).toContain('is-active');
     expect(fixture.nativeElement.querySelectorAll('app-entry-card')).toHaveLength(2);
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Zgłoszenia');
+  });
+
+  it('reloads entries with selected filters, sorting and page', () => {
+    component.setCategory('technical');
+    component.setStatus('closed');
+    component.setSort('title');
+    component.setOrder('asc');
+    component.totalPages.set(3);
+    component.goToPage(2);
+
+    expect(entryServiceMock.getEntries).toHaveBeenLastCalledWith(
+      {
+        page: 2,
+        limit: 10,
+        sort: 'title',
+        order: 'asc',
+        category: 'technical',
+        status: 'closed',
+        scope: 'mine',
+      },
+      expect.any(Function),
+      expect.any(Function),
+    );
   });
 
   it('allows an admin to manage another user’s entry', () => {

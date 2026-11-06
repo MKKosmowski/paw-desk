@@ -36,6 +36,10 @@ export class EntryCardComponent {
   }
 
   statusLabel(status: EntryStatus): string {
-    return status === 'closed' ? 'Zamknięty' : 'Otwarty';
+    if (status === 'closed') {
+      return 'Zamknięty';
+    }
+
+    return status === 'in_progress' ? 'W toku' : 'Otwarty';
   }
 }

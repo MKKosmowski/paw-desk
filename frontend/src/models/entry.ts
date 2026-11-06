@@ -1,5 +1,17 @@
 export type EntryCategory = string;
-export type EntryStatus = 'open' | 'closed';
+export type EntryStatus = 'open' | 'in_progress' | 'closed';
+export type EntrySort = 'createdAt' | 'title' | 'status' | 'category';
+export type EntrySortOrder = 'asc' | 'desc';
+
+export interface EntryQuery {
+  page: number;
+  limit: number;
+  sort: EntrySort;
+  order: EntrySortOrder;
+  category?: string;
+  status?: EntryStatus;
+  scope: 'all' | 'mine';
+}
 
 export interface Entry {
   _id: string;
@@ -32,6 +44,12 @@ export interface EntryMutationResponse {
 
 export interface EntriesResponse {
   entries: Entry[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 export interface EntryMessage {

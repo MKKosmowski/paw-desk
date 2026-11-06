@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   AddEntryResponse,
@@ -9,6 +9,7 @@ import {
   EntryCategory,
   EntryMutationResponse,
   MessagesResponse,
+  EntryQuery,
 } from '../../models/entry';
 
 const API_URL = `http://${window.location.hostname}:3000`;
@@ -39,13 +40,31 @@ export class Entry {
   }
 
   getEntries(
-    onSuccess: (entries: EntryData[]) => void,
+    query: EntryQuery,
+    onSuccess: (response: EntriesResponse) => void,
     onError: (message: string) => void,
   ): void {
+    let params = new HttpParams()
+      .set('page', query.page)
+      .set('limit', query.limit)
+      .set('sort', query.sort)
+      .set('order', query.order);
+
+    if (query.category) {
+      params = params.set('category', query.category);
+    }
+    if (query.status) {
+      params = params.set('status', query.status);
+    }
+    params = params.set('scope', query.scope);
+
     this.httpClient
-      .get<EntriesResponse>(`${API_URL}/api/entries/`, { withCredentials: true })
+      .get<EntriesResponse>(`${API_URL}/api/entries/`, {
+        params,
+        withCredentials: true,
+      })
       .subscribe({
-        next: (response) => onSuccess(response.entries),
+        next: (response) => onSuccess(response),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }

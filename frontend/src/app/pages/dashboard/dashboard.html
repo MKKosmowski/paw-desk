@@ -123,8 +123,69 @@
         </button>
       </div>
       <span class="entries-count">
-        {{ displayedEntries().length }} {{ displayedEntries().length === 1 ? 'wpis' : 'wpisów' }}
+        {{ totalEntries() }} {{ totalEntries() === 1 ? 'wpis' : 'wpisów' }}
       </span>
+    </div>
+
+    <div class="row g-2 mb-4" aria-label="Filtrowanie i sortowanie wpisów">
+      <div class="col-md-3">
+        <label class="form-label" for="entry-category-filter">Kategoria</label>
+        <select
+          #categoryFilter
+          id="entry-category-filter"
+          class="form-select"
+          [value]="selectedCategory()"
+          (change)="setCategory(categoryFilter.value)"
+        >
+          <option value="">Wszystkie kategorie</option>
+          <option *ngFor="let category of categories()" [value]="category.normalizedName ?? category.name.toLowerCase()">
+            {{ category.name }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="entry-status-filter">Status</label>
+        <select
+          #statusFilter
+          id="entry-status-filter"
+          class="form-select"
+          [value]="selectedStatus()"
+          (change)="setStatus(statusFilter.value)"
+        >
+          <option value="">Wszystkie statusy</option>
+          <option value="open">Otwarty</option>
+          <option value="in_progress">W toku</option>
+          <option value="closed">Zamknięty</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="entry-sort-filter">Sortowanie</label>
+        <select
+          #sortFilter
+          id="entry-sort-filter"
+          class="form-select"
+          [value]="selectedSort()"
+          (change)="setSort(sortFilter.value)"
+        >
+          <option value="createdAt">Daty utworzenia</option>
+          <option value="title">Tytułu</option>
+          <option value="status">Statusu</option>
+          <option value="category">Kategorii</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="entry-order-filter">Kolejność</label>
+        <select
+          #orderFilter
+          id="entry-order-filter"
+          class="form-select"
+          [value]="selectedOrder()"
+          (change)="setOrder(orderFilter.value)"
+        >
+          <option value="desc">Malejąco</option>
+          <option value="asc">Rosnąco</option>
+        </select>
+      </div>
     </div>
 
     <div *ngIf="displayedEntries().length; else emptyEntries" class="entries-list">
@@ -168,6 +229,26 @@
         </button>
       </div>
     </ng-template>
+
+    <nav *ngIf="totalPages() > 1" class="d-flex align-items-center justify-content-center gap-3 mt-4" aria-label="Paginacja wpisów">
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [disabled]="currentPage() === 1"
+        (click)="goToPage(currentPage() - 1)"
+      >
+        Poprzednia
+      </button>
+      <span>Strona {{ currentPage() }} z {{ totalPages() }}</span>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [disabled]="currentPage() >= totalPages()"
+        (click)="goToPage(currentPage() + 1)"
+      >
+        Następna
+      </button>
+    </nav>
   </section>
 </main>
 }
