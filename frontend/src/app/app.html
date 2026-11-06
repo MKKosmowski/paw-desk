@@ -7,7 +7,14 @@
       </a>
       <ul class="app-nav__links">
         <li><a routerLink="/">Strona główna</a></li>
-        <li *ngIf="userService.loggedIn()"><a routerLink="/dashboard">Panel sterowania</a></li>
+        <li *ngIf="userService.loggedIn()">
+          <a
+            routerLink="/dashboard"
+            [queryParams]="userService.currentUser()?.role === 'admin' ? {adminView: 'menu'} : null"
+          >
+            Panel sterowania
+          </a>
+        </li>
         <li *ngIf="userService.loggedIn()">
           <button class="app-nav__logout" type="button" (click)="logout()">Wyloguj</button>
         </li>

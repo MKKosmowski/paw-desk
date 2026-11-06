@@ -101,6 +101,26 @@ describe('Dashboard', () => {
     expect(fixture.nativeElement.querySelector('app-category-management')).toBeTruthy();
   });
 
+  it('opens all entries with an admin-only link back to the administration menu', () => {
+    currentUser.set({...currentUser(), role: 'admin'});
+    component.openAdminView('entries');
+    fixture.detectChanges();
+
+    expect(component.entryScope()).toBe('all');
+    expect(fixture.nativeElement.querySelector('.admin-back-button')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Panel administratora');
+  });
+
+  it('returns from admin entries to the administration menu', () => {
+    currentUser.set({...currentUser(), role: 'admin'});
+    component.openAdminView('entries');
+    component.showAdminMenu();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.admin-dashboard-card')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelector('.admin-back-button')).toBeFalsy();
+  });
+
   it('shows only own entries by default and switches to all entries', () => {
     component.entries.set([
       {

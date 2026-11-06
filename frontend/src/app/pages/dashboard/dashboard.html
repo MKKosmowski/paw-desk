@@ -63,6 +63,12 @@
 <main class="dashboard-page">
   <section class="dashboard-heading" aria-labelledby="dashboard-title">
     <div>
+      @if (isAdmin()) {
+        <button class="admin-back-button" type="button" (click)="showAdminMenu()">
+          <span aria-hidden="true">←</span>
+          Panel administratora
+        </button>
+      }
       <span class="dashboard-eyebrow">Centrum pomocy</span>
       <h1 id="dashboard-title">
         {{ entryScope() === 'all' ? 'Zgłoszenia' : 'Twoje zgłoszenia' }}

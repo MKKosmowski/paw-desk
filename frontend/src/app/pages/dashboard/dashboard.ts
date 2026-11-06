@@ -1,5 +1,5 @@
+import { ActivatedRoute, Router } from '@angular/router';
 import { Component, computed, HostListener, inject, OnInit, signal, ViewEncapsulation } from '@angular/core';
-import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
   Entry as EntryData,
@@ -55,6 +55,7 @@ type AdminView = 'menu' | 'entries' | 'users' | 'categories';
 export class Dashboard implements OnInit {
   info = signal<string>('');
   router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   userService = inject(User);
   entryService = inject(Entry);
   categoryService = inject(Category);
@@ -94,6 +95,12 @@ export class Dashboard implements OnInit {
   entryInfoIsError = signal<boolean>(false);
 
   ngOnInit() {
+    this.route.queryParamMap.subscribe((params) => {
+      if (this.isAdmin() && params.get('adminView') === 'menu') {
+        this.adminView.set('menu');
+      }
+    });
+
     const currentUser = this.userService.currentUser();
     this.info.set(currentUser ? `Witaj ${currentUser.firstname} ${currentUser.lastname}` : '');
     this.fetchCategories();
@@ -104,7 +111,10 @@ export class Dashboard implements OnInit {
 
   openAdminView(view: Exclude<AdminView, 'menu'>) {
     this.adminView.set(view);
+    this.router.navigate([], {queryParams: {adminView: null}, replaceUrl: true});
     if (view === 'entries') {
+      this.entryScope.set('all');
+      this.currentPage.set(1);
       this.fetchEntries();
     }
   }

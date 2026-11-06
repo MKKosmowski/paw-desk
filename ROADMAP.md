@@ -39,8 +39,8 @@ Dokument opisuje prace pozostające po wykonaniu prostych poprawek. Kolejność 
 ## Etap 4 — dopracowanie interfejsu
 
 - [ ] Zastąpić widok wpisów tabelą CRUD, jeśli wymaganie tabeli będzie oceniane dosłownie.
-- [ ] Dodać sortowanie, filtrowanie lub paginację.
-- [ ] Pokazać administratorowi listę kont zamiast listy wpisów.
+- [x] Dodać sortowanie, filtrowanie lub paginację.
+- [x] Pokazać administratorowi listę kont zamiast listy wpisów.
 - [ ] Sprawdzić responsywność i komunikaty błędów po zmianach.
 
 ## Etap 5 — końcowa weryfikacja
