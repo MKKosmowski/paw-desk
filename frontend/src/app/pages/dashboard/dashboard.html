@@ -24,7 +24,7 @@
         <span class="admin-dashboard-card__arrow" aria-hidden="true">↗</span>
       </button>
 
-      <button class="admin-dashboard-card admin-dashboard-card--users" type="button" disabled>
+      <button class="admin-dashboard-card admin-dashboard-card--users" type="button" (click)="openAdminView('users')">
         <span class="admin-dashboard-card__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="9" cy="8" r="3" />
@@ -35,7 +35,6 @@
           <span class="admin-dashboard-card__eyebrow">Konta i dostępy</span>
           <strong>Użytkownicy</strong>
           <span>Zarządzaj kontami, rolami i dostępami do systemu.</span>
-          <small>Wkrótce</small>
         </span>
         <span class="admin-dashboard-card__arrow" aria-hidden="true">↗</span>
       </button>
@@ -58,6 +57,8 @@
   </main>
 } @else if (isAdmin() && adminView() === 'categories') {
   <app-category-management (back)="showAdminMenu()" />
+} @else if (isAdmin() && adminView() === 'users') {
+  <app-user-management (back)="showAdminMenu()" />
 } @else {
 <main class="dashboard-page">
   <section class="dashboard-heading" aria-labelledby="dashboard-title">

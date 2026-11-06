@@ -2,11 +2,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   AuthResponse,
+  AdminUserData,
   LoginData,
   MessageResponse,
   RegistrationData,
   SessionResponse,
   User as UserData,
+  UserMutationResponse,
+  UsersResponse,
 } from '../../models/user';
 
 const API_URL = `http://${window.location.hostname}:3000`;
@@ -71,6 +74,58 @@ export class User {
           },
         });
     });
+  }
+
+  getUsers(
+    onSuccess: (users: UserData[]) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .get<UsersResponse>(`${API_URL}/api/admin/users`, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.users),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
+  }
+
+  addUser(
+    data: AdminUserData,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .post<UserMutationResponse>(`${API_URL}/api/admin/users`, data, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
+  }
+
+  updateUser(
+    id: string,
+    data: AdminUserData,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .put<UserMutationResponse>(`${API_URL}/api/admin/users/${id}`, data, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
+  }
+
+  deleteUser(
+    id: string,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .delete<MessageResponse>(`${API_URL}/api/admin/users/${id}`, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
   }
 
   private getErrorMessage(error: HttpErrorResponse): string {

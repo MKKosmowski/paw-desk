@@ -17,6 +17,7 @@ import { EntryFormModalComponent } from '../../components/entry-form-modal/entry
 import { MessageFormModalComponent } from '../../components/message-form-modal/message-form-modal';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog';
 import { CategoryManagementComponent } from '../../components/category-management/category-management';
+import { UserManagementComponent } from '../../components/user-management/user-management';
 
 type ModalType =
   | 'add-entry'
@@ -27,7 +28,7 @@ type ModalType =
   | null;
 
 type EntryScope = 'all' | 'mine';
-type AdminView = 'menu' | 'entries' | 'categories';
+type AdminView = 'menu' | 'entries' | 'users' | 'categories';
 
 @Component({
   selector: 'app-dashboard',
@@ -39,6 +40,7 @@ type AdminView = 'menu' | 'entries' | 'categories';
     MessageFormModalComponent,
     ConfirmDialogComponent,
     CategoryManagementComponent,
+    UserManagementComponent,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',

@@ -1,0 +1,163 @@
+<main class="user-management" aria-labelledby="user-management-title">
+  <header class="user-management__heading">
+    <div>
+      <button class="user-back-button" type="button" (click)="back.emit()">
+        <span aria-hidden="true">←</span>
+        Panel administratora
+      </button>
+      <span class="dashboard-eyebrow">Panel administracyjny</span>
+      <h1 id="user-management-title">Użytkownicy</h1>
+      <p>Zarządzaj kontami i rolami użytkowników systemu.</p>
+    </div>
+    <button class="btn dashboard-action-button dashboard-action-button--primary" type="button" (click)="openCreate()">
+      <span aria-hidden="true">+</span>
+      Dodaj użytkownika
+    </button>
+  </header>
+
+  <div
+    *ngIf="info()"
+    class="alert dashboard-alert d-flex align-items-center gap-2"
+    [class.alert-danger]="infoIsError()"
+    [class.alert-success]="!infoIsError()"
+    role="status"
+  >
+    <span aria-hidden="true">{{ infoIsError() ? '!' : '✓' }}</span>
+    {{ info() }}
+  </div>
+
+  <section class="user-panel" aria-labelledby="user-list-title">
+    <div class="user-panel__header">
+      <div>
+        <span class="section-kicker">Konta i dostępy</span>
+        <h2 id="user-list-title">Wszyscy użytkownicy</h2>
+      </div>
+      <span class="entries-count">{{ users().length }} użytkowników</span>
+    </div>
+
+    <div *ngIf="isEditorOpen()" class="user-editor">
+      <div>
+        <span class="section-kicker">{{ editingUser() ? 'Edycja' : 'Nowy użytkownik' }}</span>
+        <h3>{{ editingUser() ? 'Zmień dane użytkownika' : 'Dodaj użytkownika' }}</h3>
+      </div>
+      <form (ngSubmit)="submit()" novalidate>
+        <div class="user-editor__grid">
+          <div>
+            <label class="form-label" for="user-firstname">Imię</label>
+            <input
+              class="form-control"
+              [class.is-invalid]="formError()"
+              id="user-firstname"
+              name="firstname"
+              type="text"
+              maxlength="100"
+              [(ngModel)]="firstname"
+              (ngModelChange)="formError.set('')"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="user-lastname">Nazwisko</label>
+            <input
+              class="form-control"
+              [class.is-invalid]="formError()"
+              id="user-lastname"
+              name="lastname"
+              type="text"
+              maxlength="100"
+              [(ngModel)]="lastname"
+              (ngModelChange)="formError.set('')"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="user-login">Login</label>
+            <input
+              class="form-control"
+              [class.is-invalid]="formError()"
+              id="user-login"
+              name="login"
+              type="text"
+              maxlength="100"
+              [(ngModel)]="login"
+              (ngModelChange)="formError.set('')"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="user-role">Rola</label>
+            <select class="form-select" id="user-role" name="role" [(ngModel)]="role">
+              <option value="user">Użytkownik</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <div class="user-editor__password">
+            <label class="form-label" for="user-password">
+              Hasło{{ editingUser() ? ' (pozostaw puste, aby nie zmieniać)' : '' }}
+            </label>
+            <input
+              class="form-control"
+              [class.is-invalid]="formError()"
+              id="user-password"
+              name="password"
+              type="password"
+              maxlength="100"
+              [(ngModel)]="password"
+              (ngModelChange)="formError.set('')"
+            />
+          </div>
+        </div>
+        <div *ngIf="formError()" class="invalid-feedback d-block">{{ formError() }}</div>
+        <div class="user-editor__actions">
+          <button class="btn dashboard-action-button dashboard-action-button--primary" type="submit">
+            {{ editingUser() ? 'Zapisz' : 'Dodaj' }}
+          </button>
+          <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="closeEditor()">
+            Anuluj
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div *ngIf="users().length; else emptyUsers" class="user-list">
+      <article *ngFor="let user of users()" class="user-row">
+        <div class="user-row__icon" aria-hidden="true">
+          {{ user.firstname.charAt(0) }}{{ user.lastname.charAt(0) }}
+        </div>
+        <div class="user-row__content">
+          <h3>{{ user.firstname }} {{ user.lastname }}</h3>
+          <span>{{ user.login }}</span>
+        </div>
+        <span class="user-role" [class.user-role--admin]="user.role === 'admin'">
+          {{ user.role === 'admin' ? 'Administrator' : 'Użytkownik' }}
+        </span>
+        <div class="user-row__actions">
+          <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="openEdit(user)">
+            Edytuj
+          </button>
+          <button class="btn dashboard-action-button dashboard-action-button--danger" type="button" (click)="requestDelete(user)">
+            Usuń
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #emptyUsers>
+      <div class="user-empty">
+        <div class="user-empty__icon" aria-hidden="true">◎</div>
+        <h3>Nie ma jeszcze żadnych użytkowników</h3>
+        <p>Dodaj pierwsze konto, aby umożliwić dostęp do systemu.</p>
+        <button class="btn dashboard-action-button dashboard-action-button--primary" type="button" (click)="openCreate()">
+          Dodaj pierwszego użytkownika
+        </button>
+      </div>
+    </ng-template>
+  </section>
+</main>
+
+<app-confirm-dialog
+  *ngIf="pendingDelete()"
+  kicker="Usuwanie użytkownika"
+  title="Usunąć użytkownika?"
+  [message]="'Konto „' + pendingDelete()?.firstname + ' ' + pendingDelete()?.lastname + '” zostanie usunięte.'"
+  confirmText="Usuń użytkownika"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+/>

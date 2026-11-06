@@ -111,4 +111,70 @@ describe('User', () => {
     expect(await session).toBe(true);
     expect(service.loggedIn()).toBe(true);
   });
+
+  it('gets users for the administrator', () => {
+    let users: { id: string; login: string }[] = [];
+
+    service.getUsers((responseUsers) => {
+      users = responseUsers;
+    }, () => {});
+
+    const request = httpTesting.expectOne('http://localhost:3000/api/admin/users');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({
+      users: [{id: 'user-id', login: 'jan', firstname: 'Jan', lastname: 'Kowalski', role: 'user'}],
+    });
+
+    expect(users).toEqual([{
+      id: 'user-id',
+      login: 'jan',
+      firstname: 'Jan',
+      lastname: 'Kowalski',
+      role: 'user',
+    }]);
+  });
+
+  it('creates, updates and deletes an administrator user', () => {
+    let createMessage = '';
+    let updateMessage = '';
+    let deleteMessage = '';
+
+    service.addUser(
+      {firstname: 'Ada', lastname: 'Admin', login: 'ada', password: 'secret123', role: 'admin'},
+      (message) => { createMessage = message; },
+      () => {},
+    );
+    const createRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users');
+    expect(createRequest.request.method).toBe('POST');
+    expect(createRequest.request.withCredentials).toBe(true);
+    createRequest.flush({message: 'Użytkownik dodany poprawnie'});
+
+    service.updateUser(
+      'user-id',
+      {firstname: 'Ada', lastname: 'Nowa', login: 'ada', password: '', role: 'admin'},
+      (message) => { updateMessage = message; },
+      () => {},
+    );
+    const updateRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users/user-id');
+    expect(updateRequest.request.method).toBe('PUT');
+    expect(updateRequest.request.body).toEqual({
+      firstname: 'Ada',
+      lastname: 'Nowa',
+      login: 'ada',
+      password: '',
+      role: 'admin',
+    });
+    updateRequest.flush({message: 'Użytkownik zaktualizowany poprawnie'});
+
+    service.deleteUser('user-id', (message) => { deleteMessage = message; }, () => {});
+    const deleteRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users/user-id');
+    expect(deleteRequest.request.method).toBe('DELETE');
+    deleteRequest.flush({message: 'Użytkownik usunięty poprawnie'});
+
+    expect(createMessage).toBe('Użytkownik dodany poprawnie');
+    expect(updateMessage).toBe('Użytkownik zaktualizowany poprawnie');
+    expect(deleteMessage).toBe('Użytkownik usunięty poprawnie');
+  });
 });

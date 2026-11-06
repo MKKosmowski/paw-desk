@@ -19,6 +19,18 @@ export interface RegistrationData extends LoginData {
   lastname: string;
 }
 
+export interface AdminUserData extends RegistrationData {
+  role: UserRole;
+}
+
+export interface UsersResponse {
+  users: User[];
+}
+
+export interface UserMutationResponse extends MessageResponse {
+  user?: User;
+}
+
 export interface AuthResponse {
   message: string;
   user: User;

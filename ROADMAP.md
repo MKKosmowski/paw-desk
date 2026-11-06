@@ -10,7 +10,7 @@ Dokument opisuje prace pozostające po wykonaniu prostych poprawek. Kolejność 
 - [ ] Przenieść operacje administratora z wpisów na kolekcję `users`.
 - [ ] Dodać testy prób odczytu i modyfikacji cudzych danych.
 
-## Etap 1.5 — CRUD kategorii dla administratora
+## Etap 1.5 — CRUD kategorii dla administratora - Zrobione
 
 ## Etap 2 — CRUD użytkowników dla administratora
 
