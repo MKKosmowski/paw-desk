@@ -8,6 +8,23 @@ export interface Category {
 
 export interface CategoriesResponse {
   categories: Category[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export type CategorySort = 'name' | 'createdAt';
+export type CategorySortOrder = 'asc' | 'desc';
+
+export interface CategoryQuery {
+  page: number;
+  limit: number;
+  sort: CategorySort;
+  order: CategorySortOrder;
+  search?: string;
 }
 
 export interface CategoryResponse {

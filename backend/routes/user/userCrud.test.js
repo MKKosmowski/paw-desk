@@ -15,6 +15,10 @@ const users = [
     },
 ];
 let insertedUser;
+let listedFilter;
+let listedSort;
+let listedSkip;
+let listedLimit;
 
 function sameId(left, right) {
     return left?.toString() === right?.toString();
@@ -22,11 +26,26 @@ function sameId(left, right) {
 
 function createCollection() {
     return {
-        find: () => ({
-            sort: () => ({
-                toArray: async () => [...users],
-            }),
-        }),
+        find: (filter) => {
+            listedFilter = filter;
+            return {
+                sort: (sort) => {
+                    listedSort = sort;
+                    return {
+                        skip: (skip) => {
+                            listedSkip = skip;
+                            return {
+                                limit: (limit) => {
+                                    listedLimit = limit;
+                                    return {toArray: async () => [...users]};
+                                },
+                            };
+                        },
+                    };
+                },
+            };
+        },
+        countDocuments: async () => users.length,
         findOne: async (filter) => users.find((user) => (
             (filter.login && user.login === filter.login) ||
             (filter._id && sameId(user._id, filter._id))
@@ -100,6 +119,37 @@ test("lists users without exposing passwords", async () => {
     assert.equal(response.statusCode, 200);
     assert.equal(response.body.users[0].login, "jan");
     assert.equal(response.body.users[0].password, undefined);
+    assert.deepEqual(response.body.pagination, {
+        page: 1,
+        limit: 10,
+        total: users.length,
+        totalPages: 1,
+    });
+});
+
+test("supports user role filtering, sorting and pagination", async () => {
+    const response = createResponse();
+
+    await getHandler("get", "/")(
+        {query: {page: "2", limit: "5", sort: "firstname", order: "asc", role: "admin"}},
+        response,
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(listedFilter, {role: "admin"});
+    assert.deepEqual(listedSort, {firstname: 1});
+    assert.equal(listedSkip, 5);
+    assert.equal(listedLimit, 5);
+    assert.equal(response.body.pagination.page, 2);
+    assert.equal(response.body.pagination.limit, 5);
+});
+
+test("rejects invalid user list parameters", async () => {
+    const response = createResponse();
+
+    await getHandler("get", "/")({query: {limit: "0"}}, response);
+
+    assert.equal(response.statusCode, 400);
 });
 
 test("creates an administrator with a hashed password", async () => {

@@ -2,7 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { Category as CategoryData } from '../../../models/category';
+import {
+  Category as CategoryData,
+  CategoryQuery,
+  CategorySort,
+  CategorySortOrder,
+} from '../../../models/category';
 import { Category } from '../../services/category';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
 
@@ -23,18 +28,46 @@ export class CategoryManagementComponent implements OnInit {
   readonly isEditorOpen = signal(false);
   readonly editingCategory = signal<CategoryData | null>(null);
   readonly pendingDelete = signal<CategoryData | null>(null);
+  readonly pagination = signal({page: 1, limit: 10, total: 0, totalPages: 0});
 
   categoryName = '';
+  search = '';
+  sort: CategorySort = 'name';
+  order: CategorySortOrder = 'asc';
 
   ngOnInit() {
     this.fetchCategories();
   }
 
   fetchCategories() {
+    const query: CategoryQuery = {
+      page: this.pagination().page,
+      limit: this.pagination().limit,
+      sort: this.sort,
+      order: this.order,
+      ...(this.search.trim() ? {search: this.search.trim()} : {}),
+    };
     this.categoryService.getCategories(
-      (categories) => this.categories.set(categories),
+      query,
+      (response) => {
+        this.categories.set(response.categories);
+        this.pagination.set(response.pagination);
+      },
       (message) => this.showError(message || 'Błąd pobierania kategorii'),
     );
+  }
+
+  resetAndFetch() {
+    this.pagination.update((pagination) => ({...pagination, page: 1}));
+    this.fetchCategories();
+  }
+
+  goToPage(page: number) {
+    if (page < 1 || page > this.pagination().totalPages) {
+      return;
+    }
+    this.pagination.update((pagination) => ({...pagination, page}));
+    this.fetchCategories();
   }
 
   openCreate() {

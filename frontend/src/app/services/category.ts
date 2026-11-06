@@ -1,9 +1,10 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   CategoriesResponse,
   Category as CategoryData,
   CategoryMutationResponse,
+  CategoryQuery,
 } from '../../models/category';
 
 const API_URL = `http://${window.location.hostname}:3000`;
@@ -15,13 +16,23 @@ export class Category {
   private readonly httpClient = inject(HttpClient);
 
   getCategories(
-    onSuccess: (categories: CategoryData[]) => void,
+    query: CategoryQuery,
+    onSuccess: (response: CategoriesResponse) => void,
     onError: (message: string) => void,
   ): void {
+    let params = new HttpParams()
+      .set('page', query.page)
+      .set('limit', query.limit)
+      .set('sort', query.sort)
+      .set('order', query.order);
+    if (query.search) {
+      params = params.set('search', query.search);
+    }
+
     this.httpClient
-      .get<CategoriesResponse>(`${API_URL}/api/admin/categories`, { withCredentials: true })
+      .get<CategoriesResponse>(`${API_URL}/api/admin/categories`, { params, withCredentials: true })
       .subscribe({
-        next: (response) => onSuccess(response.categories),
+        next: (response) => onSuccess(response),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }

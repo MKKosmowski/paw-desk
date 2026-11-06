@@ -115,11 +115,13 @@ describe('User', () => {
   it('gets users for the administrator', () => {
     let users: { id: string; login: string }[] = [];
 
-    service.getUsers((responseUsers) => {
-      users = responseUsers;
+    service.getUsers({page: 2, limit: 5, sort: 'firstname', order: 'asc', role: 'admin'}, (response) => {
+      users = response.users;
     }, () => {});
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/admin/users');
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/admin/users?page=2&limit=5&sort=firstname&order=asc&role=admin',
+    );
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
 

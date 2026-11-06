@@ -25,6 +25,26 @@ export interface AdminUserData extends RegistrationData {
 
 export interface UsersResponse {
   users: User[];
+  pagination: Pagination;
+}
+
+export type UserSort = 'login' | 'firstname' | 'lastname' | 'role' | 'createdAt';
+export type UserSortOrder = 'asc' | 'desc';
+
+export interface UserQuery {
+  page: number;
+  limit: number;
+  sort: UserSort;
+  order: UserSortOrder;
+  role?: UserRole;
+  search?: string;
+}
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 }
 
 export interface UserMutationResponse extends MessageResponse {

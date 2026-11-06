@@ -51,7 +51,10 @@ describe('Dashboard', () => {
         {
           provide: Category,
           useValue: {
-            getCategories: vi.fn((onSuccess: (categories: never[]) => void) => onSuccess([])),
+            getCategories: vi.fn((query, onSuccess) => onSuccess({
+              categories: [],
+              pagination: {page: query.page, limit: query.limit, total: 0, totalPages: 0},
+            })),
             getAvailableCategories: vi.fn((onSuccess: (categories: never[]) => void) => onSuccess([])),
             addCategory: vi.fn(),
             updateCategory: vi.fn(),

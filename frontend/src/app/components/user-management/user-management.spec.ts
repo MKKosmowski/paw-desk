@@ -16,7 +16,10 @@ describe('UserManagementComponent', () => {
 
   beforeEach(async () => {
     userServiceMock = {
-      getUsers: vi.fn((onSuccess: (users: never[]) => void) => onSuccess([])),
+      getUsers: vi.fn((query, onSuccess) => onSuccess({
+        users: [],
+        pagination: {page: query.page, limit: query.limit, total: 0, totalPages: 0},
+      })),
       addUser: vi.fn(),
       updateUser: vi.fn(),
       deleteUser: vi.fn(),
@@ -43,5 +46,26 @@ describe('UserManagementComponent', () => {
 
     expect(userServiceMock.addUser).not.toHaveBeenCalled();
     expect(component.formError()).toBe('Imię, nazwisko, login i hasło są wymagane.');
+  });
+
+  it('reloads users with selected filters and sorting', () => {
+    component.search = 'jan';
+    component.selectedRole = 'admin';
+    component.sort = 'firstname';
+    component.order = 'desc';
+    component.resetAndFetch();
+
+    expect(userServiceMock.getUsers).toHaveBeenLastCalledWith(
+      {
+        page: 1,
+        limit: 10,
+        sort: 'firstname',
+        order: 'desc',
+        role: 'admin',
+        search: 'jan',
+      },
+      expect.any(Function),
+      expect.any(Function),
+    );
   });
 });

@@ -17,7 +17,10 @@ describe('CategoryManagementComponent', () => {
 
   beforeEach(async () => {
     categoryServiceMock = {
-      getCategories: vi.fn((onSuccess: (categories: never[]) => void) => onSuccess([])),
+      getCategories: vi.fn((query, onSuccess) => onSuccess({
+        categories: [],
+        pagination: {page: query.page, limit: query.limit, total: 0, totalPages: 0},
+      })),
       getAvailableCategories: vi.fn((onSuccess: (categories: never[]) => void) => onSuccess([])),
       addCategory: vi.fn(),
       updateCategory: vi.fn(),
@@ -45,5 +48,24 @@ describe('CategoryManagementComponent', () => {
 
     expect(categoryServiceMock.addCategory).not.toHaveBeenCalled();
     expect(component.formError()).toBe('Nazwa kategorii jest wymagana.');
+  });
+
+  it('reloads categories with search and sorting', () => {
+    component.search = 'sprzęt';
+    component.sort = 'createdAt';
+    component.order = 'desc';
+    component.resetAndFetch();
+
+    expect(categoryServiceMock.getCategories).toHaveBeenLastCalledWith(
+      {
+        page: 1,
+        limit: 10,
+        sort: 'createdAt',
+        order: 'desc',
+        search: 'sprzęt',
+      },
+      expect.any(Function),
+      expect.any(Function),
+    );
   });
 });

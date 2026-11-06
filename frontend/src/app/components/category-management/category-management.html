@@ -32,7 +32,25 @@
         <span class="section-kicker">Słownik zgłoszeń</span>
         <h2 id="category-list-title">Wszystkie kategorie</h2>
       </div>
-      <span class="entries-count">{{ categories().length }} kategorii</span>
+      <span class="entries-count">{{ pagination().total }} kategorii</span>
+    </div>
+
+    <div class="management-filters">
+      <input
+        class="form-control"
+        type="search"
+        placeholder="Szukaj kategorii"
+        [(ngModel)]="search"
+        (ngModelChange)="resetAndFetch()"
+      />
+      <select class="form-select" [(ngModel)]="sort" (ngModelChange)="resetAndFetch()">
+        <option value="name">Sortuj: nazwa</option>
+        <option value="createdAt">Sortuj: data utworzenia</option>
+      </select>
+      <select class="form-select" [(ngModel)]="order" (ngModelChange)="resetAndFetch()">
+        <option value="asc">Rosnąco</option>
+        <option value="desc">Malejąco</option>
+      </select>
     </div>
 
     <div *ngIf="isEditorOpen()" class="category-editor">
@@ -93,6 +111,26 @@
         </button>
       </div>
     </ng-template>
+
+    <div *ngIf="pagination().totalPages > 1" class="management-pagination">
+      <button
+        class="btn dashboard-action-button dashboard-action-button--secondary"
+        type="button"
+        [disabled]="pagination().page === 1"
+        (click)="goToPage(pagination().page - 1)"
+      >
+        Poprzednia
+      </button>
+      <span>Strona {{ pagination().page }} z {{ pagination().totalPages }}</span>
+      <button
+        class="btn dashboard-action-button dashboard-action-button--secondary"
+        type="button"
+        [disabled]="pagination().page === pagination().totalPages"
+        (click)="goToPage(pagination().page + 1)"
+      >
+        Następna
+      </button>
+    </div>
   </section>
 </main>
 

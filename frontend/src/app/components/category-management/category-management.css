@@ -65,6 +65,21 @@
   margin: 8px 0 0;
 }
 
+.management-filters {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 2fr repeat(2, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.management-pagination {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
 .category-editor {
   background: #f5fafb;
   border: 1px solid #dcecef;
@@ -191,6 +206,10 @@
     flex-wrap: wrap;
   }
 
+  .management-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .category-editor__form .form-control {
     flex-basis: 100%;
   }
@@ -213,5 +232,9 @@
 
   .category-row__actions .btn {
     flex: 1;
+  }
+
+  .management-filters {
+    grid-template-columns: 1fr;
   }
 }

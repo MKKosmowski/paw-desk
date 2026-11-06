@@ -32,7 +32,33 @@
         <span class="section-kicker">Konta i dostępy</span>
         <h2 id="user-list-title">Wszyscy użytkownicy</h2>
       </div>
-      <span class="entries-count">{{ users().length }} użytkowników</span>
+      <span class="entries-count">{{ pagination().total }} użytkowników</span>
+    </div>
+
+    <div class="management-filters">
+      <input
+        class="form-control"
+        type="search"
+        placeholder="Szukaj użytkownika"
+        [(ngModel)]="search"
+        (ngModelChange)="resetAndFetch()"
+      />
+      <select class="form-select" [(ngModel)]="selectedRole" (ngModelChange)="resetAndFetch()">
+        <option value="">Wszystkie role</option>
+        <option value="user">Użytkownicy</option>
+        <option value="admin">Administratorzy</option>
+      </select>
+      <select class="form-select" [(ngModel)]="sort" (ngModelChange)="resetAndFetch()">
+        <option value="login">Sortuj: login</option>
+        <option value="firstname">Sortuj: imię</option>
+        <option value="lastname">Sortuj: nazwisko</option>
+        <option value="role">Sortuj: rola</option>
+        <option value="createdAt">Sortuj: data utworzenia</option>
+      </select>
+      <select class="form-select" [(ngModel)]="order" (ngModelChange)="resetAndFetch()">
+        <option value="asc">Rosnąco</option>
+        <option value="desc">Malejąco</option>
+      </select>
     </div>
 
     <div *ngIf="isEditorOpen()" class="user-editor">
@@ -149,6 +175,26 @@
         </button>
       </div>
     </ng-template>
+
+    <div *ngIf="pagination().totalPages > 1" class="management-pagination">
+      <button
+        class="btn dashboard-action-button dashboard-action-button--secondary"
+        type="button"
+        [disabled]="pagination().page === 1"
+        (click)="goToPage(pagination().page - 1)"
+      >
+        Poprzednia
+      </button>
+      <span>Strona {{ pagination().page }} z {{ pagination().totalPages }}</span>
+      <button
+        class="btn dashboard-action-button dashboard-action-button--secondary"
+        type="button"
+        [disabled]="pagination().page === pagination().totalPages"
+        (click)="goToPage(pagination().page + 1)"
+      >
+        Następna
+      </button>
+    </div>
   </section>
 </main>
 

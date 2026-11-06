@@ -7,6 +7,10 @@ const routePath = require.resolve("./router");
 const categories = [
     {_id: new ObjectId(), name: "techniczna", normalizedName: "techniczna"},
 ];
+let listedFilter;
+let listedSort;
+let listedSkip;
+let listedLimit;
 
 function sameId(left, right) {
     return left?.toString() === right?.toString();
@@ -14,11 +18,26 @@ function sameId(left, right) {
 
 function createCollection() {
     return {
-        find: () => ({
-            sort: () => ({
-                toArray: async () => [...categories],
-            }),
-        }),
+        find: (filter) => {
+            listedFilter = filter;
+            return {
+                sort: (sort) => {
+                    listedSort = sort;
+                    return {
+                        skip: (skip) => {
+                            listedSkip = skip;
+                            return {
+                                limit: (limit) => {
+                                    listedLimit = limit;
+                                    return {toArray: async () => [...categories]};
+                                },
+                            };
+                        },
+                    };
+                },
+            };
+        },
+        countDocuments: async () => categories.length,
         findOne: async (filter) => categories.find((category) => (
             (filter.normalizedName && category.normalizedName === filter.normalizedName) ||
             (filter._id && sameId(category._id, filter._id))
@@ -92,6 +111,38 @@ test("lists categories", async () => {
     assert.equal(response.statusCode, 200);
     assert.deepEqual(response.body.categories[0].name, "techniczna");
     assert.equal(response.body.categories[0].normalizedName, undefined);
+    assert.deepEqual(response.body.pagination, {
+        page: 1,
+        limit: 10,
+        total: categories.length,
+        totalPages: 1,
+    });
+});
+
+test("supports category search, sorting and pagination", async () => {
+    const response = createResponse();
+
+    await getHandler("get", "/")(
+        {query: {page: "2", limit: "5", sort: "createdAt", order: "desc", search: "tech"}},
+        response,
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(listedFilter.normalizedName.$regex, "tech");
+    assert.equal(listedFilter.normalizedName.$options, "i");
+    assert.deepEqual(listedSort, {createdAt: -1});
+    assert.equal(listedSkip, 5);
+    assert.equal(listedLimit, 5);
+    assert.equal(response.body.pagination.page, 2);
+    assert.equal(response.body.pagination.limit, 5);
+});
+
+test("rejects invalid category list parameters", async () => {
+    const response = createResponse();
+
+    await getHandler("get", "/")({query: {sort: "unknown"}}, response);
+
+    assert.equal(response.statusCode, 400);
 });
 
 test("creates a category", async () => {

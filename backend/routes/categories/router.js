@@ -4,6 +4,10 @@ const {db} = require("../../db");
 
 const router = express.Router();
 const MAX_CATEGORY_NAME_LENGTH = 100;
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 50;
+const SORT_FIELDS = new Set(["name", "createdAt"]);
 
 function validateCategoryName(body) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -38,15 +42,80 @@ function parseCategoryId(id) {
     return ObjectId.isValid(id) ? new ObjectId(id) : null;
 }
 
+function parsePositiveInteger(value, fallback, maximum) {
+    if (value === undefined) {
+        return fallback;
+    }
+
+    if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+        return null;
+    }
+
+    const number = Number(value);
+    return number <= maximum ? number : null;
+}
+
+function parseListOptions(query) {
+    query = query || {};
+    const page = parsePositiveInteger(query.page, DEFAULT_PAGE, Number.MAX_SAFE_INTEGER);
+    const limit = parsePositiveInteger(query.limit, DEFAULT_LIMIT, MAX_LIMIT);
+    const sort = query.sort ?? "name";
+    const order = query.order ?? "asc";
+    const search = query.search;
+
+    if (
+        page === null ||
+        limit === null ||
+        typeof sort !== "string" ||
+        !SORT_FIELDS.has(sort) ||
+        typeof order !== "string" ||
+        !["asc", "desc"].includes(order) ||
+        (search !== undefined && (
+            typeof search !== "string" ||
+            search.trim().length === 0 ||
+            search.length > MAX_CATEGORY_NAME_LENGTH
+        ))
+    ) {
+        return null;
+    }
+
+    return {
+        page,
+        limit,
+        sort,
+        direction: order === "asc" ? 1 : -1,
+        search: search?.trim(),
+    };
+}
+
 router.get("/", async (req, res) => {
+    const options = parseListOptions(req.query);
+    if (!options) {
+        return res.status(400).json({message: "Nieprawidłowe parametry listy kategorii"});
+    }
+
+    const filter = options.search
+        ? {normalizedName: {$regex: options.search.toLowerCase(), $options: "i"}}
+        : {};
+
     try {
-        const categories = await db.collection("categories")
-            .find({})
-            .sort({name: 1})
+        const categoriesCollection = db.collection("categories");
+        const total = await categoriesCollection.countDocuments(filter);
+        const categories = await categoriesCollection
+            .find(filter)
+            .sort({[options.sort]: options.direction})
+            .skip((options.page - 1) * options.limit)
+            .limit(options.limit)
             .toArray();
 
         return res.status(200).json({
             categories: categories.map(toPublicCategory),
+            pagination: {
+                page: options.page,
+                limit: options.limit,
+                total,
+                totalPages: Math.ceil(total / options.limit),
+            },
         });
     } catch (err) {
         console.error(err);

@@ -65,6 +65,21 @@
   margin: 8px 0 0;
 }
 
+.management-filters {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.management-pagination {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
 .user-editor {
   background: #f5fafb;
   border: 1px solid #dcecef;
@@ -210,6 +225,10 @@
     grid-template-columns: 1fr;
   }
 
+  .management-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .user-editor__password {
     grid-column: auto;
   }
@@ -236,5 +255,9 @@
 
   .user-row__actions .btn {
     flex: 1;
+  }
+
+  .management-filters {
+    grid-template-columns: 1fr;
   }
 }

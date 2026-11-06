@@ -19,11 +19,13 @@ describe('Category', () => {
   it('gets categories for the administrator', () => {
     let categories: { _id: string; name: string }[] = [];
 
-    service.getCategories((responseCategories) => {
-      categories = responseCategories;
+    service.getCategories({page: 2, limit: 5, sort: 'createdAt', order: 'desc', search: 'tech'}, (response) => {
+      categories = response.categories;
     }, () => {});
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/admin/categories');
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/admin/categories?page=2&limit=5&sort=createdAt&order=desc&search=tech',
+    );
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
 

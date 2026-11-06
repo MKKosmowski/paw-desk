@@ -2,7 +2,15 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { AdminUserData, User as UserData, UserRole } from '../../../models/user';
+import {
+  AdminUserData,
+  Pagination,
+  User as UserData,
+  UserQuery,
+  UserRole,
+  UserSort,
+  UserSortOrder,
+} from '../../../models/user';
 import { User } from '../../services/user';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
 
@@ -23,22 +31,52 @@ export class UserManagementComponent implements OnInit {
   readonly isEditorOpen = signal(false);
   readonly editingUser = signal<UserData | null>(null);
   readonly pendingDelete = signal<UserData | null>(null);
+  readonly pagination = signal<Pagination>({page: 1, limit: 10, total: 0, totalPages: 0});
 
   firstname = '';
   lastname = '';
   login = '';
   password = '';
   role: UserRole = 'user';
+  search = '';
+  selectedRole: UserRole | '' = '';
+  sort: UserSort = 'login';
+  order: UserSortOrder = 'asc';
 
   ngOnInit() {
     this.fetchUsers();
   }
 
   fetchUsers() {
+    const query: UserQuery = {
+      page: this.pagination().page,
+      limit: this.pagination().limit,
+      sort: this.sort,
+      order: this.order,
+      ...(this.selectedRole ? {role: this.selectedRole} : {}),
+      ...(this.search.trim() ? {search: this.search.trim()} : {}),
+    };
     this.userService.getUsers(
-      (users) => this.users.set(users),
+      query,
+      (response) => {
+        this.users.set(response.users);
+        this.pagination.set(response.pagination);
+      },
       (message) => this.showError(message || 'Błąd pobierania użytkowników'),
     );
+  }
+
+  resetAndFetch() {
+    this.pagination.update((pagination) => ({...pagination, page: 1}));
+    this.fetchUsers();
+  }
+
+  goToPage(page: number) {
+    if (page < 1 || page > this.pagination().totalPages) {
+      return;
+    }
+    this.pagination.update((pagination) => ({...pagination, page}));
+    this.fetchUsers();
   }
 
   openCreate() {

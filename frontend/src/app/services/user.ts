@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   AuthResponse,
@@ -9,6 +9,7 @@ import {
   SessionResponse,
   User as UserData,
   UserMutationResponse,
+  UserQuery,
   UsersResponse,
 } from '../../models/user';
 
@@ -77,13 +78,26 @@ export class User {
   }
 
   getUsers(
-    onSuccess: (users: UserData[]) => void,
+    query: UserQuery,
+    onSuccess: (response: UsersResponse) => void,
     onError: (message: string) => void,
   ): void {
+    let params = new HttpParams()
+      .set('page', query.page)
+      .set('limit', query.limit)
+      .set('sort', query.sort)
+      .set('order', query.order);
+    if (query.role) {
+      params = params.set('role', query.role);
+    }
+    if (query.search) {
+      params = params.set('search', query.search);
+    }
+
     this.httpClient
-      .get<UsersResponse>(`${API_URL}/api/admin/users`, { withCredentials: true })
+      .get<UsersResponse>(`${API_URL}/api/admin/users`, { params, withCredentials: true })
       .subscribe({
-        next: (response) => onSuccess(response.users),
+        next: (response) => onSuccess(response),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }

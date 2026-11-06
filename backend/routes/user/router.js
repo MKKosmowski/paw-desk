@@ -7,6 +7,11 @@ const publicUser = require("../../utils/publicUser");
 const router = express.Router();
 const MAX_FIELD_LENGTH = 100;
 const MIN_PASSWORD_LENGTH = 6;
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 50;
+const SORT_FIELDS = new Set(["login", "firstname", "lastname", "role", "createdAt"]);
+const USER_ROLES = new Set(["user", "admin"]);
 
 function validateUser(body, passwordRequired) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -63,15 +68,90 @@ function isCurrentUser(req, userId) {
     return req.session?.userId?.toString() === userId.toString();
 }
 
+function parsePositiveInteger(value, fallback, maximum) {
+    if (value === undefined) {
+        return fallback;
+    }
+
+    if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+        return null;
+    }
+
+    const number = Number(value);
+    return number <= maximum ? number : null;
+}
+
+function parseListOptions(query) {
+    query = query || {};
+    const page = parsePositiveInteger(query.page, DEFAULT_PAGE, Number.MAX_SAFE_INTEGER);
+    const limit = parsePositiveInteger(query.limit, DEFAULT_LIMIT, MAX_LIMIT);
+    const sort = query.sort ?? "login";
+    const order = query.order ?? "asc";
+    const role = query.role;
+    const search = query.search;
+
+    if (
+        page === null ||
+        limit === null ||
+        typeof sort !== "string" ||
+        !SORT_FIELDS.has(sort) ||
+        typeof order !== "string" ||
+        !["asc", "desc"].includes(order) ||
+        (role !== undefined && (typeof role !== "string" || !USER_ROLES.has(role))) ||
+        (search !== undefined && (
+            typeof search !== "string" || search.trim().length === 0 || search.length > MAX_FIELD_LENGTH
+        ))
+    ) {
+        return null;
+    }
+
+    return {
+        page,
+        limit,
+        sort,
+        direction: order === "asc" ? 1 : -1,
+        role,
+        search: search?.trim(),
+    };
+}
+
 router.get("/", async (req, res) => {
+    const options = parseListOptions(req.query);
+    if (!options) {
+        return res.status(400).json({message: "Nieprawidłowe parametry listy użytkowników"});
+    }
+
+    const filter = {};
+    if (options.role) {
+        filter.role = options.role;
+    }
+    if (options.search) {
+        const search = {$regex: options.search, $options: "i"};
+        filter.$or = [
+            {login: search},
+            {firstname: search},
+            {lastname: search},
+        ];
+    }
+
     try {
-        const users = await db.collection("users")
-            .find({})
-            .sort({login: 1})
+        const usersCollection = db.collection("users");
+        const total = await usersCollection.countDocuments(filter);
+        const users = await usersCollection
+            .find(filter)
+            .sort({[options.sort]: options.direction})
+            .skip((options.page - 1) * options.limit)
+            .limit(options.limit)
             .toArray();
 
         return res.status(200).json({
             users: users.map(publicUser),
+            pagination: {
+                page: options.page,
+                limit: options.limit,
+                total,
+                totalPages: Math.ceil(total / options.limit),
+            },
         });
     } catch (err) {
         console.error(err);
