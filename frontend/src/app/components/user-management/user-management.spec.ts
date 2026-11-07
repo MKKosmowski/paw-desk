@@ -68,4 +68,15 @@ describe('UserManagementComponent', () => {
       expect.any(Function),
     );
   });
+
+  it('keeps user actions in a mobile-friendly row layout', () => {
+    component.users.set([
+      {id: '1', firstname: 'Jan', lastname: 'Kowalski', login: 'jan', role: 'user'},
+    ]);
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector('.user-row');
+
+    expect(row).not.toBeNull();
+    expect(row.querySelector('.user-row__actions')).not.toBeNull();
+  });
 });

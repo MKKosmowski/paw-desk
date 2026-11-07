@@ -42,6 +42,14 @@ describe('CategoryManagementComponent', () => {
     expect(categoryServiceMock.getCategories).toHaveBeenCalled();
   });
 
+  it('renders the category form in a modal', () => {
+    component.openCreate();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.modal-backdrop-custom')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.category-editor')).toBeNull();
+  });
+
   it('validates an empty category name without calling the service', () => {
     component.openCreate();
     component.submit();

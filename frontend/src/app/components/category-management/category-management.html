@@ -53,34 +53,45 @@
       </select>
     </div>
 
-    <div *ngIf="isEditorOpen()" class="category-editor">
-      <div>
-        <span class="section-kicker">{{ editingCategory() ? 'Edycja' : 'Nowa kategoria' }}</span>
-        <h3>{{ editingCategory() ? 'Zmień nazwę kategorii' : 'Dodaj kategorię' }}</h3>
-      </div>
-      <form (ngSubmit)="submit()" novalidate>
-        <label class="form-label" for="category-name">Nazwa kategorii</label>
-        <div class="category-editor__form">
-          <input
-            class="form-control"
-            [class.is-invalid]="formError()"
-            id="category-name"
-            name="categoryName"
-            type="text"
-            maxlength="100"
-            [(ngModel)]="categoryName"
-            (ngModelChange)="formError.set('')"
-            placeholder="np. Sprzęt"
-          />
-          <button class="btn dashboard-action-button dashboard-action-button--primary" type="submit">
-            {{ editingCategory() ? 'Zapisz' : 'Dodaj' }}
-          </button>
-          <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="closeEditor()">
-            Anuluj
-          </button>
+    <div *ngIf="isEditorOpen()" class="modal-backdrop-custom" (click)="closeEditor()">
+      <div class="modal-dialog category-editor-modal" (click)="$event.stopPropagation()">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="category-editor-title" tabindex="-1">
+          <div class="modal-header">
+            <div>
+              <span class="section-kicker">{{ editingCategory() ? 'Edycja' : 'Nowa kategoria' }}</span>
+              <h2 class="modal-title" id="category-editor-title">
+                {{ editingCategory() ? 'Zmień nazwę kategorii' : 'Dodaj kategorię' }}
+              </h2>
+            </div>
+            <button class="btn-close" type="button" aria-label="Zamknij" (click)="closeEditor()"></button>
+          </div>
+          <form (ngSubmit)="submit()" novalidate>
+            <div class="modal-body">
+              <label class="form-label" for="category-name">Nazwa kategorii</label>
+              <input
+                class="form-control"
+                [class.is-invalid]="formError()"
+                id="category-name"
+                name="categoryName"
+                type="text"
+                maxlength="100"
+                [(ngModel)]="categoryName"
+                (ngModelChange)="formError.set('')"
+                placeholder="np. Sprzęt"
+              />
+              <div *ngIf="formError()" class="invalid-feedback d-block">{{ formError() }}</div>
+            </div>
+            <div class="modal-footer category-editor__actions">
+              <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="closeEditor()">
+                Anuluj
+              </button>
+              <button class="btn dashboard-action-button dashboard-action-button--primary" type="submit">
+                {{ editingCategory() ? 'Zapisz' : 'Dodaj' }}
+              </button>
+            </div>
+          </form>
         </div>
-        <div *ngIf="formError()" class="invalid-feedback d-block">{{ formError() }}</div>
-      </form>
+      </div>
     </div>
 
     <div *ngIf="categories().length; else emptyCategories" class="category-list">
