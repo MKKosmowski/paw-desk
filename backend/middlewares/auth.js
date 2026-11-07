@@ -1,13 +1,13 @@
+const requireLogin = require("./requireLogin");
+
 function authMiddleware(req, res, next) {
-    if (!req.session?.userId) {
-        return res.status(401).json({message: "Zaloguj się, aby wykonać akcję."});
-    }
+    return requireLogin(req, res, () => {
+        if (req.session.user.role !== "admin") {
+            return res.status(403).json({message: "Brak uprawnień administratora"});
+        }
 
-    if (req.session.user?.role !== "admin") {
-        return res.status(403).json({message: "Brak uprawnień administratora"});
-    }
-
-    next();
+        return next();
+    });
 }
 
 module.exports = authMiddleware;

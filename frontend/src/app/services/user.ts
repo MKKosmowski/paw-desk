@@ -25,6 +25,10 @@ export class User {
 
   private readonly httpClient = inject(HttpClient);
 
+  clearSession(): void {
+    this.currentUserSignal.set(null);
+  }
+
   login(credentials: LoginData, onSuccess: () => void, onError: (message: string) => void): void {
     this.httpClient
       .post<AuthResponse>(`${API_URL}/api/login`, credentials, { withCredentials: true })

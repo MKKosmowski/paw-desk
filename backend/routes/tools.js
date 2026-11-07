@@ -1,4 +1,6 @@
 const express = require("express");
+const {ObjectId} = require("mongodb");
+const {db} = require("../db");
 const publicUser = require("../utils/publicUser");
 
 const router = express.Router();
@@ -10,10 +12,31 @@ router.get("/api/income", (req, res) => {
 });
 
 router.get("/check", (req, res) => {
-    // const username = req.cookies.username || null;
-    const user = req.session.user ? publicUser(req.session.user) : null;
+    if (!req.session?.userId || !ObjectId.isValid(req.session.userId)) {
+        return res.status(200).json({signedIn: false, user: null});
+    }
 
-    res.status(200).json({ signedIn: user !== null, user });
+    return db.collection("users").findOne({_id: new ObjectId(req.session.userId)})
+        .then((user) => {
+            if (!user) {
+            return req.session.destroy((error) => {
+                if (error) {
+                    console.error(error);
+                    return res.status(500).json({message: "Błąd sprawdzania sesji"});
+                }
+
+                    res.status(200).json({signedIn: false, user: null});
+                });
+            }
+
+            const safeUser = publicUser(user);
+            req.session.user = safeUser;
+            return res.status(200).json({signedIn: true, user: safeUser});
+        })
+        .catch((error) => {
+            console.error(error);
+            return res.status(500).json({message: "Błąd sprawdzania sesji"});
+        });
 });
 
 router.get("/api/admin", (req, res) => {

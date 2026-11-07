@@ -82,6 +82,7 @@ app.use(
 		secret: SESSION_SECRET,
 		resave: false,
 		saveUninitialized: false,
+		rolling: true, // Refresh the session cookie while the user is active.
 		cookie: COOKIE_OPTIONS,
 	}),
 );

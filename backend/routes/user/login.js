@@ -63,20 +63,28 @@ router.post("/login", async (req, res) => {
 		// console.log(foundUser);
 
 		const safeUser = publicUser(foundUser);
-		req.session.user = safeUser;
-		req.session.userId = safeUser.id;
 
-		req.session.save((err) => {
-			if (err) {
-				console.error(err);
-				return res.status(500).json({
-					message: 'Nie udało się zapisać sesji',
-				});
+		req.session.regenerate((regenerateError) => {
+			if (regenerateError) {
+				console.error(regenerateError);
+				return res.status(500).json({message: 'Nie udało się rozpocząć sesji'});
 			}
 
-			return res.status(200).json({
-				message: 'Zalogowano poprawnie',
-				user: safeUser,
+			req.session.user = safeUser;
+			req.session.userId = safeUser.id;
+
+			req.session.save((saveError) => {
+				if (saveError) {
+					console.error(saveError);
+					return res.status(500).json({
+						message: 'Nie udało się zapisać sesji',
+					});
+				}
+
+				return res.status(200).json({
+					message: 'Zalogowano poprawnie',
+					user: safeUser,
+				});
 			});
 		});
 	} catch (err) {

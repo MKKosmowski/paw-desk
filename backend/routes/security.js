@@ -6,6 +6,7 @@ const requireLogin = require("../middlewares/requireLogin");
 
 const router = express.Router();
 
+// Kept for the assignment; the frontend currently uses /check instead.
 router.get("/api/me", requireLogin, async (req, res, next) => {
     try {
         const users = db.collection("users");
