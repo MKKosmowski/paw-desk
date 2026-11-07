@@ -1,3 +1,5 @@
+RESPONSYWNOŚĆ
+
 # Roadmap większych zmian
 
 Dokument opisuje prace pozostające po wykonaniu prostych poprawek. Kolejność jest celowa: najpierw bezpieczeństwo i model danych, potem panel administratora i dane do oddania.

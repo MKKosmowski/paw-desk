@@ -5,21 +5,37 @@
         <span class="app-brand__mark">P</span>
         <span>paw<span class="app-brand__accent">desk</span></span>
       </a>
-      <ul class="app-nav__links">
-        <li><a routerLink="/">Strona główna</a></li>
+      <button
+        class="app-nav__toggle"
+        [class.app-nav__toggle--open]="isMenuOpen"
+        type="button"
+        aria-controls="main-navigation"
+        [attr.aria-expanded]="isMenuOpen"
+        (click)="toggleMenu()"
+      >
+        <span class="visually-hidden">Otwórz menu</span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul id="main-navigation" class="app-nav__links" [class.app-nav__links--open]="isMenuOpen">
+        <li><a routerLink="/" (click)="closeMenu()">Strona główna</a></li>
         <li *ngIf="userService.loggedIn()">
           <a
             routerLink="/dashboard"
             [queryParams]="userService.currentUser()?.role === 'admin' ? {adminView: 'menu'} : null"
+            (click)="closeMenu()"
           >
             Panel sterowania
           </a>
         </li>
         <li *ngIf="userService.loggedIn()">
-          <button class="app-nav__logout" type="button" (click)="logout()">Wyloguj</button>
+          <button class="app-nav__logout" type="button" (click)="logout(); closeMenu()">Wyloguj</button>
         </li>
-        <li *ngIf="!userService.loggedIn()"><a routerLink="/signup">Rejestracja</a></li>
-        <li *ngIf="!userService.loggedIn()"><a class="app-nav__login" routerLink="/login">Logowanie</a></li>
+        <li *ngIf="!userService.loggedIn()"><a routerLink="/signup" (click)="closeMenu()">Rejestracja</a></li>
+        <li *ngIf="!userService.loggedIn()">
+          <a class="app-nav__login" routerLink="/login" (click)="closeMenu()">Logowanie</a>
+        </li>
       </ul>
     </div>
   </nav>

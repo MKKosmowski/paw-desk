@@ -12,6 +12,15 @@ import {CommonModule} from '@angular/common';
 export class App {
   userService = inject(User);
   router = inject(Router);
+  isMenuOpen = false;
+
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  closeMenu() {
+    this.isMenuOpen = false;
+  }
 
   logout() {
     this.userService.logout(

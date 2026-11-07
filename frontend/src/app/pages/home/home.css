@@ -278,6 +278,10 @@
     transform: none;
     width: 100%;
   }
+
+  .dashboard-preview__ticket {
+    gap: 8px;
+  }
 }
 
 @media (max-width: 575.98px) {
@@ -292,6 +296,24 @@
 
   .dashboard-hero p {
     font-size: .95rem;
+  }
+
+  .dashboard-preview {
+    padding: 16px;
+  }
+
+  .dashboard-preview__summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dashboard-preview__ticket {
+    align-items: flex-start;
+  }
+
+  .dashboard-preview__status {
+    margin-left: auto;
   }
 
   .dashboard-button {
