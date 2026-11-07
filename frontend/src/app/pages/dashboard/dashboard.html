@@ -144,7 +144,7 @@
           (change)="setCategory(categoryFilter.value)"
         >
           <option value="">Wszystkie kategorie</option>
-          <option *ngFor="let category of categories()" [value]="category.normalizedName ?? category.name.toLowerCase()">
+          <option *ngFor="let category of categories()" [value]="category.name">
             {{ category.name }}
           </option>
         </select>

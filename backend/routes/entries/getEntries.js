@@ -8,6 +8,10 @@ const MAX_LIMIT = 50;
 const SORT_FIELDS = new Set(["createdAt", "title", "status", "category"]);
 const ENTRY_STATUSES = new Set(["open", "in_progress", "closed"]);
 
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function parsePositiveInteger(value, fallback, maximum) {
     if (value === undefined) {
         return fallback;
@@ -53,7 +57,7 @@ function parseListOptions(query) {
         sort,
         direction: order === "asc" ? 1 : -1,
         scope,
-        category: category?.trim().toLowerCase(),
+        category: category?.trim(),
         status,
     };
 }
@@ -69,7 +73,10 @@ router.get("/entries", async (req, res) => {
         filter.userId = req.session.userId;
     }
     if (options.category) {
-        filter.category = options.category;
+        filter.category = {
+            $regex: `^${escapeRegex(options.category)}$`,
+            $options: "i",
+        };
     }
     if (options.status) {
         filter.status = options.status;

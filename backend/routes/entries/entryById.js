@@ -60,6 +60,8 @@ router.delete('/entry/:id', async (req, res) => {
             return res.status(404).json({message: "Nie znaleziono wpisu"});
         }
 
+        await db.collection("messages").deleteMany({entryId: new ObjectId(req.params.id)});
+
         return res.status(200).json({message: "Wpis usunięto poprawnie"});
     } catch (err) {
         console.error(err);

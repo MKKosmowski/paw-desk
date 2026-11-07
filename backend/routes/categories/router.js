@@ -9,6 +9,10 @@ const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 const SORT_FIELDS = new Set(["name", "createdAt"]);
 
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function validateCategoryName(body) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
         return {message: "Dane kategorii są nieprawidłowe"};
@@ -189,6 +193,11 @@ router.put("/:id", async (req, res) => {
 
     try {
         const categories = db.collection("categories");
+        const currentCategory = await categories.findOne({_id: categoryId});
+        if (!currentCategory) {
+            return res.status(404).json({message: "Nie znaleziono kategorii"});
+        }
+
         const duplicate = await categories.findOne({
             normalizedName: categoryData.normalizedName,
         });
@@ -205,6 +214,16 @@ router.put("/:id", async (req, res) => {
         if (result.matchedCount === 0) {
             return res.status(404).json({message: "Nie znaleziono kategorii"});
         }
+
+        await db.collection("entry").updateMany(
+            {
+                category: {
+                    $regex: `^${escapeRegex(currentCategory.normalizedName ?? currentCategory.name)}$`,
+                    $options: "i",
+                },
+            },
+            {$set: {category: categoryData.name}},
+        );
 
         const updatedCategory = await categories.findOne({_id: categoryId});
         return res.status(200).json({
@@ -224,10 +243,26 @@ router.delete("/:id", async (req, res) => {
     }
 
     try {
-        const result = await db.collection("categories").deleteOne({_id: categoryId});
+        const categories = db.collection("categories");
+        const category = await categories.findOne({_id: categoryId});
+        if (!category) {
+            return res.status(404).json({message: "Nie znaleziono kategorii"});
+        }
+
+        const result = await categories.deleteOne({_id: categoryId});
         if (result.deletedCount === 0) {
             return res.status(404).json({message: "Nie znaleziono kategorii"});
         }
+
+        await db.collection("entry").updateMany(
+            {
+                category: {
+                    $regex: `^${escapeRegex(category.normalizedName ?? category.name)}$`,
+                    $options: "i",
+                },
+            },
+            {$set: {category: "Usunięta kategoria"}},
+        );
 
         return res.status(200).json({message: "Kategoria usunięta poprawnie"});
     } catch (err) {

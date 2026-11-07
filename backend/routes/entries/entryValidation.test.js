@@ -33,7 +33,7 @@ test("accepts a category from the database", () => {
         category: "Sprzęt",
     }, ["sprzęt"]);
 
-    assert.deepEqual(result.category, "sprzęt");
+    assert.deepEqual(result.category, "Sprzęt");
 });
 
 test("rejects a category that is not in the database", () => {

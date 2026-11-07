@@ -95,7 +95,7 @@ test("filters, sorts and paginates entries", async () => {
     assert.equal(response.statusCode, 200);
     assert.deepEqual(findFilter, {
         userId: "user-id",
-        category: "technical",
+        category: {$regex: "^technical$", $options: "i"},
         status: "open",
     });
     assert.deepEqual(countFilter, findFilter);

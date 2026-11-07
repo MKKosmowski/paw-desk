@@ -6,6 +6,7 @@ const routePath = require.resolve("./entryById");
 let updateFilter;
 let updateData;
 let deleteFilter;
+let messageDeleteFilter;
 
 require.cache[databasePath] = {
     id: databasePath,
@@ -23,6 +24,10 @@ require.cache[databasePath] = {
                     },
                     deleteOne: async (filter) => {
                         deleteFilter = filter;
+                        return {deletedCount: 1};
+                    },
+                    deleteMany: async (filter) => {
+                        messageDeleteFilter = filter;
                         return {deletedCount: 1};
                     },
                 },
@@ -87,6 +92,7 @@ test("deletes only the logged-in user's entry", async () => {
     assert.equal(response.statusCode, 200);
     assert.equal(deleteFilter.userId, "user-id");
     assert.equal(deleteFilter._id.toString(), request.params.id);
+    assert.equal(messageDeleteFilter.entryId.toString(), request.params.id);
 });
 
 test("allows an admin to update any entry", async () => {

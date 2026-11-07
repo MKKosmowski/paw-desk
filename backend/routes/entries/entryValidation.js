@@ -27,7 +27,7 @@ function validateEntryData(body, validCategories = []) {
     return {
         title: title.trim(),
         description: description.trim(),
-        category: normalizedCategory,
+        category: category.trim(),
     };
 }
 

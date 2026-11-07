@@ -11,6 +11,8 @@ let listedFilter;
 let listedSort;
 let listedSkip;
 let listedLimit;
+let entryUpdateFilter;
+let entryUpdateData;
 
 function sameId(left, right) {
     return left?.toString() === right?.toString();
@@ -64,6 +66,11 @@ function createCollection() {
 
             categories.splice(index, 1);
             return {deletedCount: 1};
+        },
+        updateMany: async (filter, update) => {
+            entryUpdateFilter = filter;
+            entryUpdateData = update;
+            return {modifiedCount: 1};
         },
     };
 }
@@ -198,6 +205,10 @@ test("deletes a category", async () => {
     await getHandler("delete", "/:id")({params: {id: categoryId}}, response);
 
     assert.equal(response.statusCode, 200);
+    assert.deepEqual(entryUpdateFilter, {
+        category: {$regex: "^zaktualizowana$", $options: "i"},
+    });
+    assert.deepEqual(entryUpdateData, {$set: {category: "Usunięta kategoria"}});
 });
 
 test("rejects invalid category id", async () => {
