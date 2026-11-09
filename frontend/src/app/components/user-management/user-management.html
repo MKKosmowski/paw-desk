@@ -48,6 +48,10 @@
         <option value="user">Użytkownicy</option>
         <option value="admin">Administratorzy</option>
       </select>
+      <select class="form-select" [(ngModel)]="onlyPasswordRequests" (ngModelChange)="resetAndFetch()">
+        <option [ngValue]="false">Wszystkie konta</option>
+        <option [ngValue]="true">Z prośbą o hasło</option>
+      </select>
       <select class="form-select" [(ngModel)]="sort" (ngModelChange)="resetAndFetch()">
         <option value="login">Sortuj: login</option>
         <option value="firstname">Sortuj: imię</option>
@@ -62,18 +66,25 @@
     </div>
 
     <div *ngIf="users().length; else emptyUsers" class="user-list">
-      <article *ngFor="let user of users()" class="user-row">
+      <article *ngFor="let user of users()" class="user-row" [class.user-row--password-request]="user.passwordRequest">
         <div class="user-row__icon" aria-hidden="true">
           {{ user.firstname.charAt(0) }}{{ user.lastname.charAt(0) }}
         </div>
         <div class="user-row__content">
           <h3>{{ user.firstname }} {{ user.lastname }}</h3>
           <span>{{ user.login }}</span>
+          <strong *ngIf="user.passwordRequest" class="user-request-badge">Prośba o nowe hasło</strong>
         </div>
         <span class="user-role" [class.user-role--admin]="user.role === 'admin'">
           {{ user.role === 'admin' ? 'Administrator' : 'Użytkownik' }}
         </span>
         <div class="user-row__actions">
+          <button *ngIf="user.passwordRequest" class="btn dashboard-action-button dashboard-action-button--primary" type="button" (click)="approveRequest(user)">
+            Akceptuj
+          </button>
+          <button *ngIf="user.passwordRequest" class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="rejectRequest(user)">
+            Odrzuć
+          </button>
           <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="openEdit(user)">
             Edytuj
           </button>

@@ -89,6 +89,7 @@ function parseListOptions(query) {
     const order = query.order ?? "asc";
     const role = query.role;
     const search = query.search;
+    const passwordRequest = query.passwordRequest;
 
     if (
         page === null ||
@@ -98,6 +99,7 @@ function parseListOptions(query) {
         typeof order !== "string" ||
         !["asc", "desc"].includes(order) ||
         (role !== undefined && (typeof role !== "string" || !USER_ROLES.has(role))) ||
+        (passwordRequest !== undefined && passwordRequest !== "true") ||
         (search !== undefined && (
             typeof search !== "string" || search.trim().length === 0 || search.length > MAX_FIELD_LENGTH
         ))
@@ -112,6 +114,7 @@ function parseListOptions(query) {
         direction: order === "asc" ? 1 : -1,
         role,
         search: search?.trim(),
+        passwordRequest: passwordRequest === "true",
     };
 }
 
@@ -124,6 +127,9 @@ router.get("/", async (req, res) => {
     const filter = {};
     if (options.role) {
         filter.role = options.role;
+    }
+    if (options.passwordRequest) {
+        filter.pendingPassword = {$exists: true};
     }
     if (options.search) {
         const search = {$regex: options.search, $options: "i"};
@@ -245,7 +251,13 @@ router.put("/:id", async (req, res) => {
             updates.password = await bcrypt.hash(userData.password, 10);
         }
 
-        const result = await users.updateOne({_id: userId}, {$set: updates});
+        const update = {$set: updates};
+        if (userData.password) {
+            // Ręcznie ustawione hasło unieważnia oczekującą prośbę o zmianę hasła.
+            update.$unset = {pendingPassword: ""};
+        }
+
+        const result = await users.updateOne({_id: userId}, update);
         if (result.matchedCount === 0) {
             return res.status(404).json({message: "Nie znaleziono użytkownika"});
         }
@@ -258,6 +270,56 @@ router.put("/:id", async (req, res) => {
     } catch (err) {
         console.error(err);
         return res.status(500).json({message: "Błąd aktualizacji użytkownika"});
+    }
+});
+
+router.post("/:id/password-request/approve", async (req, res) => {
+    const userId = parseUserId(req.params.id);
+    if (!userId) {
+        return res.status(400).json({message: "Nieprawidłowy identyfikator użytkownika"});
+    }
+
+    try {
+        const users = db.collection("users");
+        const user = await users.findOne({_id: userId});
+        if (!user || !user.pendingPassword) {
+            return res.status(404).json({message: "Nie znaleziono prośby o zmianę hasła"});
+        }
+
+        await users.updateOne(
+            {_id: userId},
+            {
+                $set: {password: user.pendingPassword, updatedAt: new Date()},
+                $unset: {pendingPassword: ""},
+            },
+        );
+
+        return res.status(200).json({message: "Hasło zaakceptowane"});
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({message: "Błąd akceptowania prośby o zmianę hasła"});
+    }
+});
+
+router.post("/:id/password-request/reject", async (req, res) => {
+    const userId = parseUserId(req.params.id);
+    if (!userId) {
+        return res.status(400).json({message: "Nieprawidłowy identyfikator użytkownika"});
+    }
+
+    try {
+        const result = await db.collection("users").updateOne(
+            {_id: userId, pendingPassword: {$exists: true}},
+            {$set: {updatedAt: new Date()}, $unset: {pendingPassword: ""}},
+        );
+        if (result.matchedCount === 0) {
+            return res.status(404).json({message: "Nie znaleziono prośby o zmianę hasła"});
+        }
+
+        return res.status(200).json({message: "Prośba o zmianę hasła odrzucona"});
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({message: "Błąd odrzucania prośby o zmianę hasła"});
     }
 });
 

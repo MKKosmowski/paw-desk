@@ -179,4 +179,47 @@ describe('User', () => {
     expect(updateMessage).toBe('Użytkownik zaktualizowany poprawnie');
     expect(deleteMessage).toBe('Użytkownik usunięty poprawnie');
   });
+
+  it('sends a password reset request', () => {
+    let message = '';
+
+    service.requestPasswordReset({login: 'jan', password: 'secret1'}, (response) => { message = response; }, () => {});
+
+    const request = httpTesting.expectOne('http://localhost:3000/api/password-reset');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({login: 'jan', password: 'secret1'});
+    request.flush({message: 'Prośba wysłana'});
+
+    expect(message).toBe('Prośba wysłana');
+  });
+
+  it('approves and rejects a password request as administrator', () => {
+    let approveMessage = '';
+    let rejectMessage = '';
+
+    service.approvePasswordRequest('user-id', (message) => { approveMessage = message; }, () => {});
+    const approveRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users/user-id/password-request/approve');
+    expect(approveRequest.request.method).toBe('POST');
+    expect(approveRequest.request.withCredentials).toBe(true);
+    approveRequest.flush({message: 'Hasło zaakceptowane'});
+
+    service.rejectPasswordRequest('user-id', (message) => { rejectMessage = message; }, () => {});
+    const rejectRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users/user-id/password-request/reject');
+    expect(rejectRequest.request.method).toBe('POST');
+    expect(rejectRequest.request.withCredentials).toBe(true);
+    rejectRequest.flush({message: 'Prośba o zmianę hasła odrzucona'});
+
+    expect(approveMessage).toBe('Hasło zaakceptowane');
+    expect(rejectMessage).toBe('Prośba o zmianę hasła odrzucona');
+  });
+
+  it('asks only for users with a password request', () => {
+    service.getUsers({page: 1, limit: 1, sort: 'login', order: 'asc', passwordRequest: true}, () => {}, () => {});
+
+    const request = httpTesting.expectOne(
+      'http://localhost:3000/api/admin/users?page=1&limit=1&sort=login&order=asc&passwordRequest=true',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({users: [], pagination: {page: 1, limit: 1, total: 0, totalPages: 0}});
+  });
 });

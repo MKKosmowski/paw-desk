@@ -7,6 +7,7 @@ export interface User {
   login: string;
   email?: string;
   role: UserRole;
+  passwordRequest?: boolean;
 }
 
 export interface LoginData {
@@ -38,6 +39,7 @@ export interface UserQuery {
   order: UserSortOrder;
   role?: UserRole;
   search?: string;
+  passwordRequest?: boolean;
 }
 
 export interface Pagination {

@@ -52,6 +52,43 @@ export class User {
     });
   }
 
+  requestPasswordReset(
+    data: LoginData,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient.post<MessageResponse>(`${API_URL}/api/password-reset`, data).subscribe({
+      next: (response) => onSuccess(response.message),
+      error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+    });
+  }
+
+  approvePasswordRequest(
+    id: string,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .post<MessageResponse>(`${API_URL}/api/admin/users/${id}/password-request/approve`, {}, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
+  }
+
+  rejectPasswordRequest(
+    id: string,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .post<MessageResponse>(`${API_URL}/api/admin/users/${id}/password-request/reject`, {}, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
+  }
+
   logout(onSuccess: () => void, onError: () => void): void {
     this.httpClient
       .post<MessageResponse>(`${API_URL}/api/logout`, {}, { withCredentials: true })
@@ -96,6 +133,9 @@ export class User {
     }
     if (query.search) {
       params = params.set('search', query.search);
+    }
+    if (query.passwordRequest) {
+      params = params.set('passwordRequest', 'true');
     }
 
     this.httpClient

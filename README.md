@@ -37,7 +37,10 @@ Frontend działa na `http://localhost:4200`.
 |---|---|---|
 | POST | `/api/registration` | Rejestracja użytkownika |
 | POST | `/api/login` | Logowanie i utworzenie sesji |
+| POST | `/api/password-reset` | Prośba o nowe hasło (czeka na akceptację administratora) |
 | POST | `/api/logout` | Wylogowanie i usunięcie sesji |
+| POST | `/api/admin/users/:id/password-request/approve` | Akceptacja prośby o zmianę hasła (administrator) |
+| POST | `/api/admin/users/:id/password-request/reject` | Odrzucenie prośby o zmianę hasła (administrator) |
 | GET | `/check` | Sprawdzenie bieżącej sesji |
 | GET | `/api/me` | Pobranie danych zalogowanego użytkownika |
 | GET | `/api/admin` | Chroniony przykład trasy administratora |
@@ -69,7 +72,7 @@ Wpis zawiera między innymi:
 
 ## MongoDB
 
-Połączenie jest skonfigurowane w `backend/db.js`. Aktualne dane wpisów są przechowywane w kolekcji `entry`, a konta w kolekcji `users`.
+Połączenie jest skonfigurowane w `backend/db.js`. Aktualne dane wpisów są przechowywane w kolekcji `entry`, a konta w kolekcji `users`. Prośba o zmianę hasła jest zapisana w koncie jako `pendingPassword` (hash bcrypt); pole znika po decyzji administratora.
 
 Plik `seed/data.json` oraz instrukcja jego importu do MongoDB zostaną dodane w ramach kolejnego etapu prac opisanych w `ROADMAP.md`.
 

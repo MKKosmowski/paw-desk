@@ -28,7 +28,15 @@
       <button class="btn auth-form__submit" type="submit" name="signin">Zaloguj się</button>
     </form>
 
-    <p class="auth-message" [class.auth-message--visible]="loginMessage()">
+    <button class="btn btn-link auth-form__forgot" type="button" (click)="openReset()">
+      Nie pamiętam hasła
+    </button>
+
+    <p
+      class="auth-message"
+      [class.auth-message--visible]="loginMessage()"
+      [class.auth-message--success]="loginMessageIsSuccess()"
+    >
       {{ loginMessage() }}
     </p>
 
@@ -38,3 +46,12 @@
     </p>
   </section>
 </main>
+
+@if (isResetOpen()) {
+  <app-password-reset-modal
+    [error]="resetError()"
+    (save)="sendResetRequest($event)"
+    (cancel)="closeReset()"
+    (clearError)="resetError.set('')"
+  />
+}

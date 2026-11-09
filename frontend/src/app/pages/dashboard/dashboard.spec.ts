@@ -17,6 +17,7 @@ describe('Dashboard', () => {
     addEntry: ReturnType<typeof vi.fn>;
     addMessage: ReturnType<typeof vi.fn>;
   };
+  let getUsersMock: ReturnType<typeof vi.fn>;
   const currentUser = signal<UserData>({
     id: '1',
     firstname: 'Ada',
@@ -38,12 +39,16 @@ describe('Dashboard', () => {
       addEntry: vi.fn(),
       addMessage: vi.fn(),
     };
+    getUsersMock = vi.fn((query, onSuccess) => onSuccess({
+      users: [],
+      pagination: {page: query.page, limit: query.limit, total: 2, totalPages: 2},
+    }));
 
     await TestBed.configureTestingModule({
       imports: [Dashboard],
       providers: [
         provideRouter([]),
-        { provide: User, useValue: { currentUser } },
+        { provide: User, useValue: { currentUser, getUsers: getUsersMock } },
         {
           provide: Entry,
           useValue: entryServiceMock,
@@ -119,6 +124,20 @@ describe('Dashboard', () => {
 
     expect(fixture.nativeElement.querySelectorAll('.admin-dashboard-card')).toHaveLength(3);
     expect(fixture.nativeElement.querySelector('.admin-back-button')).toBeFalsy();
+  });
+
+  it('shows the number of password requests on the users tile', () => {
+    currentUser.set({...currentUser(), role: 'admin'});
+    component.showAdminMenu();
+    fixture.detectChanges();
+
+    expect(getUsersMock).toHaveBeenLastCalledWith(
+      {page: 1, limit: 1, sort: 'login', order: 'asc', passwordRequest: true},
+      expect.any(Function),
+      expect.any(Function),
+    );
+    expect(fixture.nativeElement.querySelector('.admin-dashboard-card__badge').textContent)
+      .toContain('Prośby o hasło: 2');
   });
 
   it('shows only own entries by default and switches to all entries', () => {

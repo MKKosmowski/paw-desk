@@ -6,6 +6,7 @@ const publicUser = (user) => {
         lastname: user.lastname,
         email: user.email,
         role: user.role === "admin" ? "admin" : "user",
+        passwordRequest: Boolean(user.pendingPassword),
     }
 }
 

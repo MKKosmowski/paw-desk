@@ -61,6 +61,7 @@ export class Dashboard implements OnInit {
   categoryService = inject(Category);
   isAdmin = computed(() => this.userService.currentUser()?.role === 'admin');
   adminView = signal<AdminView>('menu');
+  passwordRequestCount = signal(0);
 
   entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
@@ -98,6 +99,7 @@ export class Dashboard implements OnInit {
     this.route.queryParamMap.subscribe((params) => {
       if (this.isAdmin() && params.get('adminView') === 'menu') {
         this.adminView.set('menu');
+        this.fetchPasswordRequestCount();
       }
     });
 
@@ -106,6 +108,8 @@ export class Dashboard implements OnInit {
     this.fetchCategories();
     if (!this.isAdmin()) {
       this.fetchEntries();
+    } else {
+      this.fetchPasswordRequestCount();
     }
   }
 
@@ -121,6 +125,15 @@ export class Dashboard implements OnInit {
 
   showAdminMenu() {
     this.adminView.set('menu');
+    this.fetchPasswordRequestCount();
+  }
+
+  fetchPasswordRequestCount() {
+    this.userService.getUsers(
+      {page: 1, limit: 1, sort: 'login', order: 'asc', passwordRequest: true},
+      (response) => this.passwordRequestCount.set(response.pagination.total),
+      () => this.passwordRequestCount.set(0),
+    );
   }
 
   logout() {

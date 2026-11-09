@@ -12,6 +12,8 @@ describe('UserManagementComponent', () => {
     addUser: ReturnType<typeof vi.fn>;
     updateUser: ReturnType<typeof vi.fn>;
     deleteUser: ReturnType<typeof vi.fn>;
+    approvePasswordRequest: ReturnType<typeof vi.fn>;
+    rejectPasswordRequest: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -23,6 +25,8 @@ describe('UserManagementComponent', () => {
       addUser: vi.fn(),
       updateUser: vi.fn(),
       deleteUser: vi.fn(),
+      approvePasswordRequest: vi.fn(),
+      rejectPasswordRequest: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -78,5 +82,45 @@ describe('UserManagementComponent', () => {
 
     expect(row).not.toBeNull();
     expect(row.querySelector('.user-row__actions')).not.toBeNull();
+  });
+
+  it('asks only for users with a password request when the filter is on', () => {
+    component.onlyPasswordRequests = true;
+    component.resetAndFetch();
+
+    expect(userServiceMock.getUsers).toHaveBeenLastCalledWith(
+      {page: 1, limit: 10, sort: 'login', order: 'asc', passwordRequest: true},
+      expect.any(Function),
+      expect.any(Function),
+    );
+  });
+
+  it('highlights a password request and lets the administrator approve it', () => {
+    userServiceMock.approvePasswordRequest.mockImplementation(
+      (id: string, onSuccess: (message: string) => void) => onSuccess('Hasło zaakceptowane'),
+    );
+    component.users.set([
+      {id: '1', firstname: 'Jan', lastname: 'Kowalski', login: 'jan', role: 'user', passwordRequest: true},
+    ]);
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector('.user-row');
+
+    expect(row.classList).toContain('user-row--password-request');
+    expect(row.textContent).toContain('Prośba o nowe hasło');
+
+    const approve = Array.from<HTMLButtonElement>(row.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes('Akceptuj'));
+    approve?.click();
+
+    expect(userServiceMock.approvePasswordRequest).toHaveBeenCalledWith('1', expect.any(Function), expect.any(Function));
+    expect(component.info()).toBe('Hasło zaakceptowane');
+  });
+
+  it('rejects a password request through the service', () => {
+    component.rejectRequest(
+      {id: '1', firstname: 'Jan', lastname: 'Kowalski', login: 'jan', role: 'user', passwordRequest: true},
+    );
+
+    expect(userServiceMock.rejectPasswordRequest).toHaveBeenCalledWith('1', expect.any(Function), expect.any(Function));
   });
 });

@@ -40,6 +40,7 @@ export class UserManagementComponent implements OnInit {
   role: UserRole = 'user';
   search = '';
   selectedRole: UserRole | '' = '';
+  onlyPasswordRequests = false;
   sort: UserSort = 'login';
   order: UserSortOrder = 'asc';
 
@@ -55,6 +56,7 @@ export class UserManagementComponent implements OnInit {
       order: this.order,
       ...(this.selectedRole ? {role: this.selectedRole} : {}),
       ...(this.search.trim() ? {search: this.search.trim()} : {}),
+      ...(this.onlyPasswordRequests ? {passwordRequest: true} : {}),
     };
     this.userService.getUsers(
       query,
@@ -156,6 +158,22 @@ export class UserManagementComponent implements OnInit {
 
   cancelDelete() {
     this.pendingDelete.set(null);
+  }
+
+  approveRequest(user: UserData) {
+    this.userService.approvePasswordRequest(
+      user.id,
+      (message) => this.handleMutationSuccess(message),
+      (message) => this.showError(message || 'Błąd akceptowania prośby o hasło'),
+    );
+  }
+
+  rejectRequest(user: UserData) {
+    this.userService.rejectPasswordRequest(
+      user.id,
+      (message) => this.handleMutationSuccess(message),
+      (message) => this.showError(message || 'Błąd odrzucania prośby o hasło'),
+    );
   }
 
   private getFormData(): AdminUserData {

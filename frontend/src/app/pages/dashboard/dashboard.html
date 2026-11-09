@@ -35,6 +35,9 @@
           <span class="admin-dashboard-card__eyebrow">Konta i dostępy</span>
           <strong>Użytkownicy</strong>
           <span>Zarządzaj kontami, rolami i dostępami do systemu.</span>
+          @if (passwordRequestCount() > 0) {
+            <small class="admin-dashboard-card__badge">Prośby o hasło: {{ passwordRequestCount() }}</small>
+          }
         </span>
         <span class="admin-dashboard-card__arrow" aria-hidden="true">↗</span>
       </button>

@@ -236,6 +236,11 @@ a { text-decoration: none; }
   width: max-content;
 }
 
+.admin-dashboard-card__content .admin-dashboard-card__badge {
+  background: #ffe2b0;
+  color: #8a4f0a;
+}
+
 .admin-dashboard-card__arrow {
   bottom: 25px;
   color: var(--app-primary);

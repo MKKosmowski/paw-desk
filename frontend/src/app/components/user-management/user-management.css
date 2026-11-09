@@ -68,7 +68,7 @@
 .management-filters {
   display: grid;
   gap: 8px;
-  grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
   margin-bottom: 20px;
 }
 
@@ -160,6 +160,26 @@
 .user-role--admin {
   background: #fff1d9;
   color: #a96721;
+}
+
+.user-row--password-request {
+  background: #fff7e6;
+  border-color: #f0c987;
+}
+
+.user-row--password-request:hover {
+  border-color: #e0a94a;
+}
+
+.user-request-badge {
+  background: #ffe2b0;
+  border-radius: 20px;
+  color: #8a4f0a;
+  display: inline-block;
+  font-size: .7rem;
+  font-weight: 700;
+  margin-top: 6px;
+  padding: 3px 9px;
 }
 
 .user-row__actions {

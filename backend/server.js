@@ -110,6 +110,14 @@ const registrationLimiter = rateLimit({
 	legacyHeaders: false
 });
 
+const passwordResetLimiter = rateLimit({
+	windowMs: 60 * 60 * 1000,
+	limit: 5,
+	message: { message: "Zbyt wiele zapytań. Spróbuj ponownie później." },
+	standardHeaders: "draft-8",
+	legacyHeaders: false
+});
+
 const createEntryLimiter = rateLimit({
 	windowMs: 10 * 60 * 1000,
 	limit: 5,
@@ -128,6 +136,7 @@ const messageLimiter = rateLimit({
 
 app.post("/api/login", loginLimiter);
 app.post("/api/registration", registrationLimiter);
+app.post("/api/password-reset", passwordResetLimiter);
 app.post("/api/entry", createEntryLimiter);
 app.post("/api/entry/:id/messages", messageLimiter);
 
@@ -136,6 +145,7 @@ app.use("/api/admin", authMiddleware);
 // Routers
 const loginRouter = require("./routes/user/login");
 const registrationRouter = require("./routes/user/registration");
+const passwordResetRouter = require("./routes/user/passwordReset");
 const toolsRouter = require("./routes/tools");
 const securityRouter = require("./routes/security");
 const entriesRouter = require("./routes/entries/router");
@@ -146,6 +156,7 @@ const adminUsersRouter = require("./routes/user/router");
 const {client} = require("./db");
 
 app.use("/api/registration", registrationRouter);
+app.use("/api/password-reset", passwordResetRouter);
 app.use("/api/", loginRouter);
 app.use("/", toolsRouter);
 app.use("/", securityRouter)
