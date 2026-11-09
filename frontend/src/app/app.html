@@ -29,6 +29,13 @@
             Panel sterowania
           </a>
         </li>
+        <li *ngIf="userService.loggedIn()">
+          <button class="app-nav__logout" type="button" (click)="logout(); closeMenu()">Wyloguj</button>
+        </li>
+        <li *ngIf="!userService.loggedIn()"><a routerLink="/signup" (click)="closeMenu()">Rejestracja</a></li>
+        <li *ngIf="!userService.loggedIn()">
+          <a class="app-nav__login" routerLink="/login" (click)="closeMenu()">Logowanie</a>
+        </li>
         <li>
           <button
             class="app-nav__theme"
@@ -45,13 +52,6 @@
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
             </svg>
           </button>
-        </li>
-        <li *ngIf="userService.loggedIn()">
-          <button class="app-nav__logout" type="button" (click)="logout(); closeMenu()">Wyloguj</button>
-        </li>
-        <li *ngIf="!userService.loggedIn()"><a routerLink="/signup" (click)="closeMenu()">Rejestracja</a></li>
-        <li *ngIf="!userService.loggedIn()">
-          <a class="app-nav__login" routerLink="/login" (click)="closeMenu()">Logowanie</a>
         </li>
       </ul>
     </div>
