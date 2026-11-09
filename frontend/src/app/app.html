@@ -29,6 +29,23 @@
             Panel sterowania
           </a>
         </li>
+        <li>
+          <button
+            class="app-nav__theme"
+            type="button"
+            aria-label="Przełącz motyw"
+            [attr.aria-pressed]="themeService.resolved() === 'dark'"
+            (click)="themeService.toggle()"
+          >
+            <svg *ngIf="themeService.resolved() === 'dark'" class="app-nav__theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <svg *ngIf="themeService.resolved() !== 'dark'" class="app-nav__theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </li>
         <li *ngIf="userService.loggedIn()">
           <button class="app-nav__logout" type="button" (click)="logout(); closeMenu()">Wyloguj</button>
         </li>

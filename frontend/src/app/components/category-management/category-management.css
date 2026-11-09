@@ -30,7 +30,7 @@
 .category-back-button {
   background: transparent;
   border: 0;
-  color: var(--app-primary);
+  color: var(--app-accent);
   display: block;
   font-size: .78rem;
   font-weight: 700;
@@ -39,14 +39,14 @@
 }
 
 .category-back-button:hover {
-  color: var(--app-primary-dark);
+  color: var(--app-accent-strong);
 }
 
 .category-panel {
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
   border-radius: 16px;
-  box-shadow: 0 10px 28px rgba(23, 48, 71, .05);
+  box-shadow: var(--app-shadow-md);
   padding: 26px;
 }
 
@@ -96,7 +96,7 @@
 
 .category-row {
   align-items: center;
-  border: 1px solid #e8eff1;
+  border: 1px solid var(--app-border-subtle);
   border-radius: 11px;
   display: flex;
   gap: 13px;
@@ -105,16 +105,16 @@
 }
 
 .category-row:hover {
-  border-color: #c9dfe4;
-  box-shadow: 0 5px 15px rgba(23, 48, 71, .05);
+  border-color: var(--app-border-strong);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .category-row__icon,
 .category-empty__icon {
   align-items: center;
-  background: #e8f4f6;
+  background: var(--app-tint);
   border-radius: 10px;
-  color: var(--app-primary);
+  color: var(--app-accent);
   display: inline-flex;
   flex: 0 0 38px;
   font-size: 1.2rem;
@@ -145,8 +145,8 @@
 
 .category-empty {
   align-items: center;
-  background: #fbfdfe;
-  border: 1px dashed #cbdde1;
+  background: var(--app-surface-subtle);
+  border: 1px dashed var(--app-border-strong);
   border-radius: 12px;
   display: flex;
   flex-direction: column;

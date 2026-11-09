@@ -5,6 +5,7 @@ import { User } from './services/user';
 import { CommonModule, Location } from '@angular/common';
 import { filter, map } from 'rxjs';
 import { CookieConsent } from './services/cookie-consent';
+import { ThemeService } from './services/theme';
 import { CookieConsentModalComponent } from './components/cookie-consent-modal/cookie-consent-modal';
 
 const PRIVACY_POLICY_PATH = '/polityka-prywatnosci';
@@ -19,6 +20,7 @@ export class App {
   userService = inject(User);
   router = inject(Router);
   cookieConsent = inject(CookieConsent);
+  themeService = inject(ThemeService);
   isMenuOpen = false;
   readonly currentYear = new Date().getFullYear();
 

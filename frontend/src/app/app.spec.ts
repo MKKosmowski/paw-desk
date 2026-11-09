@@ -81,4 +81,24 @@ describe('App', () => {
 
     expect(fixture.nativeElement.querySelector('app-cookie-consent-modal')).toBeNull();
   });
+
+  it('toggles the theme with the navigation button', async () => {
+    delete document.documentElement.dataset['bsTheme'];
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.app-nav__theme');
+
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(document.documentElement.dataset['bsTheme']).toBe('light');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.dataset['bsTheme']).toBe('dark');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(document.documentElement.dataset['bsTheme']).toBe('light');
+  });
 });

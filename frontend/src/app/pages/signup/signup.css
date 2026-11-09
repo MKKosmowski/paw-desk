@@ -7,10 +7,10 @@
 }
 
 .auth-card {
-  background: #ffffff;
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
   border-radius: 18px;
-  box-shadow: 0 18px 45px rgba(23, 48, 71, 0.08);
+  box-shadow: var(--app-shadow-lg);
   max-width: 540px;
   padding: 42px;
   width: 100%;
@@ -21,7 +21,7 @@
 }
 
 .auth-card__eyebrow {
-  color: var(--app-primary);
+  color: var(--app-accent);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -65,7 +65,7 @@
 }
 
 .auth-form .form-control {
-  background: #f8fbfc;
+  background: var(--app-surface-muted);
   border: 0;
   border-bottom: 2px solid var(--app-border);
   border-radius: 8px 8px 3px 3px;
@@ -77,7 +77,7 @@
 }
 
 .auth-form .form-control:focus {
-  background: #ffffff;
+  background: var(--app-surface);
   border-bottom-color: var(--app-primary);
   box-shadow: none;
 }
@@ -86,15 +86,15 @@
   background: var(--app-primary);
   border: 0;
   border-radius: 9px;
-  color: #ffffff;
+  color: var(--app-on-primary);
   font-weight: 700;
   min-height: 46px;
   margin-top: 4px;
 }
 
 .auth-form__submit:hover {
-  background: var(--app-primary-dark);
-  color: #ffffff;
+  background: var(--app-primary-hover);
+  color: var(--app-on-primary);
 }
 
 .auth-message {
@@ -104,11 +104,11 @@
 }
 
 .auth-message--success {
-  color: #2c7a5a;
+  color: var(--app-success-text);
 }
 
 .auth-message--error {
-  color: #b54747;
+  color: var(--app-danger-text);
 }
 
 .auth-message:not(.auth-message--visible) {
@@ -125,12 +125,12 @@
 }
 
 .auth-card__footer a {
-  color: var(--app-primary);
+  color: var(--app-accent);
   font-weight: 700;
 }
 
 .auth-card__footer a:hover {
-  color: var(--app-primary-dark);
+  color: var(--app-accent-strong);
 }
 
 @media (max-width: 575.98px) {

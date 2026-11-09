@@ -30,7 +30,7 @@
 .user-back-button {
   background: transparent;
   border: 0;
-  color: var(--app-primary);
+  color: var(--app-accent);
   display: block;
   font-size: .78rem;
   font-weight: 700;
@@ -39,14 +39,14 @@
 }
 
 .user-back-button:hover {
-  color: var(--app-primary-dark);
+  color: var(--app-accent-strong);
 }
 
 .user-panel {
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
   border-radius: 16px;
-  box-shadow: 0 10px 28px rgba(23, 48, 71, .05);
+  box-shadow: var(--app-shadow-md);
   padding: 26px;
 }
 
@@ -102,7 +102,7 @@
 
 .user-row {
   align-items: center;
-  border: 1px solid #e8eff1;
+  border: 1px solid var(--app-border-subtle);
   border-radius: 11px;
   display: flex;
   gap: 13px;
@@ -115,16 +115,16 @@
 }
 
 .user-row:hover {
-  border-color: #c9dfe4;
-  box-shadow: 0 5px 15px rgba(23, 48, 71, .05);
+  border-color: var(--app-border-strong);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .user-row__icon,
 .user-empty__icon {
   align-items: center;
-  background: #e8f4f6;
+  background: var(--app-tint);
   border-radius: 10px;
-  color: var(--app-primary);
+  color: var(--app-accent);
   display: inline-flex;
   flex: 0 0 38px;
   font-size: .78rem;
@@ -148,9 +148,9 @@
 }
 
 .user-role {
-  background: #edf5f8;
+  background: var(--app-tint-soft);
   border-radius: 20px;
-  color: var(--app-primary-dark);
+  color: var(--app-accent-strong);
   font-size: .7rem;
   font-weight: 700;
   margin-left: auto;
@@ -158,23 +158,23 @@
 }
 
 .user-role--admin {
-  background: #fff1d9;
-  color: #a96721;
+  background: var(--app-warning-bg);
+  color: var(--app-warning-text);
 }
 
 .user-row--password-request {
-  background: #fff7e6;
-  border-color: #f0c987;
+  background: var(--app-attention-bg);
+  border-color: var(--app-attention-border);
 }
 
 .user-row--password-request:hover {
-  border-color: #e0a94a;
+  border-color: color-mix(in srgb, var(--app-attention-border), var(--app-warning-text) 35%);
 }
 
 .user-request-badge {
-  background: #ffe2b0;
+  background: var(--app-attention-badge-bg);
   border-radius: 20px;
-  color: #8a4f0a;
+  color: var(--app-attention-badge-text);
   display: inline-block;
   font-size: .7rem;
   font-weight: 700;
@@ -193,8 +193,8 @@
 
 .user-empty {
   align-items: center;
-  background: #fbfdfe;
-  border: 1px dashed #cbdde1;
+  background: var(--app-surface-subtle);
+  border: 1px dashed var(--app-border-strong);
   border-radius: 12px;
   display: flex;
   flex-direction: column;

@@ -9,7 +9,7 @@
 }
 
 .app-footer {
-  background: #ffffff;
+  background: var(--app-surface);
   border-top: 1px solid var(--app-border);
   flex-shrink: 0;
 }
@@ -27,12 +27,12 @@
 }
 
 .app-footer__inner a {
-  color: var(--app-primary);
+  color: var(--app-accent);
   font-weight: 600;
 }
 
 .app-footer__inner a:hover {
-  color: var(--app-primary-dark);
+  color: var(--app-accent-strong);
   text-decoration: underline;
 }
 
@@ -45,7 +45,7 @@
 }
 
 .app-header {
-  background: #ffffff;
+  background: var(--app-surface);
   border-bottom: 1px solid var(--app-border);
 }
 
@@ -82,7 +82,7 @@
   align-items: center;
   background: var(--app-primary);
   border-radius: 9px;
-  color: #ffffff;
+  color: var(--app-on-primary);
   display: inline-flex;
   font-size: .9rem;
   height: 36px;
@@ -92,7 +92,7 @@
 }
 
 .app-brand__accent {
-  color: var(--app-primary);
+  color: var(--app-accent);
 }
 
 .app-nav__links {
@@ -116,25 +116,25 @@
 }
 
 .app-nav__links a:hover {
-  color: var(--app-primary);
+  color: var(--app-accent);
 }
 
 .app-nav__login {
   background: var(--app-primary);
   border-radius: 8px;
-  color: #ffffff !important;
+  color: var(--app-on-primary) !important;
   padding: 10px 16px;
 }
 
 .app-nav__login:hover {
-  background: var(--app-primary-dark);
+  background: var(--app-primary-hover);
 }
 
 .app-nav__logout {
   background: var(--app-primary);
   border: 0;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--app-on-primary);
   cursor: pointer;
   font-size: .9rem;
   font-weight: 700;
@@ -142,7 +142,31 @@
 }
 
 .app-nav__logout:hover {
-  background: var(--app-primary-dark);
+  background: var(--app-primary-hover);
+}
+
+.app-nav__theme {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  color: var(--app-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 38px;
+  justify-content: center;
+  padding: 0;
+  width: 38px;
+}
+
+.app-nav__theme:hover {
+  border-color: var(--app-border-strong);
+  color: var(--app-accent);
+}
+
+.app-nav__theme-icon {
+  height: 18px;
+  width: 18px;
 }
 
 @media (max-width: 767.98px) {
@@ -198,7 +222,7 @@
 
   .app-nav__links {
     align-items: stretch;
-    background: #fff;
+    background: var(--app-surface);
     border-top: 1px solid transparent;
     display: flex;
     flex-basis: 100%;
@@ -237,6 +261,13 @@
 
   .app-nav__links a {
     font-size: .76rem;
+  }
+
+  .app-nav__theme {
+    border: 0;
+    justify-content: flex-start;
+    margin: 4px 0;
+    width: auto;
   }
 
   .app-nav__login {
