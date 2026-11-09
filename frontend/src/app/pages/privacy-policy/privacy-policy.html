@@ -1,0 +1,118 @@
+<main class="policy">
+  <article class="policy__card" aria-labelledby="policy-title">
+    <header class="policy__header">
+      <span class="policy__eyebrow">Dokumenty</span>
+      <h1 id="policy-title">Polityka prywatności</h1>
+      <p class="policy__meta">Ostatnia aktualizacja: {{ lastUpdated }}</p>
+      <p class="policy__note">
+        To przykładowa polityka prywatności przygotowana na potrzeby projektu szkolnego.
+        Nie stanowi porady prawnej.
+      </p>
+    </header>
+
+    <section aria-labelledby="policy-admin">
+      <h2 id="policy-admin">1. Administrator danych</h2>
+      <p>
+        Administratorem danych osobowych w serwisie pawdesk jest zespół projektu pawdesk.
+        W sprawach dotyczących prywatności skontaktuj się z nami pod adresem
+        <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="policy-data">
+      <h2 id="policy-data">2. Jakie dane zbieramy</h2>
+      <p>W ramach serwisu przetwarzamy następujące dane:</p>
+      <ul>
+        <li>dane konta: login, imię, nazwisko, adres e-mail oraz hasło (przechowywane w postaci zabezpieczonej),</li>
+        <li>treść zgłoszeń i wiadomości, które dodajesz w panelu,</li>
+        <li>techniczne dane sesji niezbędne do utrzymania zalogowania.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="policy-purpose">
+      <h2 id="policy-purpose">3. Cel i podstawa przetwarzania</h2>
+      <p>
+        Dane przetwarzamy wyłącznie w celu prowadzenia konta, obsługi zgłoszeń oraz zapewnienia
+        bezpieczeństwa serwisu. Podstawą jest niezbędność do wykonania usługi (art. 6 ust. 1
+        lit. b RODO) oraz nasz prawnie uzasadniony interes w zapewnieniu bezpieczeństwa
+        (art. 6 ust. 1 lit. f RODO).
+      </p>
+    </section>
+
+    <section aria-labelledby="policy-cookies">
+      <h2 id="policy-cookies">4. Pliki cookies</h2>
+      <p>
+        Korzystając z serwisu, akceptujesz używanie plików cookies. Stosujemy wyłącznie pliki
+        niezbędne do działania serwisu:
+      </p>
+      <div class="policy__table-wrap">
+        <table class="policy__table">
+          <caption class="visually-hidden">Wykaz używanych plików cookies</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nazwa</th>
+              <th scope="col">Cel</th>
+              <th scope="col">Czas przechowywania</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>cookie_consent</code></td>
+              <td>Zapamiętanie, że zapoznałeś się z informacją o cookies, aby nie wyświetlać jej ponownie.</td>
+              <td>12 miesięcy</td>
+            </tr>
+            <tr>
+              <td>Cookie sesji</td>
+              <td>Utrzymanie zalogowania po uwierzytelnieniu. Jest niedostępne dla skryptów (HttpOnly).</td>
+              <td>1 godzina od ostatniej aktywności</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Nie używamy cookies reklamowych, analitycznych ani śledzących. Pliki cookies możesz
+        w każdej chwili usunąć w ustawieniach przeglądarki. Usunięcie cookie sesji wyloguje Cię,
+        a usunięcie cookie zgody spowoduje ponowne wyświetlenie komunikatu.
+      </p>
+    </section>
+
+    <section aria-labelledby="policy-retention">
+      <h2 id="policy-retention">5. Okres przechowywania</h2>
+      <p>
+        Dane konta i zgłoszeń przechowujemy do czasu usunięcia konta. Po jego usunięciu dane
+        wraz ze zgłoszeniami i wiadomościami są kasowane.
+      </p>
+    </section>
+
+    <section aria-labelledby="policy-recipients">
+      <h2 id="policy-recipients">6. Udostępnianie danych</h2>
+      <p>
+        Nie sprzedajemy ani nie udostępniamy Twoich danych podmiotom trzecim. Dostęp do zgłoszeń
+        mają wyłącznie ich autorzy oraz administratorzy serwisu.
+      </p>
+    </section>
+
+    <section aria-labelledby="policy-rights">
+      <h2 id="policy-rights">7. Twoje prawa</h2>
+      <p>Przysługuje Ci prawo do:</p>
+      <ul>
+        <li>dostępu do swoich danych i ich sprostowania,</li>
+        <li>usunięcia danych oraz ograniczenia ich przetwarzania,</li>
+        <li>przenoszenia danych,</li>
+        <li>wniesienia sprzeciwu wobec przetwarzania,</li>
+        <li>wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych.</li>
+      </ul>
+      <p>Aby skorzystać z tych praw, napisz na adres <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.</p>
+    </section>
+
+    <section aria-labelledby="policy-changes">
+      <h2 id="policy-changes">8. Zmiany polityki</h2>
+      <p>
+        O istotnych zmianach w niniejszej polityce poinformujemy w serwisie. Aktualna wersja
+        jest zawsze dostępna pod tym adresem.
+      </p>
+    </section>
+
+    <a class="policy__back" routerLink="/">&larr; Wróć na stronę główną</a>
+  </article>
+</main>

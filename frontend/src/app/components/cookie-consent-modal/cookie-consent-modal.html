@@ -1,0 +1,30 @@
+<div class="cookie-backdrop">
+  <div
+    class="cookie-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cookie-modal-title"
+    aria-describedby="cookie-modal-description"
+  >
+    <div class="cookie-modal__header">
+      <span class="cookie-modal__eyebrow">Prywatność</span>
+      <h2 class="cookie-modal__title" id="cookie-modal-title">Ta strona używa plików cookies</h2>
+    </div>
+    <div class="cookie-modal__body" id="cookie-modal-description">
+      <p>
+        Korzystając z serwisu pawdesk, akceptujesz używanie plików cookies. Używamy ich do
+        utrzymania sesji po zalogowaniu oraz do zapamiętania tej zgody, abyś nie widział tego
+        komunikatu przy każdej wizycie.
+      </p>
+      <p>
+        Nie stosujemy cookies reklamowych ani analitycznych. Szczegóły znajdziesz w
+        <a routerLink="/polityka-prywatnosci">polityce prywatności</a>.
+      </p>
+    </div>
+    <div class="cookie-modal__footer">
+      <button #acceptButton class="btn btn-primary" type="button" (click)="accept.emit()">
+        Rozumiem i akceptuję
+      </button>
+    </div>
+  </div>
+</div>

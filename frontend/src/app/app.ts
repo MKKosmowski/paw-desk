@@ -1,18 +1,39 @@
-import {Component, inject} from '@angular/core';
-import { Router, RouterOutlet, RouterLink } from '@angular/router';
-import {User} from './services/user';
-import {CommonModule} from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterOutlet, RouterLink, NavigationEnd } from '@angular/router';
+import { User } from './services/user';
+import { CommonModule, Location } from '@angular/common';
+import { filter, map } from 'rxjs';
+import { CookieConsent } from './services/cookie-consent';
+import { CookieConsentModalComponent } from './components/cookie-consent-modal/cookie-consent-modal';
+
+const PRIVACY_POLICY_PATH = '/polityka-prywatnosci';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, CommonModule],
+  imports: [RouterOutlet, RouterLink, CommonModule, CookieConsentModalComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
   userService = inject(User);
   router = inject(Router);
+  cookieConsent = inject(CookieConsent);
   isMenuOpen = false;
+  readonly currentYear = new Date().getFullYear();
+
+  private readonly currentPath = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects.split(/[?#]/)[0]),
+    ),
+    { initialValue: inject(Location).path().split(/[?#]/)[0] },
+  );
+
+  // Na stronie polityki prywatności modal nie zasłania treści, którą użytkownik chce przeczytać.
+  readonly showCookieModal = computed(
+    () => !this.cookieConsent.accepted() && this.currentPath() !== PRIVACY_POLICY_PATH,
+  );
 
   toggleMenu() {
     this.isMenuOpen = !this.isMenuOpen;

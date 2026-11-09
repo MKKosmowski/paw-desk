@@ -40,4 +40,15 @@
     </div>
   </nav>
 </header>
-<router-outlet></router-outlet>
+<div class="app-main">
+  <router-outlet></router-outlet>
+</div>
+<footer class="app-footer">
+  <div class="app-footer__inner">
+    <span>&copy; {{ currentYear }} pawdesk</span>
+    <a routerLink="/polityka-prywatnosci">Polityka prywatności</a>
+  </div>
+</footer>
+@if (showCookieModal()) {
+  <app-cookie-consent-modal (accept)="cookieConsent.accept()"></app-cookie-consent-modal>
+}
