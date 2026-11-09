@@ -51,4 +51,4 @@ nie naprawiaj niezwiązanych problemów testów, jeśli zadanie ich nie obejmuje
 - Preferuj małe, konkretne zmiany zamiast pełnej przebudowy.
 - Nie zmieniaj backendu ani wyglądu aplikacji, jeśli użytkownik prosi tylko o
   frontendową logikę.
-- Nie dodawaj dokumentacji, plików planu ani nowych zależności bez potrzeby.
+- Nie dodawaj nowych zależności bez potrzeby.
