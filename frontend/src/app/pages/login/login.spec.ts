@@ -22,8 +22,7 @@ describe('Login', () => {
           },
         },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
@@ -37,34 +36,38 @@ describe('Login', () => {
   it('does not send an invalid empty form', () => {
     const login = TestBed.inject(User).login as ReturnType<typeof vi.fn>;
 
-    component.signIn({valid: false, value: {}} as never);
+    component.signIn({ valid: false, value: {} } as never);
 
     expect(login).not.toHaveBeenCalled();
     expect(component.loginMessage()).toMatch(/uzupełnij/i);
   });
 
   it('does not send an invalid password reset request', () => {
-    const requestPasswordReset = TestBed.inject(User).requestPasswordReset as ReturnType<typeof vi.fn>;
+    const requestPasswordReset = TestBed.inject(User).requestPasswordReset as ReturnType<
+      typeof vi.fn
+    >;
 
-    component.sendResetRequest({login: ' ', password: 'secret1'});
+    component.sendResetRequest({ login: ' ', password: 'secret1' });
     expect(component.resetError()).toBe('Login musi być podany.');
 
-    component.sendResetRequest({login: 'jan', password: 'abc'});
+    component.sendResetRequest({ login: 'jan', password: 'abc' });
     expect(component.resetError()).toBe('Hasło musi mieć co najmniej 6 znaków.');
     expect(requestPasswordReset).not.toHaveBeenCalled();
   });
 
   it('sends a password reset request and shows the confirmation', () => {
-    const requestPasswordReset = TestBed.inject(User).requestPasswordReset as ReturnType<typeof vi.fn>;
-    requestPasswordReset.mockImplementation(
-      (data: unknown, onSuccess: (message: string) => void) => onSuccess('Prośba wysłana'),
+    const requestPasswordReset = TestBed.inject(User).requestPasswordReset as ReturnType<
+      typeof vi.fn
+    >;
+    requestPasswordReset.mockImplementation((data: unknown, onSuccess: (message: string) => void) =>
+      onSuccess('Prośba wysłana'),
     );
 
     component.openReset();
-    component.sendResetRequest({login: ' jan ', password: 'secret1'});
+    component.sendResetRequest({ login: ' jan ', password: 'secret1' });
 
     expect(requestPasswordReset).toHaveBeenCalledWith(
-      {login: 'jan', password: 'secret1'},
+      { login: 'jan', password: 'secret1' },
       expect.any(Function),
       expect.any(Function),
     );

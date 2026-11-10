@@ -18,10 +18,12 @@ describe('UserManagementComponent', () => {
 
   beforeEach(async () => {
     userServiceMock = {
-      getUsers: vi.fn((query, onSuccess) => onSuccess({
-        users: [],
-        pagination: {page: query.page, limit: query.limit, total: 0, totalPages: 0},
-      })),
+      getUsers: vi.fn((query, onSuccess) =>
+        onSuccess({
+          users: [],
+          pagination: { page: query.page, limit: query.limit, total: 0, totalPages: 0 },
+        }),
+      ),
       addUser: vi.fn(),
       updateUser: vi.fn(),
       deleteUser: vi.fn(),
@@ -31,7 +33,7 @@ describe('UserManagementComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [UserManagementComponent],
-      providers: [{provide: User, useValue: userServiceMock}],
+      providers: [{ provide: User, useValue: userServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserManagementComponent);
@@ -75,7 +77,7 @@ describe('UserManagementComponent', () => {
 
   it('keeps user actions in a mobile-friendly row layout', () => {
     component.users.set([
-      {id: '1', firstname: 'Jan', lastname: 'Kowalski', login: 'jan', role: 'user'},
+      { id: '1', firstname: 'Jan', lastname: 'Kowalski', login: 'jan', role: 'user' },
     ]);
     fixture.detectChanges();
     const row = fixture.nativeElement.querySelector('.user-row');
@@ -89,7 +91,7 @@ describe('UserManagementComponent', () => {
     component.resetAndFetch();
 
     expect(userServiceMock.getUsers).toHaveBeenLastCalledWith(
-      {page: 1, limit: 10, sort: 'login', order: 'asc', passwordRequest: true},
+      { page: 1, limit: 10, sort: 'login', order: 'asc', passwordRequest: true },
       expect.any(Function),
       expect.any(Function),
     );
@@ -100,7 +102,14 @@ describe('UserManagementComponent', () => {
       (id: string, onSuccess: (message: string) => void) => onSuccess('Hasło zaakceptowane'),
     );
     component.users.set([
-      {id: '1', firstname: 'Jan', lastname: 'Kowalski', login: 'jan', role: 'user', passwordRequest: true},
+      {
+        id: '1',
+        firstname: 'Jan',
+        lastname: 'Kowalski',
+        login: 'jan',
+        role: 'user',
+        passwordRequest: true,
+      },
     ]);
     fixture.detectChanges();
     const row = fixture.nativeElement.querySelector('.user-row');
@@ -108,19 +117,33 @@ describe('UserManagementComponent', () => {
     expect(row.classList).toContain('user-row--password-request');
     expect(row.textContent).toContain('Prośba o nowe hasło');
 
-    const approve = Array.from<HTMLButtonElement>(row.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Akceptuj'));
+    const approve = Array.from<HTMLButtonElement>(row.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Akceptuj'),
+    );
     approve?.click();
 
-    expect(userServiceMock.approvePasswordRequest).toHaveBeenCalledWith('1', expect.any(Function), expect.any(Function));
+    expect(userServiceMock.approvePasswordRequest).toHaveBeenCalledWith(
+      '1',
+      expect.any(Function),
+      expect.any(Function),
+    );
     expect(component.info()).toBe('Hasło zaakceptowane');
   });
 
   it('rejects a password request through the service', () => {
-    component.rejectRequest(
-      {id: '1', firstname: 'Jan', lastname: 'Kowalski', login: 'jan', role: 'user', passwordRequest: true},
-    );
+    component.rejectRequest({
+      id: '1',
+      firstname: 'Jan',
+      lastname: 'Kowalski',
+      login: 'jan',
+      role: 'user',
+      passwordRequest: true,
+    });
 
-    expect(userServiceMock.rejectPasswordRequest).toHaveBeenCalledWith('1', expect.any(Function), expect.any(Function));
+    expect(userServiceMock.rejectPasswordRequest).toHaveBeenCalledWith(
+      '1',
+      expect.any(Function),
+      expect.any(Function),
+    );
   });
 });

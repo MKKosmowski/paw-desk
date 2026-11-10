@@ -69,7 +69,11 @@ export class User {
     onError: (message: string) => void,
   ): void {
     this.httpClient
-      .post<MessageResponse>(`${API_URL}/api/admin/users/${id}/password-request/approve`, {}, { withCredentials: true })
+      .post<MessageResponse>(
+        `${API_URL}/api/admin/users/${id}/password-request/approve`,
+        {},
+        { withCredentials: true },
+      )
       .subscribe({
         next: (response) => onSuccess(response.message),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
@@ -82,7 +86,11 @@ export class User {
     onError: (message: string) => void,
   ): void {
     this.httpClient
-      .post<MessageResponse>(`${API_URL}/api/admin/users/${id}/password-request/reject`, {}, { withCredentials: true })
+      .post<MessageResponse>(
+        `${API_URL}/api/admin/users/${id}/password-request/reject`,
+        {},
+        { withCredentials: true },
+      )
       .subscribe({
         next: (response) => onSuccess(response.message),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
@@ -166,7 +174,9 @@ export class User {
     onError: (message: string) => void,
   ): void {
     this.httpClient
-      .put<UserMutationResponse>(`${API_URL}/api/admin/users/${id}`, data, { withCredentials: true })
+      .put<UserMutationResponse>(`${API_URL}/api/admin/users/${id}`, data, {
+        withCredentials: true,
+      })
       .subscribe({
         next: (response) => onSuccess(response.message),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),

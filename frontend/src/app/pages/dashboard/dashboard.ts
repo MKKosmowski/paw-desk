@@ -1,5 +1,13 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, computed, HostListener, inject, OnInit, signal, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  computed,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+  ViewEncapsulation,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   Entry as EntryData,
@@ -25,12 +33,7 @@ import { CategoryManagementComponent } from '../../components/category-managemen
 import { UserManagementComponent } from '../../components/user-management/user-management';
 
 type ModalType =
-  | 'add-entry'
-  | 'edit-entry'
-  | 'add-message'
-  | 'edit-message'
-  | 'delete-entry'
-  | null;
+  'add-entry' | 'edit-entry' | 'add-message' | 'edit-message' | 'delete-entry' | null;
 
 type EntryScope = 'all' | 'mine';
 type AdminView = 'menu' | 'entries' | 'users' | 'categories';
@@ -85,8 +88,8 @@ export class Dashboard implements OnInit {
   });
   editingEntry = signal<EntryData | null>(null);
   selectedEntryId = signal<string | null>(null);
-  selectedEntry = computed(() =>
-    this.entries().find((entry) => entry._id === this.selectedEntryId()) ?? null,
+  selectedEntry = computed(
+    () => this.entries().find((entry) => entry._id === this.selectedEntryId()) ?? null,
   );
   messages = signal<EntryMessage[]>([]);
   editingMessage = signal<EntryMessage | null>(null);
@@ -115,7 +118,7 @@ export class Dashboard implements OnInit {
 
   openAdminView(view: Exclude<AdminView, 'menu'>) {
     this.adminView.set(view);
-    this.router.navigate([], {queryParams: {adminView: null}, replaceUrl: true});
+    this.router.navigate([], { queryParams: { adminView: null }, replaceUrl: true });
     if (view === 'entries') {
       this.entryScope.set('all');
       this.currentPage.set(1);
@@ -130,7 +133,7 @@ export class Dashboard implements OnInit {
 
   fetchPasswordRequestCount() {
     this.userService.getUsers(
-      {page: 1, limit: 1, sort: 'login', order: 'asc', passwordRequest: true},
+      { page: 1, limit: 1, sort: 'login', order: 'asc', passwordRequest: true },
       (response) => this.passwordRequestCount.set(response.pagination.total),
       () => this.passwordRequestCount.set(0),
     );

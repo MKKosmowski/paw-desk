@@ -85,10 +85,10 @@
           <button *ngIf="user.passwordRequest" class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="rejectRequest(user)">
             Odrzuć
           </button>
-          <button class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="openEdit(user)">
+          <button *ngIf="!isCurrentUser(user)" class="btn dashboard-action-button dashboard-action-button--secondary" type="button" (click)="openEdit(user)">
             Edytuj
           </button>
-          <button class="btn dashboard-action-button dashboard-action-button--danger" type="button" (click)="requestDelete(user)">
+          <button *ngIf="!isCurrentUser(user)" class="btn dashboard-action-button dashboard-action-button--danger" type="button" (click)="requestDelete(user)">
             Usuń
           </button>
         </div>

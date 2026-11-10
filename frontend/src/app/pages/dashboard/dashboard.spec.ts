@@ -39,10 +39,12 @@ describe('Dashboard', () => {
       addEntry: vi.fn(),
       addMessage: vi.fn(),
     };
-    getUsersMock = vi.fn((query, onSuccess) => onSuccess({
-      users: [],
-      pagination: {page: query.page, limit: query.limit, total: 2, totalPages: 2},
-    }));
+    getUsersMock = vi.fn((query, onSuccess) =>
+      onSuccess({
+        users: [],
+        pagination: { page: query.page, limit: query.limit, total: 2, totalPages: 2 },
+      }),
+    );
 
     await TestBed.configureTestingModule({
       imports: [Dashboard],
@@ -56,19 +58,22 @@ describe('Dashboard', () => {
         {
           provide: Category,
           useValue: {
-            getCategories: vi.fn((query, onSuccess) => onSuccess({
-              categories: [],
-              pagination: {page: query.page, limit: query.limit, total: 0, totalPages: 0},
-            })),
-            getAvailableCategories: vi.fn((onSuccess: (categories: never[]) => void) => onSuccess([])),
+            getCategories: vi.fn((query, onSuccess) =>
+              onSuccess({
+                categories: [],
+                pagination: { page: query.page, limit: query.limit, total: 0, totalPages: 0 },
+              }),
+            ),
+            getAvailableCategories: vi.fn((onSuccess: (categories: never[]) => void) =>
+              onSuccess([]),
+            ),
             addCategory: vi.fn(),
             updateCategory: vi.fn(),
             deleteCategory: vi.fn(),
           },
         },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Dashboard);
     component = fixture.componentInstance;
@@ -80,14 +85,14 @@ describe('Dashboard', () => {
   });
 
   it('shows the administrator account label for an admin', () => {
-    currentUser.set({...currentUser(), role: 'admin'});
+    currentUser.set({ ...currentUser(), role: 'admin' });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Konto administratorskie');
   });
 
   it('shows administration tiles instead of entries for an admin', () => {
-    currentUser.set({...currentUser(), role: 'admin'});
+    currentUser.set({ ...currentUser(), role: 'admin' });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Panel administratora');
@@ -99,7 +104,7 @@ describe('Dashboard', () => {
   });
 
   it('opens the category management view from the admin tiles', () => {
-    currentUser.set({...currentUser(), role: 'admin'});
+    currentUser.set({ ...currentUser(), role: 'admin' });
     component.openAdminView('categories');
     fixture.detectChanges();
 
@@ -107,7 +112,7 @@ describe('Dashboard', () => {
   });
 
   it('opens all entries with an admin-only link back to the administration menu', () => {
-    currentUser.set({...currentUser(), role: 'admin'});
+    currentUser.set({ ...currentUser(), role: 'admin' });
     component.openAdminView('entries');
     fixture.detectChanges();
 
@@ -117,7 +122,7 @@ describe('Dashboard', () => {
   });
 
   it('returns from admin entries to the administration menu', () => {
-    currentUser.set({...currentUser(), role: 'admin'});
+    currentUser.set({ ...currentUser(), role: 'admin' });
     component.openAdminView('entries');
     component.showAdminMenu();
     fixture.detectChanges();
@@ -127,17 +132,18 @@ describe('Dashboard', () => {
   });
 
   it('shows the number of password requests on the users tile', () => {
-    currentUser.set({...currentUser(), role: 'admin'});
+    currentUser.set({ ...currentUser(), role: 'admin' });
     component.showAdminMenu();
     fixture.detectChanges();
 
     expect(getUsersMock).toHaveBeenLastCalledWith(
-      {page: 1, limit: 1, sort: 'login', order: 'asc', passwordRequest: true},
+      { page: 1, limit: 1, sort: 'login', order: 'asc', passwordRequest: true },
       expect.any(Function),
       expect.any(Function),
     );
-    expect(fixture.nativeElement.querySelector('.admin-dashboard-card__badge').textContent)
-      .toContain('Prośby o hasło: 2');
+    expect(
+      fixture.nativeElement.querySelector('.admin-dashboard-card__badge').textContent,
+    ).toContain('Prośby o hasło: 2');
   });
 
   it('shows only own entries by default and switches to all entries', () => {
@@ -201,17 +207,19 @@ describe('Dashboard', () => {
   });
 
   it('allows an admin to manage another user’s entry', () => {
-    currentUser.set({...currentUser(), role: 'admin'});
+    currentUser.set({ ...currentUser(), role: 'admin' });
 
-    expect(component.canManageEntry({
-      _id: 'entry-id',
-      userId: 'another-user',
-      title: 'Wpis',
-      description: 'Opis',
-      category: 'other',
-      status: 'open',
-      createdAt: '',
-    })).toBe(true);
+    expect(
+      component.canManageEntry({
+        _id: 'entry-id',
+        userId: 'another-user',
+        title: 'Wpis',
+        description: 'Opis',
+        category: 'other',
+        status: 'open',
+        createdAt: '',
+      }),
+    ).toBe(true);
   });
 
   it('shows add-entry validation inside the modal without calling the service', () => {
@@ -230,7 +238,12 @@ describe('Dashboard', () => {
   });
 
   it('does not submit an entry without a category', () => {
-    component.addEntry({ title: 'Problem', description: 'Opis problemu', category: '', status: 'open' });
+    component.addEntry({
+      title: 'Problem',
+      description: 'Opis problemu',
+      category: '',
+      status: 'open',
+    });
 
     expect(entryServiceMock.addEntry).not.toHaveBeenCalled();
     expect(component.formErrors().category).toBe('Kategoria zgłoszenia jest wymagana.');

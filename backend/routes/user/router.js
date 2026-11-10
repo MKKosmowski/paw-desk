@@ -225,12 +225,13 @@ router.put("/:id", async (req, res) => {
         return res.status(400).json({message: "Nieprawidłowy identyfikator użytkownika"});
     }
 
+    if (isCurrentUser(req, userId)) {
+        return res.status(400).json({message: "Nie możesz edytować własnego konta"});
+    }
+
     const userData = validateUser(req.body, false);
     if (userData.message) {
         return res.status(400).json(userData);
-    }
-    if (isCurrentUser(req, userId) && userData.role !== "admin") {
-        return res.status(400).json({message: "Nie możesz odebrać sobie roli administratora"});
     }
 
     try {

@@ -31,7 +31,7 @@ export class UserManagementComponent implements OnInit {
   readonly isEditorOpen = signal(false);
   readonly editingUser = signal<UserData | null>(null);
   readonly pendingDelete = signal<UserData | null>(null);
-  readonly pagination = signal<Pagination>({page: 1, limit: 10, total: 0, totalPages: 0});
+  readonly pagination = signal<Pagination>({ page: 1, limit: 10, total: 0, totalPages: 0 });
 
   firstname = '';
   lastname = '';
@@ -54,9 +54,9 @@ export class UserManagementComponent implements OnInit {
       limit: this.pagination().limit,
       sort: this.sort,
       order: this.order,
-      ...(this.selectedRole ? {role: this.selectedRole} : {}),
-      ...(this.search.trim() ? {search: this.search.trim()} : {}),
-      ...(this.onlyPasswordRequests ? {passwordRequest: true} : {}),
+      ...(this.selectedRole ? { role: this.selectedRole } : {}),
+      ...(this.search.trim() ? { search: this.search.trim() } : {}),
+      ...(this.onlyPasswordRequests ? { passwordRequest: true } : {}),
     };
     this.userService.getUsers(
       query,
@@ -68,8 +68,12 @@ export class UserManagementComponent implements OnInit {
     );
   }
 
+  isCurrentUser(user: UserData) {
+    return this.userService.currentUser()?.id === user.id;
+  }
+
   resetAndFetch() {
-    this.pagination.update((pagination) => ({...pagination, page: 1}));
+    this.pagination.update((pagination) => ({ ...pagination, page: 1 }));
     this.fetchUsers();
   }
 
@@ -77,7 +81,7 @@ export class UserManagementComponent implements OnInit {
     if (page < 1 || page > this.pagination().totalPages) {
       return;
     }
-    this.pagination.update((pagination) => ({...pagination, page}));
+    this.pagination.update((pagination) => ({ ...pagination, page }));
     this.fetchUsers();
   }
 
@@ -187,13 +191,7 @@ export class UserManagementComponent implements OnInit {
   }
 
   private validateForm(data: AdminUserData): string {
-    if (
-      !this.editingUser() &&
-      !data.firstname &&
-      !data.lastname &&
-      !data.login &&
-      !data.password
-    ) {
+    if (!this.editingUser() && !data.firstname && !data.lastname && !data.login && !data.password) {
       return 'Imię, nazwisko, login i hasło są wymagane.';
     }
     if (!data.firstname || !data.lastname || !data.login) {
