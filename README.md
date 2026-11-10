@@ -31,29 +31,15 @@ npm start
 
 Frontend działa na `http://localhost:4200`.
 
-## Najważniejsze endpointy
+## Dokumentacja API
 
-| Metoda | Endpoint | Opis |
-|---|---|---|
-| POST | `/api/registration` | Rejestracja użytkownika |
-| POST | `/api/login` | Logowanie i utworzenie sesji |
-| POST | `/api/password-reset` | Prośba o nowe hasło (czeka na akceptację administratora) |
-| POST | `/api/logout` | Wylogowanie i usunięcie sesji |
-| POST | `/api/admin/users/:id/password-request/approve` | Akceptacja prośby o zmianę hasła (administrator) |
-| POST | `/api/admin/users/:id/password-request/reject` | Odrzucenie prośby o zmianę hasła (administrator) |
-| GET | `/check` | Sprawdzenie bieżącej sesji |
-| GET | `/api/me` | Pobranie danych zalogowanego użytkownika |
-| GET | `/api/admin` | Chroniony przykład trasy administratora |
-| GET | `/api/entries` | Pobranie wpisów |
-| POST | `/api/entry` | Dodanie wpisu |
-| PUT | `/api/entry/:id` | Edycja wpisu |
-| DELETE | `/api/entry/:id` | Usunięcie wpisu |
-| GET | `/api/entry/:id/messages` | Pobranie wiadomości wpisu |
-| POST | `/api/entry/:id/messages` | Dodanie wiadomości |
-| PUT | `/api/entry/:id/messages/:messageId` | Edycja wiadomości |
-| DELETE | `/api/entry/:id/messages/:messageId` | Usunięcie wiadomości |
+Pełna dokumentacja endpointów (OpenAPI/Swagger) znajduje się w [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Trasy są opisane w plikach `docs/api/paths/`, a wspólne schematy w `docs/api/components.yaml`. Operacje wymagające zalogowania korzystają z cookie sesyjnego.
 
-Operacje wymagające zalogowania korzystają z cookie sesyjnego.
+Podgląd w przeglądarce (bez dodawania zależności do projektu) – polecenie generuje statyczny plik HTML, który należy otworzyć w przeglądarce. Z głównego katalogu projektu:
+
+```bash
+npx @redocly/cli build-docs docs/api/openapi.yaml -o docs/api/redoc-static.html
+```
 
 ## Format wpisu
 

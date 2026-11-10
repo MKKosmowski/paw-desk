@@ -1,0 +1,216 @@
+# Zarządzanie użytkownikami (tylko administrator) i prośbami o zmianę hasła.
+# Każdy klucz najwyższego poziomu to jedna ścieżka (patrz paths w openapi.yaml).
+
+admin-users:
+  get:
+    tags: [Użytkownicy (admin)]
+    summary: Lista użytkowników
+    description: Stronicowana lista użytkowników z filtrowaniem i sortowaniem.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/Page'}
+      - {$ref: '../components.yaml#/parameters/Limit'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [login, firstname, lastname, role, createdAt], default: login}
+      - name: order
+        in: query
+        description: Kierunek sortowania (domyślnie `asc`).
+        schema: {type: string, enum: [asc, desc], default: asc}
+      - name: role
+        in: query
+        schema: {$ref: '../components.yaml#/schemas/UserRole'}
+      - name: search
+        in: query
+        description: Fragment loginu, imienia lub nazwiska (wielkość liter nie ma znaczenia).
+        schema: {type: string, minLength: 1, maxLength: 100}
+      - name: passwordRequest
+        in: query
+        description: '`true` - tylko użytkownicy z prośbą o zmianę hasła.'
+        schema: {type: string, enum: ['true']}
+    responses:
+      '200':
+        description: Strona użytkowników.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [users, pagination]
+              properties:
+                users:
+                  type: array
+                  items: {$ref: '../components.yaml#/schemas/User'}
+                pagination: {$ref: '../components.yaml#/schemas/Pagination'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  post:
+    tags: [Użytkownicy (admin)]
+    summary: Dodanie użytkownika
+    description: Hasło jest wymagane.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/UserInput'}
+    responses:
+      '201':
+        description: Użytkownik dodany.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, user]
+              properties:
+                message: {type: string, example: Użytkownik dodany poprawnie}
+                user: {$ref: '../components.yaml#/schemas/User'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '409': {$ref: '../components.yaml#/responses/Conflict'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+admin-user-by-id:
+  get:
+    tags: [Użytkownicy (admin)]
+    summary: Pobranie użytkownika
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Użytkownik.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user]
+              properties:
+                user: {$ref: '../components.yaml#/schemas/User'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono użytkownika}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  put:
+    tags: [Użytkownicy (admin)]
+    summary: Edycja użytkownika
+    description: >-
+      Administrator nie może edytować własnego konta (400). Puste hasło oznacza brak zmiany
+      hasła; ustawienie hasła unieważnia oczekującą prośbę o zmianę hasła.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/UserInput'}
+    responses:
+      '200':
+        description: Użytkownik zaktualizowany.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, user]
+              properties:
+                message: {type: string, example: Użytkownik zaktualizowany poprawnie}
+                user: {$ref: '../components.yaml#/schemas/User'}
+      '400':
+        description: Nieprawidłowe dane, nieprawidłowy identyfikator albo edycja własnego konta.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie możesz edytować własnego konta}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono użytkownika}
+      '409': {$ref: '../components.yaml#/responses/Conflict'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  delete:
+    tags: [Użytkownicy (admin)]
+    summary: Usunięcie użytkownika
+    description: Administrator nie może usunąć własnego konta (400).
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Użytkownik usunięty.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Użytkownik usunięty poprawnie}
+      '400':
+        description: Nieprawidłowy identyfikator albo usuwanie własnego konta.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie możesz usunąć własnego konta}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono użytkownika}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+admin-user-password-approve:
+  post:
+    tags: [Użytkownicy (admin)]
+    summary: Akceptacja prośby o zmianę hasła
+    description: Oczekujące hasło staje się hasłem użytkownika.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Hasło zaakceptowane.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Hasło zaakceptowane}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono prośby o zmianę hasła.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono prośby o zmianę hasła}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+admin-user-password-reject:
+  post:
+    tags: [Użytkownicy (admin)]
+    summary: Odrzucenie prośby o zmianę hasła
+    description: Usuwa oczekujące hasło; dotychczasowe hasło zostaje bez zmian.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Prośba odrzucona.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Prośba o zmianę hasła odrzucona}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono prośby o zmianę hasła.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono prośby o zmianę hasła}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}

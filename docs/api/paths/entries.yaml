@@ -1,0 +1,226 @@
+# Wpisy (zgłoszenia) i wiadomości przy wpisach. Wszystkie trasy wymagają zalogowania.
+# Każdy klucz najwyższego poziomu to jedna ścieżka (patrz paths w openapi.yaml).
+
+entries:
+  get:
+    tags: [Wpisy]
+    summary: Lista wpisów
+    description: Stronicowana lista wpisów z filtrowaniem i sortowaniem.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/Page'}
+      - {$ref: '../components.yaml#/parameters/Limit'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [createdAt, title, status, category], default: createdAt}
+      - name: order
+        in: query
+        description: Kierunek sortowania (domyślnie `desc`).
+        schema: {type: string, enum: [asc, desc], default: desc}
+      - name: scope
+        in: query
+        description: '`mine` - tylko wpisy zalogowanego użytkownika.'
+        schema: {type: string, enum: [all, mine], default: all}
+      - name: category
+        in: query
+        description: Dokładna nazwa kategorii (wielkość liter nie ma znaczenia).
+        schema: {type: string, maxLength: 100}
+      - name: status
+        in: query
+        schema: {$ref: '../components.yaml#/schemas/EntryStatus'}
+    responses:
+      '200':
+        description: Strona wpisów.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entries, pagination]
+              properties:
+                entries:
+                  type: array
+                  items: {$ref: '../components.yaml#/schemas/Entry'}
+                pagination: {$ref: '../components.yaml#/schemas/Pagination'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+entry:
+  post:
+    tags: [Wpisy]
+    summary: Dodanie wpisu
+    description: Tworzy wpis ze statusem `open`. Limit - 5 zapytań na 10 minut.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/EntryInput'}
+    responses:
+      '201':
+        description: Wpis dodany (odpowiedź nie zawiera samego wpisu).
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Wpis dodano poprawnie}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+entry-by-id:
+  put:
+    tags: [Wpisy]
+    summary: Edycja wpisu
+    description: Autor może edytować tylko własne wpisy; administrator - każdy.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/EntryUpdate'}
+    responses:
+      '200':
+        description: Wpis zaktualizowany.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Wpis zaktualizowano poprawnie}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404':
+        description: Wpis nie istnieje albo nie należy do użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono wpisu}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  delete:
+    tags: [Wpisy]
+    summary: Usunięcie wpisu
+    description: Usuwa też wszystkie wiadomości wpisu. Autor może usuwać tylko własne wpisy; administrator - każdy.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Wpis usunięty.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Wpis usunięto poprawnie}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404':
+        description: Wpis nie istnieje albo nie należy do użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono wpisu}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+entry-messages:
+  get:
+    tags: [Wiadomości]
+    summary: Wiadomości wpisu
+    description: Wiadomości posortowane od najstarszej, z dopisanym `authorName`.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Lista wiadomości.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages:
+                  type: array
+                  items: {$ref: '../components.yaml#/schemas/EntryMessage'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404': {$ref: '../components.yaml#/responses/NotFound'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  post:
+    tags: [Wiadomości]
+    summary: Dodanie wiadomości
+    description: >-
+      Nie można pisać w zamkniętym wpisie (400). Zamknąć wpis (`closeEntry: true`) może
+      tylko jego właściciel lub administrator (403). Limit - 20 zapytań na 10 minut.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/MessageCreate'}
+    responses:
+      '201':
+        description: Wiadomość dodana.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Wiadomość dodano poprawnie}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403':
+        description: Tylko właściciel wpisu lub administrator może zamknąć zgłoszenie.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Tylko właściciel może zamknąć zgłoszenie}
+      '404': {$ref: '../components.yaml#/responses/NotFound'}
+      '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+entry-message-by-id:
+  put:
+    tags: [Wiadomości]
+    summary: Edycja wiadomości
+    description: Autor może edytować tylko własne wiadomości; administrator - każdą.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+      - {$ref: '../components.yaml#/parameters/MessageIdPath'}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/MessageUpdate'}
+    responses:
+      '200':
+        description: Wiadomość zaktualizowana.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Wiadomość zaktualizowano poprawnie}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404':
+        description: Wiadomość nie istnieje albo nie należy do użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono wiadomości}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  delete:
+    tags: [Wiadomości]
+    summary: Usunięcie wiadomości
+    description: Autor może usuwać tylko własne wiadomości; administrator - każdą.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+      - {$ref: '../components.yaml#/parameters/MessageIdPath'}
+    responses:
+      '200':
+        description: Wiadomość usunięta.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Wiadomość usunięto poprawnie}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404':
+        description: Wiadomość nie istnieje albo nie należy do użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono wiadomości}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}

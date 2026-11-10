@@ -1,3 +1,74 @@
-- seed i inne wymagania
+# Do zrobienia
 
-- nginx i całe security
+Ten plik zastępuje `FINAL-CHECKLIST.md`. Kolejność jest celowa: najpierw
+porządki i drobne poprawki, potem funkcje dodatkowe, na końcu screeny i ZIP
+(bo muszą pokazywać gotowy projekt).
+
+## Porządki i drobne poprawki
+
+- [ ] Usunąć `FINAL-CHECKLIST.md` (zastąpiony tym plikiem).
+- [ ] Zmienić wylogowanie: po `logout` przejście na `/login`, a nie na `/`
+  (`frontend/src/app/app.ts`, metoda `logout()`; poprawić też test, jeśli
+  sprawdza przekierowanie).
+- [ ] Zaktualizować lub usunąć `ROADMAP.md`: Etap 3 (seed) jest już zrobiony,
+  Etap 1 oznaczony „Nie robić", a Etap 5 odwołuje się do usuwanego
+  `FINAL-CHECKLIST.md`.
+- [ ] README: ogarnięte przez Ciebie. Po dodaniu logów i uploadu dopisać
+  tylko ich nowe endpointy.
+
+## Funkcje dodatkowe (kryterium „dodatkowe funkcje")
+
+### Logi aktywności admina
+
+- [ ] Zapisywać w bazie, co i kiedy zrobił admin (np. usunięcie lub edycja
+  użytkownika, zmiana kategorii, usunięcie wpisu).
+- [ ] Endpoint listy logów dostępny tylko dla admina.
+- [ ] Prosty widok logów w panelu administratora.
+- [ ] Test backendu dla zapisu logu.
+- [ ] Zaktualizować `seed/data.json` i `seed/SCHEMA.md`, jeśli powstaje nowa
+  kolekcja.
+
+### Upload plików
+
+- [ ] Ustalić, co jest wgrywane (np. załącznik do zgłoszenia lub do
+  wiadomości) i jakie typy plików oraz jaki limit rozmiaru.
+- [ ] Endpoint uploadu i pobierania z kontrolą dostępu.
+- [ ] Walidacja typu i rozmiaru po stronie backendu i frontendu.
+- [ ] Test backendu.
+- [ ] Uwaga: upload zwykle wymaga nowej zależności (np. `multer`), więc
+  potrzebna zgoda przed dodaniem.
+
+### Toasty
+
+- [ ] Zastąpić alerty (`entryInfo` w dashboardzie i podobne komunikaty)
+  toastami sukcesu i błędu.
+- [ ] Zrobić to jednym prostym serwisem, bez nowych bibliotek.
+
+## Przed oddaniem
+
+- [ ] Sprawdzić ręcznie z prawdziwą bazą: logowanie, sesja, wylogowanie,
+  role, CRUD wpisów, CRUD użytkowników, kategorie, logi, upload.
+- [ ] Sprawdzić próbę dostępu do cudzych rekordów i tras admina bez UI
+  (np. `curl`).
+- [ ] Sprawdzić responsywność (telefon, tablet) w jasnym i ciemnym motywie.
+- [ ] `npm test` w `backend/` oraz `npm run build` i
+  `npm test -- --watch=false` w `frontend/`.
+- [ ] Screeny: `screenshot.png` w katalogu głównym, pokazujący dashboard z
+  widocznym zalogowanym użytkownikiem i działaniami CRUD.
+- [ ] ZIP: katalog `imie.nazwisko.nazwa-projektu/` z `backend/`, `frontend/`,
+  `seed/`, `screenshot.png` i `README.md`; bez `node_modules`, `dist`, `.env`
+  i `.idea`. Spakować do `imie.nazwisko.nazwa-projektu.zip`, otworzyć i
+  sprawdzić zawartość.
+
+## Poza zakresem oddania (Twoje notatki)
+
+- [ ] nginx i całe security.
+- [ ] Przygotować się do rozmowy ustnej: sesje, cookies, middleware, połączenie
+  z bazą, podział ról (zaliczenie jest ustne i może zawierać zadanie
+  praktyczne).
+
+## Do decyzji (nie zakładałem)
+
+- [ ] Pole `priority` we wpisach: dodać (seed, formularz, filtr) czy uznać za
+  zbędne? `projekt.md` wspomina o „różnych priorytetach" w seedzie, ale jako
+  przykład pola.

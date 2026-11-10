@@ -1,0 +1,167 @@
+# Kategorie: lista publiczna (dla zalogowanych) i zarządzanie przez administratora.
+# Każdy klucz najwyższego poziomu to jedna ścieżka (patrz paths w openapi.yaml).
+
+categories:
+  get:
+    tags: [Kategorie]
+    summary: Lista kategorii do wyboru
+    description: Wszystkie kategorie posortowane po nazwie (bez stronicowania). Wymaga zalogowania.
+    responses:
+      '200':
+        description: Lista kategorii.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categories]
+              properties:
+                categories:
+                  type: array
+                  items: {$ref: '../components.yaml#/schemas/PublicCategory'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+admin-categories:
+  get:
+    tags: [Kategorie (admin)]
+    summary: Lista kategorii (administrator)
+    description: Stronicowana lista kategorii z wyszukiwaniem i sortowaniem.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/Page'}
+      - {$ref: '../components.yaml#/parameters/Limit'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, createdAt], default: name}
+      - name: order
+        in: query
+        description: Kierunek sortowania (domyślnie `asc`).
+        schema: {type: string, enum: [asc, desc], default: asc}
+      - name: search
+        in: query
+        description: Fragment nazwy (wielkość liter nie ma znaczenia).
+        schema: {type: string, minLength: 1, maxLength: 100}
+    responses:
+      '200':
+        description: Strona kategorii.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categories, pagination]
+              properties:
+                categories:
+                  type: array
+                  items: {$ref: '../components.yaml#/schemas/Category'}
+                pagination: {$ref: '../components.yaml#/schemas/Pagination'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  post:
+    tags: [Kategorie (admin)]
+    summary: Dodanie kategorii
+    description: Nazwy są unikalne bez względu na wielkość liter.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/CategoryInput'}
+    responses:
+      '201':
+        description: Kategoria dodana.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, category]
+              properties:
+                message: {type: string, example: Kategoria dodana poprawnie}
+                category: {$ref: '../components.yaml#/schemas/Category'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '409': {$ref: '../components.yaml#/responses/Conflict'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+admin-category-by-id:
+  get:
+    tags: [Kategorie (admin)]
+    summary: Pobranie kategorii
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Kategoria.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category]
+              properties:
+                category: {$ref: '../components.yaml#/schemas/Category'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono kategorii.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono kategorii}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  put:
+    tags: [Kategorie (admin)]
+    summary: Edycja kategorii
+    description: Zmienia też nazwę kategorii we wszystkich wpisach, które jej używają.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/CategoryInput'}
+    responses:
+      '200':
+        description: Kategoria zaktualizowana.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, category]
+              properties:
+                message: {type: string, example: Kategoria zaktualizowana poprawnie}
+                category: {$ref: '../components.yaml#/schemas/Category'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono kategorii.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono kategorii}
+      '409': {$ref: '../components.yaml#/responses/Conflict'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  delete:
+    tags: [Kategorie (admin)]
+    summary: Usunięcie kategorii
+    description: Wpisy z tą kategorią dostają kategorię `Usunięta kategoria`.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Kategoria usunięta.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Kategoria usunięta poprawnie}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '404':
+        description: Nie znaleziono kategorii.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono kategorii}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}

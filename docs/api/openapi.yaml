@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: pawdesk API
+  version: 1.0.0
+  description: |
+    API backendu aplikacji pawdesk (Express 5 + MongoDB) do obsługi zgłoszeń.
+
+    **Uwierzytelnianie:** po `POST /api/login` serwer ustawia cookie sesyjne (nazwa z
+    `COOKIE_NAME` w `backend/.env`, domyślnie `connect.sid`). Trasy `/api/admin/*` wymagają
+    roli `admin`.
+
+    **Limity zapytań:** ogółem 100 zapytań na 15 minut; ostrzejsze limity mają logowanie,
+    rejestracja, reset hasła, dodawanie wpisów i wiadomości (odpowiedź 429).
+
+    Dokumentacja jest podzielona na pliki: `paths/*.yaml` (trasy) i `components.yaml`
+    (wspólne schematy, parametry i odpowiedzi).
+servers:
+  - url: http://localhost:3000
+    description: Lokalny backend
+tags:
+  - name: Konto
+    description: Rejestracja, logowanie, sesja i reset hasła.
+  - name: Wpisy
+    description: Zgłoszenia użytkowników.
+  - name: Wiadomości
+    description: Rozmowa przy zgłoszeniu.
+  - name: Kategorie
+    description: Kategorie do wyboru przy dodawaniu wpisu.
+  - name: Kategorie (admin)
+    description: Zarządzanie kategoriami (administrator).
+  - name: Użytkownicy (admin)
+    description: Zarządzanie użytkownikami i prośbami o zmianę hasła (administrator).
+security:
+  - cookieAuth: []
+paths:
+  /api/registration:
+    $ref: './paths/auth.yaml#/registration'
+  /api/login:
+    $ref: './paths/auth.yaml#/login'
+  /api/logout:
+    $ref: './paths/auth.yaml#/logout'
+  /api/password-reset:
+    $ref: './paths/auth.yaml#/password-reset'
+  /check:
+    $ref: './paths/auth.yaml#/check'
+  /api/me:
+    $ref: './paths/auth.yaml#/me'
+  /api/admin:
+    $ref: './paths/auth.yaml#/admin'
+  /api/income:
+    $ref: './paths/auth.yaml#/income'
+  /api/entries:
+    $ref: './paths/entries.yaml#/entries'
+  /api/entry:
+    $ref: './paths/entries.yaml#/entry'
+  /api/entry/{id}:
+    $ref: './paths/entries.yaml#/entry-by-id'
+  /api/entry/{id}/messages:
+    $ref: './paths/entries.yaml#/entry-messages'
+  /api/entry/{id}/messages/{messageId}:
+    $ref: './paths/entries.yaml#/entry-message-by-id'
+  /api/categories:
+    $ref: './paths/categories.yaml#/categories'
+  /api/admin/categories:
+    $ref: './paths/categories.yaml#/admin-categories'
+  /api/admin/categories/{id}:
+    $ref: './paths/categories.yaml#/admin-category-by-id'
+  /api/admin/users:
+    $ref: './paths/users.yaml#/admin-users'
+  /api/admin/users/{id}:
+    $ref: './paths/users.yaml#/admin-user-by-id'
+  /api/admin/users/{id}/password-request/approve:
+    $ref: './paths/users.yaml#/admin-user-password-approve'
+  /api/admin/users/{id}/password-request/reject:
+    $ref: './paths/users.yaml#/admin-user-password-reject'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: Cookie sesyjne ustawiane po zalogowaniu (`POST /api/login`).

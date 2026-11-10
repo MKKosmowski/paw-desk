@@ -1,0 +1,192 @@
+# Konta i sesja: rejestracja, logowanie, wylogowanie, reset hasła, sprawdzenie sesji.
+# Każdy klucz najwyższego poziomu to jedna ścieżka (patrz paths w openapi.yaml).
+
+registration:
+  post:
+    tags: [Konto]
+    summary: Rejestracja użytkownika
+    description: Tworzy konto z rolą `user`. Limit - 5 zapytań na godzinę.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/RegistrationRequest'}
+    responses:
+      '201':
+        description: Użytkownik dodany.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Pomyślnie dodano użytkownika}
+      '400':
+        description: Nieprawidłowe dane albo login jest już zajęty.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Użytkownik o tym loginie już istnieje}
+      '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+login:
+  post:
+    tags: [Konto]
+    summary: Logowanie
+    description: Tworzy sesję i ustawia cookie sesyjne. Limit - 10 zapytań na 15 minut.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/LoginRequest'}
+    responses:
+      '200':
+        description: Zalogowano. W nagłówku `Set-Cookie` przychodzi cookie sesyjne.
+        headers:
+          Set-Cookie:
+            schema: {type: string}
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, user]
+              properties:
+                message: {type: string, example: Zalogowano poprawnie}
+                user: {$ref: '../components.yaml#/schemas/User'}
+      '400':
+        description: Nie podano loginu lub hasła.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Login oraz hasło nie zostały podane}
+      '403':
+        description: Niepoprawne hasło albo nowe hasło czeka na akceptację administratora.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Niepoprawne hasło}
+      '404':
+        description: Nie ma użytkownika o takim loginie.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Niepoprawny login}
+      '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+logout:
+  post:
+    tags: [Konto]
+    summary: Wylogowanie
+    description: Niszczy sesję i usuwa cookie sesyjne.
+    security: []
+    responses:
+      '200':
+        description: Wylogowano.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Wylogowano poprawnie}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+password-reset:
+  post:
+    tags: [Konto]
+    summary: Prośba o zmianę hasła
+    description: >-
+      Zapisuje nowe hasło jako oczekujące. Zacznie obowiązywać dopiero po akceptacji
+      administratora. Limit - 5 zapytań na godzinę.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '../components.yaml#/schemas/PasswordResetRequest'}
+    responses:
+      '200':
+        description: Prośba zapisana.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Prośba wysłana. Nowe hasło zadziała po akceptacji administratora.}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '404':
+        description: Nie ma użytkownika o takim loginie.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono użytkownika o podanym loginie}
+      '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+check:
+  get:
+    tags: [Konto]
+    summary: Sprawdzenie bieżącej sesji
+    description: Zawsze zwraca 200, jeśli serwer działa; `signedIn` mówi, czy sesja jest ważna.
+    security: []
+    responses:
+      '200':
+        description: Stan sesji.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [signedIn, user]
+              properties:
+                signedIn: {type: boolean}
+                user:
+                  nullable: true
+                  allOf:
+                    - $ref: '../components.yaml#/schemas/User'
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+me:
+  get:
+    tags: [Konto]
+    summary: Dane zalogowanego użytkownika
+    description: Zachowane na potrzeby zadania; frontend używa zamiast tego `/check`.
+    responses:
+      '200':
+        description: Zalogowany użytkownik.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user]
+              properties:
+                user: {$ref: '../components.yaml#/schemas/User'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+admin:
+  get:
+    tags: [Konto]
+    summary: Chroniony przykład trasy administratora
+    responses:
+      '200':
+        description: Użytkownik jest administratorem.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Tajna wiadomość}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+
+income:
+  get:
+    tags: [Konto]
+    summary: Przykład z parametrami zapytania (zadanie szkolne)
+    description: Publiczny endpoint demonstracyjny; nie wymaga logowania.
+    security: []
+    parameters:
+      - {name: imie, in: query, schema: {type: string}, example: Jan}
+      - {name: nazwisko, in: query, schema: {type: string}, example: Kowalski}
+      - {name: kwota, in: query, schema: {type: string}, example: '1000'}
+    responses:
+      '200':
+        description: Komunikat złożony z podanych parametrów.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: 'Witaj, Jan Kowalski, twój dochód to 1000'}
