@@ -53,6 +53,16 @@ describe('Signup', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/login']);
   });
 
+  it('shows a password length message when the password is too short', () => {
+    const register = TestBed.inject(User).register as ReturnType<typeof vi.fn>;
+
+    component.register({valid: false, value: {password: 'abcde'}} as never);
+
+    expect(register).not.toHaveBeenCalled();
+    expect(component.messageType()).toBe('error');
+    expect(component.message()).toBe('Hasło musi mieć co najmniej 6 znaków.');
+  });
+
   it('does not send an invalid empty form', () => {
     const register = TestBed.inject(User).register as ReturnType<typeof vi.fn>;
 

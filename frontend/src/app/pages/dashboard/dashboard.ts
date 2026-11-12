@@ -141,7 +141,7 @@ export class Dashboard implements OnInit {
 
   logout() {
     this.userService.logout(
-      () => this.router.navigate(['/']),
+      () => this.router.navigate(['/login']),
       () => this.info.set('Błąd wylogowania'),
     );
   }

@@ -20,6 +20,13 @@ export class Signup {
   ) {}
 
   register(form: NgForm) {
+    const password: string = form.value.password ?? '';
+    if (password && password.length < 6) {
+      this.messageType.set('error');
+      this.message.set('Hasło musi mieć co najmniej 6 znaków.');
+      return;
+    }
+
     if (!form.valid) {
       this.messageType.set('error');
       this.message.set('Uzupełnij wymagane pola.');

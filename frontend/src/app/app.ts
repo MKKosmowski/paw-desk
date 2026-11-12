@@ -47,7 +47,7 @@ export class App {
 
   logout() {
     this.userService.logout(
-      () => this.router.navigate(['/']),
+      () => this.router.navigate(['/login']),
       () => undefined,
     );
   }

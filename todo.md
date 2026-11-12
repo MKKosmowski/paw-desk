@@ -6,14 +6,14 @@ porządki i drobne poprawki, potem funkcje dodatkowe, na końcu screeny i ZIP
 
 ## Porządki i drobne poprawki
 
-- [ ] Usunąć `FINAL-CHECKLIST.md` (zastąpiony tym plikiem).
-- [ ] Zmienić wylogowanie: po `logout` przejście na `/login`, a nie na `/`
+- [x] Usunąć `FINAL-CHECKLIST.md` (zastąpiony tym plikiem).
+- [x] Zmienić wylogowanie: po `logout` przejście na `/login`, a nie na `/`
   (`frontend/src/app/app.ts`, metoda `logout()`; poprawić też test, jeśli
   sprawdza przekierowanie).
-- [ ] Zaktualizować lub usunąć `ROADMAP.md`: Etap 3 (seed) jest już zrobiony,
+- [x] Zaktualizować lub usunąć `ROADMAP.md`: Etap 3 (seed) jest już zrobiony,
   Etap 1 oznaczony „Nie robić", a Etap 5 odwołuje się do usuwanego
   `FINAL-CHECKLIST.md`.
-- [ ] README: ogarnięte przez Ciebie. Po dodaniu logów i uploadu dopisać
+- [x] README: ogarnięte przez Ciebie. Po dodaniu logów i uploadu dopisać
   tylko ich nowe endpointy.
 
 ## Funkcje dodatkowe (kryterium „dodatkowe funkcje")
