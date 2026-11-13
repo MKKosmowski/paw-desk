@@ -37,13 +37,18 @@ Szczegółowy plan: `docs/plans/logi-aktywnosci.md`.
 
 ### Upload plików
 
-- [ ] Ustalić, co jest wgrywane (np. załącznik do zgłoszenia lub do
-  wiadomości) i jakie typy plików oraz jaki limit rozmiaru.
-- [ ] Endpoint uploadu i pobierania z kontrolą dostępu.
-- [ ] Walidacja typu i rozmiaru po stronie backendu i frontendu.
-- [ ] Test backendu.
-- [ ] Uwaga: upload zwykle wymaga nowej zależności (np. `multer`), więc
-  potrzebna zgoda przed dodaniem.
+Szczegółowy plan: `docs/plans/upload-obrazu.md`.
+
+- [x] Ustalić, co jest wgrywane (np. załącznik do zgłoszenia lub do
+  wiadomości) i jakie typy plików oraz jaki limit rozmiaru. Zatwierdzone:
+  jeden obraz PNG/JPEG do 2 MB na zgłoszenie, zapis na dysku w
+  `backend/uploads/`.
+- [x] Endpoint uploadu i pobierania z kontrolą dostępu.
+- [x] Walidacja typu i rozmiaru po stronie backendu i frontendu.
+- [x] Test backendu.
+- [x] Uwaga: upload zwykle wymaga nowej zależności (np. `multer`), więc
+  potrzebna zgoda przed dodaniem. Plan używa wbudowanego `express.raw()`,
+  więc nowa zależność nie jest potrzebna.
 
 ### Toasty
 
@@ -63,8 +68,8 @@ Szczegółowy plan: `docs/plans/logi-aktywnosci.md`.
 - [ ] Screeny: `screenshot.png` w katalogu głównym, pokazujący dashboard z
   widocznym zalogowanym użytkownikiem i działaniami CRUD.
 - [ ] ZIP: katalog `imie.nazwisko.nazwa-projektu/` z `backend/`, `frontend/`,
-  `seed/`, `screenshot.png` i `README.md`; bez `node_modules`, `dist`, `.env`
-  i `.idea`. Spakować do `imie.nazwisko.nazwa-projektu.zip`, otworzyć i
+  `seed/`, `screenshot.png` i `README.md`; bez `node_modules`, `dist`, `.env`,
+  `.idea` i `backend/uploads/`. Spakować do `imie.nazwisko.nazwa-projektu.zip`, otworzyć i
   sprawdzić zawartość.
 
 ## Poza zakresem oddania (Twoje notatki)

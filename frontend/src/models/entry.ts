@@ -22,6 +22,14 @@ export interface Entry {
   status: EntryStatus;
   createdAt: string;
   updatedAt?: string;
+  image?: EntryImage;
+}
+
+export interface EntryImage {
+  fileName: string;
+  mimeType: string;
+  size: number;
+  uploadedAt: string;
 }
 
 export interface EntryFormData {
@@ -29,6 +37,8 @@ export interface EntryFormData {
   description: string;
   category: EntryCategory | '';
   status: EntryStatus;
+  imageFile: File | null;
+  removeImage: boolean;
 }
 
 export type FormErrorField = 'title' | 'description' | 'category' | 'message';
@@ -36,6 +46,7 @@ export type FormErrors = Partial<Record<FormErrorField, string>>;
 
 export interface AddEntryResponse {
   message: string;
+  id: string;
 }
 
 export interface EntryMutationResponse {

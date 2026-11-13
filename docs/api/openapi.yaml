@@ -10,7 +10,8 @@ info:
     roli `admin`.
 
     **Limity zapytań:** ogółem 100 zapytań na 15 minut; ostrzejsze limity mają logowanie,
-    rejestracja, reset hasła, dodawanie wpisów i wiadomości (odpowiedź 429).
+    rejestracja, reset hasła, dodawanie wpisów i wiadomości oraz wgrywanie obrazów
+    (odpowiedź 429).
 
     Dokumentacja jest podzielona na pliki: `paths/*.yaml` (trasy) i `components.yaml`
     (wspólne schematy, parametry i odpowiedzi).
@@ -57,6 +58,8 @@ paths:
     $ref: './paths/entries.yaml#/entry'
   /api/entry/{id}:
     $ref: './paths/entries.yaml#/entry-by-id'
+  /api/entry/{id}/image:
+    $ref: './paths/entries.yaml#/entry-image'
   /api/entry/{id}/messages:
     $ref: './paths/entries.yaml#/entry-messages'
   /api/entry/{id}/messages/{messageId}:

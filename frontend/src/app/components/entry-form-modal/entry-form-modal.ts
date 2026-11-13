@@ -10,6 +10,9 @@ import {
 } from '../../../models/entry';
 import { Category as CategoryData } from '../../../models/category';
 import { Category } from '../../services/category';
+import { Entry as EntryService } from '../../services/entry';
+
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB, tak jak na backendzie
 
 @Component({
   selector: 'app-entry-form-modal',
@@ -18,6 +21,7 @@ import { Category } from '../../services/category';
 })
 export class EntryFormModalComponent implements OnInit {
   private readonly categoryService = inject(Category);
+  private readonly entryService = inject(EntryService);
 
   entry = input<Entry | null>(null);
   errors = input<FormErrors>({});
@@ -31,6 +35,10 @@ export class EntryFormModalComponent implements OnInit {
   status: EntryStatus = 'open';
   categories = signal<CategoryData[]>([]);
   categoryLoadError = signal('');
+  // Pliku nie wiążemy przez ngModel – zapisujemy go przy zdarzeniu change.
+  imageFile: File | null = null;
+  removeImage = false;
+  imageError = signal('');
 
   ngOnInit() {
     this.categoryService.getAvailableCategories(
@@ -47,12 +55,43 @@ export class EntryFormModalComponent implements OnInit {
     }
   }
 
+  // Wstępne sprawdzenie dla wygody użytkownika; prawdziwą kontrolę robi backend.
+  onFileSelected(event: Event) {
+    const fileInput = event.target as HTMLInputElement;
+    const file = fileInput.files?.[0] ?? null;
+    this.imageFile = null;
+    this.imageError.set('');
+
+    if (!file) {
+      return;
+    }
+    if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
+      this.imageError.set('Dozwolone są tylko obrazy PNG i JPEG');
+      fileInput.value = '';
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      this.imageError.set('Obraz może mieć maksymalnie 2 MB');
+      fileInput.value = '';
+      return;
+    }
+
+    this.imageFile = file;
+  }
+
+  imageUrl(): string {
+    const entry = this.entry();
+    return entry ? this.entryService.entryImageUrl(entry) : '';
+  }
+
   submit() {
     this.save.emit({
       title: this.title,
       description: this.description,
       category: this.category,
       status: this.status,
+      imageFile: this.imageFile,
+      removeImage: this.removeImage,
     });
   }
 }

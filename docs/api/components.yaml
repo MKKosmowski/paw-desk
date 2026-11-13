@@ -109,6 +109,19 @@ schemas:
       updatedAt: {type: string, format: date-time}
       closedAt: {type: string, format: date-time}
       closedBy: {type: string, description: Id użytkownika, który zamknął wpis.}
+      image: {$ref: '#/schemas/EntryImage'}
+
+  EntryImage:
+    type: object
+    description: >-
+      Obraz dołączony do wpisu (opcjonalny). Sam plik leży na dysku backendu
+      (`backend/uploads/`) i jest dostępny pod `GET /api/entry/{id}/image`.
+    required: [fileName, mimeType, size, uploadedAt]
+    properties:
+      fileName: {type: string, description: Losowa nazwa pliku nadana przez serwer., example: 3f2c9a1e-7b1d-4c2a-9f0e-1a2b3c4d5e6f.png}
+      mimeType: {type: string, enum: [image/png, image/jpeg]}
+      size: {type: integer, description: Rozmiar w bajtach (maks. 2 MB)., example: 123456}
+      uploadedAt: {type: string, format: date-time}
 
   EntryInput:
     type: object

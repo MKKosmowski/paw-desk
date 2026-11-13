@@ -134,11 +134,20 @@ const messageLimiter = rateLimit({
 	legacyHeaders: false
 });
 
+const imageLimiter = rateLimit({
+	windowMs: 10 * 60 * 1000,
+	limit: 10,
+	message: { message: "Zbyt wiele zapytań. Spróbuj ponownie później." },
+	standardHeaders: "draft-8",
+	legacyHeaders: false
+});
+
 app.post("/api/login", loginLimiter);
 app.post("/api/registration", registrationLimiter);
 app.post("/api/password-reset", passwordResetLimiter);
 app.post("/api/entry", createEntryLimiter);
 app.post("/api/entry/:id/messages", messageLimiter);
+app.put("/api/entry/:id/image", imageLimiter);
 
 app.use("/api/admin", authMiddleware);
 

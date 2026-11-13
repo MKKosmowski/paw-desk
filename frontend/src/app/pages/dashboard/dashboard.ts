@@ -165,11 +165,7 @@ export class Dashboard implements OnInit {
       data.title,
       data.description,
       data.category,
-      (message) => {
-        this.showInfo(message);
-        this.closeModal();
-        this.fetchEntries();
-      },
+      (message, id) => this.saveEntryImage(id, data, message),
       (message) => this.showError(message || 'Błąd dodawania'),
     );
   }
@@ -278,13 +274,41 @@ export class Dashboard implements OnInit {
       data.description,
       data.category,
       data.status,
-      (message) => {
-        this.showInfo(message);
-        this.closeModal();
-        this.fetchEntries();
-      },
+      (message) => this.saveEntryImage(entry._id, data, message),
       (message) => this.showError(message || 'Błąd aktualizacji'),
     );
+  }
+
+  // Obraz wysyłamy osobnym żądaniem dopiero po zapisaniu wpisu.
+  private saveEntryImage(id: string, data: EntryFormData, entryMessage: string) {
+    const done = (imageError?: string) => {
+      if (imageError === undefined) {
+        this.showInfo(entryMessage);
+      } else {
+        this.showError(
+          `${entryMessage}, ale nie udało się zapisać obrazu: ${imageError || 'błąd serwera'}`,
+        );
+      }
+      this.closeModal();
+      this.fetchEntries();
+    };
+
+    if (data.imageFile) {
+      this.entryService.uploadEntryImage(
+        id,
+        data.imageFile,
+        () => done(),
+        (message) => done(message),
+      );
+    } else if (data.removeImage) {
+      this.entryService.deleteEntryImage(
+        id,
+        () => done(),
+        (message) => done(message),
+      );
+    } else {
+      done();
+    }
   }
 
   requestDeleteEntry(entry: EntryData) {

@@ -85,6 +85,7 @@ Konta z przykładowych rekordów (`admin`, `jan`) mają hasło `haslo123`.
 | `updatedAt` | Date | nie | Data ostatniej edycji. |
 | `closedAt` | Date | nie | Tylko dla `status: "closed"` – kiedy zamknięto. |
 | `closedBy` | string | nie | Tylko dla `status: "closed"` – `_id` użytkownika, który zamknął (string). |
+| `image` | object | nie | Obraz dołączony do zgłoszenia: `{fileName, mimeType, size, uploadedAt}`. Ustawia go tylko backend przy wgraniu pliku (plik leży w `backend/uploads/`), więc **seed go nie zawiera**. |
 
 ### `messages`
 

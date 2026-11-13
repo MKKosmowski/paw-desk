@@ -1,6 +1,7 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Entry, EntryCategory, EntryStatus } from '../../../models/entry';
+import { Entry as EntryService } from '../../services/entry';
 
 @Component({
   selector: 'app-entry-card',
@@ -8,6 +9,8 @@ import { Entry, EntryCategory, EntryStatus } from '../../../models/entry';
   templateUrl: './entry-card.html',
 })
 export class EntryCardComponent {
+  private readonly entryService = inject(EntryService);
+
   entry = input.required<Entry>();
   canManage = input(false);
   messagesOpen = input(false);
@@ -16,6 +19,10 @@ export class EntryCardComponent {
   edit = output<void>();
   close = output<void>();
   remove = output<void>();
+
+  imageUrl(): string {
+    return this.entryService.entryImageUrl(this.entry());
+  }
 
   categoryLabel(category: EntryCategory): string {
     const labels: Record<string, string> = {

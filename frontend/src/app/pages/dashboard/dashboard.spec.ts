@@ -225,7 +225,7 @@ describe('Dashboard', () => {
   it('shows add-entry validation inside the modal without calling the service', () => {
     component.openAddEntryModal();
     fixture.detectChanges();
-    component.addEntry({ title: '', description: '', category: '', status: 'open' });
+    component.addEntry({ title: '', description: '', category: '', status: 'open', imageFile: null, removeImage: false });
     fixture.detectChanges();
 
     expect(entryServiceMock.addEntry).not.toHaveBeenCalled();
@@ -243,6 +243,8 @@ describe('Dashboard', () => {
       description: 'Opis problemu',
       category: '',
       status: 'open',
+      imageFile: null,
+      removeImage: false,
     });
 
     expect(entryServiceMock.addEntry).not.toHaveBeenCalled();
@@ -255,6 +257,8 @@ describe('Dashboard', () => {
       description: '\u200B',
       category: 'technical',
       status: 'open',
+      imageFile: null,
+      removeImage: false,
     });
 
     expect(entryServiceMock.addEntry).not.toHaveBeenCalled();

@@ -24,7 +24,7 @@ export class Entry {
     title: string,
     description: string,
     category: EntryCategory,
-    onSuccess: (message: string) => void,
+    onSuccess: (message: string, id: string) => void,
     onError: (message: string) => void,
   ): void {
     this.httpClient
@@ -34,7 +34,7 @@ export class Entry {
         { withCredentials: true },
       )
       .subscribe({
-        next: (response) => onSuccess(response.message),
+        next: (response) => onSuccess(response.message, response.id),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
   }
@@ -101,6 +101,43 @@ export class Entry {
         next: (response) => onSuccess(response.message),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
       });
+  }
+
+  // Plik wysyłamy jako surowe bajty w body (HttpClient tak wysyła obiekt File).
+  uploadEntryImage(
+    id: string,
+    file: File,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .put<EntryMutationResponse>(`${API_URL}/api/entry/${id}/image`, file, {
+        withCredentials: true,
+        headers: { 'Content-Type': file.type },
+      })
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
+  }
+
+  deleteEntryImage(
+    id: string,
+    onSuccess: (message: string) => void,
+    onError: (message: string) => void,
+  ): void {
+    this.httpClient
+      .delete<EntryMutationResponse>(`${API_URL}/api/entry/${id}/image`, { withCredentials: true })
+      .subscribe({
+        next: (response) => onSuccess(response.message),
+        error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),
+      });
+  }
+
+  // Adres obrazu dla <img>. Przeglądarka sama dołącza cookie sesji.
+  // ?v= zmienia się przy podmianie obrazu, więc nie zostanie pokazany stary z cache.
+  entryImageUrl(entry: EntryData): string {
+    return `${API_URL}/api/entry/${entry._id}/image?v=${entry.image?.fileName ?? ''}`;
   }
 
   getMessages(
@@ -183,6 +220,8 @@ export class Entry {
         return 'Brak uprawnień';
       case 404:
         return 'Nie znaleziono';
+      case 413:
+        return 'Obraz może mieć maksymalnie 2 MB';
       case 429:
         return 'Zbyt wiele zapytań. Spróbuj ponownie później.';
       default:

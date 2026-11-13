@@ -19,7 +19,13 @@
     </div>
 
     <h3>{{ entry().title }}</h3>
-    <p class="entry-description">{{ entry().description }}</p>
+    <div class="entry-description-block">
+      <p class="entry-description">{{ entry().description }}</p>
+
+      @if (entry().image) {
+        <img class="entry-image" [src]="imageUrl()" alt="Obraz dołączony do zgłoszenia" loading="lazy" />
+      }
+    </div>
 
     <div class="entry-card__footer">
       <div class="entry-card__primary-actions">

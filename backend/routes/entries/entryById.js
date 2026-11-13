@@ -4,6 +4,7 @@ const {db} = require("../../db");
 const validateEntryData = require("./entryValidation");
 const getCategoryNames = require("./getCategoryNames");
 const logActivity = require("../../utils/activityLog");
+const {removeImageFile} = require("./entryImage");
 
 const router = express.Router();
 const isAdmin = (req) => req.session.user?.role === "admin";
@@ -75,6 +76,9 @@ router.delete('/entry/:id', async (req, res) => {
         }
 
         await db.collection("messages").deleteMany({entryId: new ObjectId(req.params.id)});
+        if (entry.image) {
+            await removeImageFile(entry.image.fileName);
+        }
         await logActivity({
             user: req.session.user,
             targetType: "entry",

@@ -56,11 +56,18 @@ entry:
           schema: {$ref: '../components.yaml#/schemas/EntryInput'}
     responses:
       '201':
-        description: Wpis dodany (odpowiedź nie zawiera samego wpisu).
+        description: >-
+          Wpis dodany. Odpowiedź zawiera `id` nowego wpisu (np. do wgrania obrazu
+          przez `PUT /api/entry/{id}/image`), ale nie sam wpis.
         content:
           application/json:
-            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
-            example: {message: Wpis dodano poprawnie}
+            schema:
+              type: object
+              required: [message, id]
+              properties:
+                message: {type: string}
+                id: {$ref: '../components.yaml#/schemas/ObjectId'}
+            example: {message: Wpis dodano poprawnie, id: 650000000000000000000201}
       '400': {$ref: '../components.yaml#/responses/BadRequest'}
       '401': {$ref: '../components.yaml#/responses/Unauthorized'}
       '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
@@ -97,7 +104,7 @@ entry-by-id:
   delete:
     tags: [Wpisy]
     summary: Usunięcie wpisu
-    description: Usuwa też wszystkie wiadomości wpisu. Autor może usuwać tylko własne wpisy; administrator - każdy.
+    description: Usuwa też wszystkie wiadomości wpisu i jego obraz z dysku. Autor może usuwać tylko własne wpisy; administrator - każdy.
     parameters:
       - {$ref: '../components.yaml#/parameters/IdPath'}
     responses:
@@ -115,6 +122,99 @@ entry-by-id:
           application/json:
             schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
             example: {message: Nie znaleziono wpisu}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+
+entry-image:
+  get:
+    tags: [Wpisy]
+    summary: Obraz wpisu
+    description: Zwraca plik obrazu dołączonego do wpisu. Dostępny dla każdego zalogowanego użytkownika.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Plik obrazu.
+        content:
+          image/png:
+            schema: {type: string, format: binary}
+          image/jpeg:
+            schema: {type: string, format: binary}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404':
+        description: Wpis nie istnieje albo nie ma obrazu.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono obrazu}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  put:
+    tags: [Wpisy]
+    summary: Dodanie lub podmiana obrazu wpisu
+    description: >-
+      Body to surowe bajty pliku (nie `multipart/form-data`), z nagłówkiem
+      `Content-Type: image/png` albo `image/jpeg`. Backend sprawdza typ po
+      pierwszych bajtach pliku i rozmiar (maks. 2 MB). Podmiana usuwa stary plik.
+      Autor może zmieniać obraz tylko we własnych wpisach; administrator - w każdym.
+      Limit - 10 zapytań na 10 minut.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    requestBody:
+      required: true
+      content:
+        image/png:
+          schema: {type: string, format: binary}
+        image/jpeg:
+          schema: {type: string, format: binary}
+    responses:
+      '200':
+        description: Obraz zapisany.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Obraz zapisano poprawnie}
+      '400':
+        description: Nieprawidłowe id, pusty plik albo plik, który nie jest PNG/JPEG.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Dozwolone są tylko obrazy PNG i JPEG}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404':
+        description: Wpis nie istnieje albo nie należy do użytkownika.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono wpisu}
+      '413':
+        description: Plik większy niż 2 MB.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Obraz może mieć maksymalnie 2 MB}
+      '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}
+  delete:
+    tags: [Wpisy]
+    summary: Usunięcie obrazu wpisu
+    description: Usuwa obraz z wpisu i z dysku. Autor może usuwać obraz tylko z własnych wpisów; administrator - z każdego.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/IdPath'}
+    responses:
+      '200':
+        description: Obraz usunięty.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Obraz usunięto}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '404':
+        description: Wpis nie istnieje, nie należy do użytkownika albo nie ma obrazu.
+        content:
+          application/json:
+            schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
+            example: {message: Nie znaleziono obrazu}
       '500': {$ref: '../components.yaml#/responses/ServerError'}
 
 entry-messages:

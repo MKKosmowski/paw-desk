@@ -69,6 +69,7 @@ test("creates every new entry as open", async () => {
     );
 
     assert.equal(response.statusCode, 201);
+    assert.equal(response.body.id, "new-entry-id");
     assert.equal(insertedEntry.status, "open");
     assert.equal(loggedActivities.at(-1).targetType, "entry");
     assert.equal(loggedActivities.at(-1).action, "create");

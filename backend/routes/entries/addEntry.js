@@ -26,11 +26,12 @@ router.post('/entry', async (req, res) => {
             targetId: result.insertedId,
             details: entryData.title,
         });
+
+        // id jest potrzebne frontendowi, żeby po zapisie wpisu wgrać do niego obraz.
+        return res.status(201).json({message: "Wpis dodano poprawnie", id: result.insertedId});
     } catch (err) {
         return res.status(500).json({message: "Błąd bazy danych"});
     }
-
-    res.status(201).json({message: "Wpis dodano poprawnie"});
 })
 
 module.exports = router;

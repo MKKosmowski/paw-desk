@@ -47,6 +47,30 @@ describe('Entry', () => {
     expect(message).toBe('Wpis dodano poprawnie');
   });
 
+  it('uploads an entry image as raw file bytes', () => {
+    let message = '';
+    const file = new File(['png-bytes'], 'zrzut.png', { type: 'image/png' });
+
+    service.uploadEntryImage(
+      'entry-id',
+      file,
+      (responseMessage) => {
+        message = responseMessage;
+      },
+      () => {},
+    );
+
+    const request = httpTesting.expectOne('http://localhost:3000/api/entry/entry-id/image');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toBe(file);
+    expect(request.request.headers.get('Content-Type')).toBe('image/png');
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({ message: 'Obraz zapisano poprawnie' });
+
+    expect(message).toBe('Obraz zapisano poprawnie');
+  });
+
   it('passes the rate limit message to the add entry error callback', () => {
     let errorMessage = '';
 

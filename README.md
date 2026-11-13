@@ -35,6 +35,8 @@ Frontend działa na `http://localhost:4200`.
 
 Pełna dokumentacja endpointów (OpenAPI/Swagger) znajduje się w [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Trasy są opisane w plikach `docs/api/paths/`, a wspólne schematy w `docs/api/components.yaml`. Operacje wymagające zalogowania korzystają z cookie sesyjnego.
 
+Obrazy dołączone do zgłoszeń (PNG/JPEG do 2 MB) backend zapisuje w katalogu `backend/uploads/`. Katalog tworzy się sam przy starcie i jest w `.gitignore`; endpointy obrazu są opisane w dokumentacji API.
+
 Podgląd w przeglądarce (bez dodawania zależności do projektu) – polecenie generuje statyczny plik HTML, który należy otworzyć w przeglądarce. Z głównego katalogu projektu:
 
 ```bash
