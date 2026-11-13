@@ -99,7 +99,7 @@ describe('Dashboard', () => {
     expect(fixture.nativeElement.textContent).toContain('Wpisy');
     expect(fixture.nativeElement.textContent).toContain('Użytkownicy');
     expect(fixture.nativeElement.textContent).toContain('Kategorie');
-    expect(fixture.nativeElement.querySelectorAll('.admin-dashboard-card')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.admin-dashboard-card')).toHaveLength(4);
     expect(fixture.nativeElement.querySelectorAll('.entry-scope-button')).toHaveLength(0);
   });
 
@@ -127,7 +127,7 @@ describe('Dashboard', () => {
     component.showAdminMenu();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelectorAll('.admin-dashboard-card')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.admin-dashboard-card')).toHaveLength(4);
     expect(fixture.nativeElement.querySelector('.admin-back-button')).toBeFalsy();
   });
 

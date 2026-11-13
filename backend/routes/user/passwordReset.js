@@ -1,6 +1,7 @@
 const express = require("express");
 const {db} = require("../../db");
 const bcrypt = require("bcrypt");
+const logActivity = require("../../utils/activityLog");
 
 const router = express.Router();
 const MIN_PASSWORD_LENGTH = 6;
@@ -33,6 +34,14 @@ router.post("/", async (req, res) => {
             {_id: user._id},
             {$set: {pendingPassword: await bcrypt.hash(data.password, 10), updatedAt: new Date()}},
         );
+
+        await logActivity({
+            user: {id: user._id, login: user.login},
+            targetType: "user",
+            action: "password_request",
+            targetId: user._id,
+            details: "Prośba o zmianę hasła",
+        });
 
         return res.status(200).json({
             message: "Prośba wysłana. Nowe hasło zadziała po akceptacji administratora.",

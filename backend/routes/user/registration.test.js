@@ -3,6 +3,17 @@ const test = require("node:test");
 
 const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./registration");
+const activityLogPath = require.resolve("../../utils/activityLog");
+const loggedActivities = [];
+
+require.cache[activityLogPath] = {
+    id: activityLogPath,
+    filename: activityLogPath,
+    loaded: true,
+    exports: async (activity) => {
+        loggedActivities.push(activity);
+    },
+};
 let insertedUser;
 
 require.cache[databasePath] = {
@@ -15,6 +26,7 @@ require.cache[databasePath] = {
                 findOne: async () => null,
                 insertOne: async (user) => {
                     insertedUser = user;
+                    return {insertedId: "new-user-id"};
                 },
             }),
         },
@@ -63,7 +75,11 @@ test("always registers new accounts with the user role", async () => {
 
     assert.equal(response.statusCode, 201);
     assert.equal(insertedUser.role, "user");
+    assert.equal(loggedActivities.at(-1).action, "register");
+    assert.equal(loggedActivities.at(-1).targetId, "new-user-id");
+    assert.deepEqual(loggedActivities.at(-1).user, {id: "new-user-id", login: "jan"});
 });
 
+delete require.cache[activityLogPath];
 delete require.cache[routePath];
 delete require.cache[databasePath];

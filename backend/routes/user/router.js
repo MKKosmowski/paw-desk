@@ -3,6 +3,7 @@ const {ObjectId} = require("mongodb");
 const bcrypt = require("bcrypt");
 const {db} = require("../../db");
 const publicUser = require("../../utils/publicUser");
+const logActivity = require("../../utils/activityLog");
 
 const router = express.Router();
 const MAX_FIELD_LENGTH = 100;
@@ -189,6 +190,13 @@ router.post("/", async (req, res) => {
             updatedAt: now,
         };
         const result = await users.insertOne(user);
+        await logActivity({
+            user: req.session.user,
+            targetType: "user",
+            action: "create",
+            targetId: result.insertedId,
+            details: `Dodano konto ${user.login} (${user.role})`,
+        });
 
         return res.status(201).json({
             message: "Użytkownik dodany poprawnie",
@@ -263,6 +271,14 @@ router.put("/:id", async (req, res) => {
             return res.status(404).json({message: "Nie znaleziono użytkownika"});
         }
 
+        await logActivity({
+            user: req.session.user,
+            targetType: "user",
+            action: "update",
+            targetId: userId,
+            details: `Zmieniono konto ${userData.login}${userData.password ? ", nowe hasło" : ""}`,
+        });
+
         const updatedUser = await users.findOne({_id: userId});
         return res.status(200).json({
             message: "Użytkownik zaktualizowany poprawnie",
@@ -295,6 +311,14 @@ router.post("/:id/password-request/approve", async (req, res) => {
             },
         );
 
+        await logActivity({
+            user: req.session.user,
+            targetType: "user",
+            action: "password_approve",
+            targetId: userId,
+            details: `Zaakceptowano zmianę hasła ${user.login}`,
+        });
+
         return res.status(200).json({message: "Hasło zaakceptowane"});
     } catch (err) {
         console.error(err);
@@ -309,13 +333,23 @@ router.post("/:id/password-request/reject", async (req, res) => {
     }
 
     try {
-        const result = await db.collection("users").updateOne(
-            {_id: userId, pendingPassword: {$exists: true}},
-            {$set: {updatedAt: new Date()}, $unset: {pendingPassword: ""}},
-        );
-        if (result.matchedCount === 0) {
+        const users = db.collection("users");
+        const user = await users.findOne({_id: userId, pendingPassword: {$exists: true}});
+        if (!user) {
             return res.status(404).json({message: "Nie znaleziono prośby o zmianę hasła"});
         }
+
+        await users.updateOne(
+            {_id: userId},
+            {$set: {updatedAt: new Date()}, $unset: {pendingPassword: ""}},
+        );
+        await logActivity({
+            user: req.session.user,
+            targetType: "user",
+            action: "password_reject",
+            targetId: userId,
+            details: `Odrzucono zmianę hasła ${user.login}`,
+        });
 
         return res.status(200).json({message: "Prośba o zmianę hasła odrzucona"});
     } catch (err) {
@@ -334,10 +368,24 @@ router.delete("/:id", async (req, res) => {
     }
 
     try {
-        const result = await db.collection("users").deleteOne({_id: userId});
+        const users = db.collection("users");
+        const user = await users.findOne({_id: userId});
+        if (!user) {
+            return res.status(404).json({message: "Nie znaleziono użytkownika"});
+        }
+
+        const result = await users.deleteOne({_id: userId});
         if (result.deletedCount === 0) {
             return res.status(404).json({message: "Nie znaleziono użytkownika"});
         }
+
+        await logActivity({
+            user: req.session.user,
+            targetType: "user",
+            action: "delete",
+            targetId: userId,
+            details: `Usunięto konto ${user.login}`,
+        });
 
         return res.status(200).json({message: "Użytkownik usunięty poprawnie"});
     } catch (err) {

@@ -4,6 +4,17 @@ const bcrypt = require("bcrypt");
 
 const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./passwordReset");
+const activityLogPath = require.resolve("../../utils/activityLog");
+const loggedActivities = [];
+
+require.cache[activityLogPath] = {
+    id: activityLogPath,
+    filename: activityLogPath,
+    loaded: true,
+    exports: async (activity) => {
+        loggedActivities.push(activity);
+    },
+};
 const user = {_id: "user-id", login: "jan", password: "old-hash"};
 let update;
 
@@ -80,7 +91,10 @@ test("stores only a hash as pending password and keeps the current one", async (
     assert.notEqual(update.changes.$set.pendingPassword, "secret1");
     assert.equal(await bcrypt.compare("secret1", update.changes.$set.pendingPassword), true);
     assert.equal("password" in update.changes.$set, false);
+    assert.equal(loggedActivities.at(-1).action, "password_request");
+    assert.deepEqual(loggedActivities.at(-1).user, {id: "user-id", login: "jan"});
 });
 
+delete require.cache[activityLogPath];
 delete require.cache[routePath];
 delete require.cache[databasePath];

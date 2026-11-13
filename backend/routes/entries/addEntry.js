@@ -3,6 +3,7 @@ const router = express.Router();
 const {db} = require("../../db")
 const validateEntryData = require("./entryValidation");
 const getCategoryNames = require("./getCategoryNames");
+const logActivity = require("../../utils/activityLog");
 
 router.post('/entry', async (req, res) => {
     try {
@@ -12,11 +13,18 @@ router.post('/entry', async (req, res) => {
         }
 
         const entries = db.collection("entry");
-        await entries.insertOne({
+        const result = await entries.insertOne({
             userId: req.session.userId,
             ...entryData,
             status: "open",
             createdAt: new Date(),
+        });
+        await logActivity({
+            user: req.session.user,
+            targetType: "entry",
+            action: "create",
+            targetId: result.insertedId,
+            details: entryData.title,
         });
     } catch (err) {
         return res.status(500).json({message: "Błąd bazy danych"});

@@ -1,6 +1,7 @@
 const express = require("express");
 const {ObjectId} = require("mongodb");
 const {db} = require("../../db");
+const logActivity = require("../../utils/activityLog");
 
 const router = express.Router();
 const MAX_CATEGORY_NAME_LENGTH = 100;
@@ -150,6 +151,13 @@ router.post("/", async (req, res) => {
             updatedAt: now,
         };
         const result = await categories.insertOne(category);
+        await logActivity({
+            user: req.session.user,
+            targetType: "category",
+            action: "create",
+            targetId: result.insertedId,
+            details: category.name,
+        });
 
         return res.status(201).json({
             message: "Kategoria dodana poprawnie",
@@ -224,6 +232,13 @@ router.put("/:id", async (req, res) => {
             },
             {$set: {category: categoryData.name}},
         );
+        await logActivity({
+            user: req.session.user,
+            targetType: "category",
+            action: "update",
+            targetId: categoryId,
+            details: `${currentCategory.name} → ${categoryData.name}`,
+        });
 
         const updatedCategory = await categories.findOne({_id: categoryId});
         return res.status(200).json({
@@ -263,6 +278,13 @@ router.delete("/:id", async (req, res) => {
             },
             {$set: {category: "Usunięta kategoria"}},
         );
+        await logActivity({
+            user: req.session.user,
+            targetType: "category",
+            action: "delete",
+            targetId: categoryId,
+            details: category.name,
+        });
 
         return res.status(200).json({message: "Kategoria usunięta poprawnie"});
     } catch (err) {

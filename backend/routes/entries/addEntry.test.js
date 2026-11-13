@@ -3,6 +3,17 @@ const test = require("node:test");
 
 const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./addEntry");
+const activityLogPath = require.resolve("../../utils/activityLog");
+const loggedActivities = [];
+
+require.cache[activityLogPath] = {
+    id: activityLogPath,
+    filename: activityLogPath,
+    loaded: true,
+    exports: async (activity) => {
+        loggedActivities.push(activity);
+    },
+};
 let insertedEntry;
 
 require.cache[databasePath] = {
@@ -15,6 +26,7 @@ require.cache[databasePath] = {
                 ? {find: () => ({toArray: async () => [{normalizedName: "other"}]})}
                 : {insertOne: async (entry) => {
                     insertedEntry = entry;
+                    return {insertedId: "new-entry-id"};
                 }},
         },
     },
@@ -51,14 +63,19 @@ test("creates every new entry as open", async () => {
                 category: "other",
                 status: "closed",
             },
-            session: {userId: "user-id"},
+            session: {userId: "user-id", user: {id: "user-id", login: "jan"}},
         },
         response,
     );
 
     assert.equal(response.statusCode, 201);
     assert.equal(insertedEntry.status, "open");
+    assert.equal(loggedActivities.at(-1).targetType, "entry");
+    assert.equal(loggedActivities.at(-1).action, "create");
+    assert.equal(loggedActivities.at(-1).targetId, "new-entry-id");
+    assert.equal(loggedActivities.at(-1).details, "Nowy wpis");
 });
 
+delete require.cache[activityLogPath];
 delete require.cache[routePath];
 delete require.cache[databasePath];

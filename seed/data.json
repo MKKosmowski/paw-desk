@@ -7013,5 +7013,315 @@
         "$date": "2026-11-04T06:04:12.190Z"
       }
     }
+  ],
+  "logs": [
+    {
+      "_id": {
+        "$oid": "650000000000000000000401"
+      },
+      "userId": "650000000000000000000009",
+      "userLogin": "pawelszymanski",
+      "targetType": "user",
+      "action": "register",
+      "targetId": "650000000000000000000009",
+      "details": "Rejestracja konta pawelszymanski",
+      "createdAt": {
+        "$date": "2026-10-02T17:16:24.667Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000402"
+      },
+      "userId": "650000000000000000000007",
+      "userLogin": "michallewandowski",
+      "targetType": "user",
+      "action": "register",
+      "targetId": "650000000000000000000007",
+      "details": "Rejestracja konta michallewandowski",
+      "createdAt": {
+        "$date": "2026-10-14T14:23:55.992Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000403"
+      },
+      "userId": "650000000000000000000007",
+      "userLogin": "michallewandowski",
+      "targetType": "entry",
+      "action": "create",
+      "targetId": "650000000000000000000203",
+      "details": "Program nie uruchamia się po aktualizacji (stanowisko 1)",
+      "createdAt": {
+        "$date": "2026-10-14T15:27:53.994Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000404"
+      },
+      "userId": "650000000000000000000010",
+      "userLogin": "ewadabrowska",
+      "targetType": "user",
+      "action": "register",
+      "targetId": "650000000000000000000010",
+      "details": "Rejestracja konta ewadabrowska",
+      "createdAt": {
+        "$date": "2026-10-15T09:21:07.397Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000405"
+      },
+      "userId": "650000000000000000000011",
+      "userLogin": "marcinkrawczyk",
+      "targetType": "entry",
+      "action": "create",
+      "targetId": "650000000000000000000221",
+      "details": "Brak dostępu do intranetu (stanowisko 4)",
+      "createdAt": {
+        "$date": "2026-10-18T23:33:46.992Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000406"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "category",
+      "action": "create",
+      "targetId": "650000000000000000000108",
+      "details": "Sprzęt audio",
+      "createdAt": {
+        "$date": "2026-10-20T08:10:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000407"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "category",
+      "action": "update",
+      "targetId": "650000000000000000000108",
+      "details": "Sprzęt audio → Audio i wideo",
+      "createdAt": {
+        "$date": "2026-10-21T09:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000408"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "user",
+      "action": "create",
+      "targetId": "650000000000000000000099",
+      "details": "Dodano konto testowy (user)",
+      "createdAt": {
+        "$date": "2026-10-22T10:30:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000409"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "user",
+      "action": "delete",
+      "targetId": "650000000000000000000099",
+      "details": "Usunięto konto testowy",
+      "createdAt": {
+        "$date": "2026-10-23T11:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000410"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "category",
+      "action": "delete",
+      "targetId": "650000000000000000000108",
+      "details": "Audio i wideo",
+      "createdAt": {
+        "$date": "2026-10-24T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000411"
+      },
+      "userId": "650000000000000000000009",
+      "userLogin": "pawelszymanski",
+      "targetType": "entry",
+      "action": "close",
+      "targetId": "650000000000000000000204",
+      "details": "Nie mogę zalogować się do konta (stanowisko 2)",
+      "createdAt": {
+        "$date": "2026-10-25T01:55:53.235Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000412"
+      },
+      "userId": "650000000000000000000004",
+      "userLogin": "mariawisniewska",
+      "targetType": "user",
+      "action": "password_request",
+      "targetId": "650000000000000000000004",
+      "details": "Prośba o zmianę hasła",
+      "createdAt": {
+        "$date": "2026-10-26T08:45:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000413"
+      },
+      "userId": "650000000000000000000010",
+      "userLogin": "ewadabrowska",
+      "targetType": "user",
+      "action": "password_request",
+      "targetId": "650000000000000000000010",
+      "details": "Prośba o zmianę hasła",
+      "createdAt": {
+        "$date": "2026-10-27T09:15:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000414"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "user",
+      "action": "password_approve",
+      "targetId": "650000000000000000000010",
+      "details": "Zaakceptowano zmianę hasła ewadabrowska",
+      "createdAt": {
+        "$date": "2026-10-27T13:20:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000415"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "user",
+      "action": "update",
+      "targetId": "650000000000000000000007",
+      "details": "Zmieniono konto michallewandowski",
+      "createdAt": {
+        "$date": "2026-10-28T10:05:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000416"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "entry",
+      "action": "update",
+      "targetId": "650000000000000000000221",
+      "details": "Brak dostępu do intranetu (stanowisko 4) (status: open)",
+      "createdAt": {
+        "$date": "2026-10-29T14:40:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000417"
+      },
+      "userId": "650000000000000000000002",
+      "userLogin": "jan",
+      "targetType": "entry",
+      "action": "create",
+      "targetId": "650000000000000000000201",
+      "details": "Problem z logowaniem",
+      "createdAt": {
+        "$date": "2026-11-03T08:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000418"
+      },
+      "userId": "650000000000000000000002",
+      "userLogin": "jan",
+      "targetType": "entry",
+      "action": "create",
+      "targetId": "650000000000000000000202",
+      "details": "Nie działa mysz w pracowni",
+      "createdAt": {
+        "$date": "2026-11-04T10:15:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000419"
+      },
+      "userId": "650000000000000000000002",
+      "userLogin": "jan",
+      "targetType": "entry",
+      "action": "close",
+      "targetId": "650000000000000000000202",
+      "details": "Nie działa mysz w pracowni",
+      "createdAt": {
+        "$date": "2026-11-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000420"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "entry",
+      "action": "delete",
+      "targetId": "650000000000000000000299",
+      "details": "Zepsuty projektor w sali 12",
+      "createdAt": {
+        "$date": "2026-11-06T09:30:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000421"
+      },
+      "userId": "650000000000000000000005",
+      "userLogin": "tomaszwojcik",
+      "targetType": "user",
+      "action": "password_request",
+      "targetId": "650000000000000000000005",
+      "details": "Prośba o zmianę hasła",
+      "createdAt": {
+        "$date": "2026-11-06T15:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "650000000000000000000422"
+      },
+      "userId": "650000000000000000000001",
+      "userLogin": "admin",
+      "targetType": "user",
+      "action": "password_reject",
+      "targetId": "650000000000000000000005",
+      "details": "Odrzucono zmianę hasła tomaszwojcik",
+      "createdAt": {
+        "$date": "2026-11-07T11:10:00.000Z"
+      }
+    }
   ]
 }

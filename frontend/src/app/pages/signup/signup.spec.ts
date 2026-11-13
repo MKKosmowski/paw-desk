@@ -20,18 +20,19 @@ describe('Signup', () => {
         {
           provide: User,
           useValue: {
-            register: vi.fn((
-              _data: unknown,
-              onSuccess: (message: string) => void,
-              _onError: (message: string) => void,
-            ) => {
-              registrationSuccess = onSuccess;
-            }),
+            register: vi.fn(
+              (
+                _data: unknown,
+                onSuccess: (message: string) => void,
+                _onError: (message: string) => void,
+              ) => {
+                registrationSuccess = onSuccess;
+              },
+            ),
           },
         },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Signup);
     component = fixture.componentInstance;
@@ -56,7 +57,7 @@ describe('Signup', () => {
   it('shows a password length message when the password is too short', () => {
     const register = TestBed.inject(User).register as ReturnType<typeof vi.fn>;
 
-    component.register({valid: false, value: {password: 'abcde'}} as never);
+    component.register({ valid: false, value: { password: 'abcde' } } as never);
 
     expect(register).not.toHaveBeenCalled();
     expect(component.messageType()).toBe('error');
@@ -66,7 +67,7 @@ describe('Signup', () => {
   it('does not send an invalid empty form', () => {
     const register = TestBed.inject(User).register as ReturnType<typeof vi.fn>;
 
-    component.register({valid: false, value: {}} as never);
+    component.register({ valid: false, value: {} } as never);
 
     expect(register).not.toHaveBeenCalled();
     expect(component.message()).toMatch(/uzupełnij/i);

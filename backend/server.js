@@ -152,6 +152,7 @@ const entriesRouter = require("./routes/entries/router");
 const categoriesRouter = require("./routes/categories/router");
 const publicCategoriesRouter = require("./routes/categories/public");
 const adminUsersRouter = require("./routes/user/router");
+const logsRouter = require("./routes/logs/router");
 // const {MongoClient} = require("mongodb");
 const {client} = require("./db");
 
@@ -164,6 +165,7 @@ app.use("/api/", entriesRouter);
 app.use("/api/categories", publicCategoriesRouter);
 app.use("/api/admin/categories", categoriesRouter);
 app.use("/api/admin/users", adminUsersRouter);
+app.use("/api/admin/logs", logsRouter);
 
 const startServer = async () => {
 	try {

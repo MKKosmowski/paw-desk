@@ -30,6 +30,8 @@ tags:
     description: Zarządzanie kategoriami (administrator).
   - name: Użytkownicy (admin)
     description: Zarządzanie użytkownikami i prośbami o zmianę hasła (administrator).
+  - name: Logi (admin)
+    description: Historia zmian kont, wpisów i kategorii (administrator).
 security:
   - cookieAuth: []
 paths:
@@ -73,6 +75,8 @@ paths:
     $ref: './paths/users.yaml#/admin-user-password-approve'
   /api/admin/users/{id}/password-request/reject:
     $ref: './paths/users.yaml#/admin-user-password-reject'
+  /api/admin/logs:
+    $ref: './paths/logs.yaml#/admin-logs'
 components:
   securitySchemes:
     cookieAuth:

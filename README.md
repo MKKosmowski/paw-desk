@@ -62,13 +62,13 @@ Połączenie jest skonfigurowane w `backend/db.js`. Aktualne dane wpisów są pr
 
 ### Import danych startowych (seed)
 
-Plik `seed/data.json` zawiera dane kolekcji `users`, `categories`, `entry` i `messages` (opis pól w `seed/SCHEMA.md`). Plik jest w formacie MongoDB Extended JSON i ma postać jednego obiektu z czterema tablicami, więc `mongoimport` nie wczyta go bezpośrednio. Zaimportuj go przez `mongosh` (musi być zainstalowany) z głównego katalogu projektu:
+Plik `seed/data.json` zawiera dane kolekcji `users`, `categories`, `entry`, `messages` i `logs` (opis pól w `seed/SCHEMA.md`). Plik jest w formacie MongoDB Extended JSON i ma postać jednego obiektu z pięcioma tablicami, więc `mongoimport` nie wczyta go bezpośrednio. Zaimportuj go przez `mongosh` (musi być zainstalowany) z głównego katalogu projektu:
 
 ```bash
 mongosh "mongodb://localhost:27017/project" --eval "const d=EJSON.parse(require('fs').readFileSync('seed/data.json','utf8')); for (const name in d) { db.getCollection(name).deleteMany({}); db.getCollection(name).insertMany(d[name]); print(name + ': ' + d[name].length); }"
 ```
 
-Adres i nazwa bazy (`project`) muszą być takie same jak `MONGODB_URI` i `MONGODB_DBNAME` w `backend/.env`. **Uwaga:** polecenie czyści te cztery kolekcje przed wstawieniem danych, więc usuwa dotychczasowe wpisy, konta, kategorie i wiadomości.
+Adres i nazwa bazy (`project`) muszą być takie same jak `MONGODB_URI` i `MONGODB_DBNAME` w `backend/.env`. **Uwaga:** polecenie czyści te pięć kolekcji przed wstawieniem danych, więc usuwa dotychczasowe wpisy, konta, kategorie, wiadomości i logi.
 
 Konta z seeda: `admin` (rola `admin`) i `jan` (rola `user`), oba z hasłem `haslo123`.
 

@@ -4,6 +4,18 @@ const {ObjectId} = require("mongodb");
 
 const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./router");
+const activityLogPath = require.resolve("../../utils/activityLog");
+const loggedActivities = [];
+const session = {user: {id: "admin-id", login: "ada"}};
+
+require.cache[activityLogPath] = {
+    id: activityLogPath,
+    filename: activityLogPath,
+    loaded: true,
+    exports: async (activity) => {
+        loggedActivities.push(activity);
+    },
+};
 let users;
 let listedFilter;
 
@@ -30,7 +42,7 @@ function createCollection() {
         },
         countDocuments: async () => users.length,
         findOne: async (filter) => users.find((user) => (
-            (filter._id && sameId(user._id, filter._id)) ||
+            (filter._id && sameId(user._id, filter._id) && (!filter.pendingPassword || user.pendingPassword)) ||
             (filter.login && user.login === filter.login)
         )) || null,
         updateOne: async (filter, update) => {
@@ -83,9 +95,13 @@ test("approving a request makes the pending password the current one", async () 
     resetUsers();
     const response = createResponse();
 
-    await getHandler("post", "/:id/password-request/approve")({params: {id: users[0]._id.toString()}}, response);
+    await getHandler("post", "/:id/password-request/approve")(
+        {params: {id: users[0]._id.toString()}, session},
+        response,
+    );
 
     assert.equal(response.statusCode, 200);
+    assert.equal(loggedActivities.at(-1).action, "password_approve");
     assert.equal(users[0].password, "new-hash");
     assert.equal("pendingPassword" in users[0], false);
 });
@@ -104,9 +120,13 @@ test("rejecting a request removes it and keeps the current password", async () =
     resetUsers();
     const response = createResponse();
 
-    await getHandler("post", "/:id/password-request/reject")({params: {id: users[0]._id.toString()}}, response);
+    await getHandler("post", "/:id/password-request/reject")(
+        {params: {id: users[0]._id.toString()}, session},
+        response,
+    );
 
     assert.equal(response.statusCode, 200);
+    assert.equal(loggedActivities.at(-1).action, "password_reject");
     assert.equal(users[0].password, "old-hash");
     assert.equal("pendingPassword" in users[0], false);
 });
@@ -153,10 +173,11 @@ test("setting a password manually removes the pending request", async () => {
     const response = createResponse();
     const body = {firstname: "Jan", lastname: "Kowalski", login: "jan", role: "user", password: "manual1"};
 
-    await getHandler("put", "/:id")({params: {id: users[0]._id.toString()}, body}, response);
+    await getHandler("put", "/:id")({params: {id: users[0]._id.toString()}, body, session}, response);
 
     assert.equal(response.statusCode, 200);
     assert.equal("pendingPassword" in users[0], false);
+    assert.ok(loggedActivities.at(-1).details.endsWith("nowe hasło"));
 });
 
 test("editing without a password keeps the pending request", async () => {
@@ -164,11 +185,12 @@ test("editing without a password keeps the pending request", async () => {
     const response = createResponse();
     const body = {firstname: "Jan", lastname: "Nowak", login: "jan", role: "user"};
 
-    await getHandler("put", "/:id")({params: {id: users[0]._id.toString()}, body}, response);
+    await getHandler("put", "/:id")({params: {id: users[0]._id.toString()}, body, session}, response);
 
     assert.equal(response.statusCode, 200);
     assert.equal(users[0].pendingPassword, "new-hash");
 });
 
+delete require.cache[activityLogPath];
 delete require.cache[routePath];
 delete require.cache[databasePath];

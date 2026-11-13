@@ -4,6 +4,18 @@ const {ObjectId} = require("mongodb");
 
 const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./router");
+const activityLogPath = require.resolve("../../utils/activityLog");
+const loggedActivities = [];
+const session = {user: {id: "admin-id", login: "ada"}};
+
+require.cache[activityLogPath] = {
+    id: activityLogPath,
+    filename: activityLogPath,
+    loaded: true,
+    exports: async (activity) => {
+        loggedActivities.push(activity);
+    },
+};
 const users = [
     {
         _id: new ObjectId(),
@@ -164,12 +176,16 @@ test("creates an administrator with a hashed password", async () => {
                 password: "secret123",
                 role: "admin",
             },
+            session,
         },
         response,
     );
 
     assert.equal(response.statusCode, 201);
     assert.equal(insertedUser.role, "admin");
+    assert.equal(loggedActivities.at(-1).targetType, "user");
+    assert.equal(loggedActivities.at(-1).action, "create");
+    assert.equal(loggedActivities.at(-1).targetId, insertedUser._id);
     assert.notEqual(insertedUser.password, "secret123");
     assert.equal(response.body.user.password, undefined);
 });
@@ -206,6 +222,7 @@ test("updates and deletes a user", async () => {
                 login: "jan",
                 role: "admin",
             },
+            session,
         },
         response,
     );
@@ -214,10 +231,13 @@ test("updates and deletes a user", async () => {
     assert.equal(response.body.user.lastname, "Zmieniony");
     assert.equal(response.body.user.role, "admin");
     assert.equal(response.body.user.password, undefined);
+    assert.equal(loggedActivities.at(-1).action, "update");
 
-    await getHandler("delete", "/:id")({params: {id: userId}}, response);
+    await getHandler("delete", "/:id")({params: {id: userId}, session}, response);
 
     assert.equal(response.statusCode, 200);
+    assert.equal(loggedActivities.at(-1).action, "delete");
+    assert.equal(loggedActivities.at(-1).details, "Usunięto konto jan");
 });
 
 test("rejects invalid user data and ids", async () => {
@@ -245,5 +265,6 @@ test("does not allow deleting the current administrator", async () => {
     assert.equal(response.statusCode, 400);
 });
 
+delete require.cache[activityLogPath];
 delete require.cache[routePath];
 delete require.cache[databasePath];

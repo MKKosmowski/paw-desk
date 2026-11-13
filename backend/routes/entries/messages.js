@@ -2,6 +2,7 @@ const express = require("express");
 const {ObjectId} = require("mongodb");
 const {db} = require("../../db");
 const validateMessageData = require("./messageValidation");
+const logActivity = require("../../utils/activityLog");
 
 const router = express.Router();
 const isAdmin = (req) => req.session.user?.role === "admin";
@@ -106,6 +107,13 @@ router.post("/entry/:id/messages", async (req, res) => {
                     },
                 },
             );
+            await logActivity({
+                user: req.session.user,
+                targetType: "entry",
+                action: "close",
+                targetId: entryId,
+                details: entry.title,
+            });
         }
 
         return res.status(201).json({message: "Wiadomość dodano poprawnie"});

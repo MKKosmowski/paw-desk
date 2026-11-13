@@ -1,0 +1,82 @@
+<main class="activity-log" aria-labelledby="activity-log-title">
+  <header class="activity-log__heading">
+    <div>
+      <button class="admin-back-button" type="button" (click)="back.emit()">
+        <span aria-hidden="true">←</span>
+        Panel administratora
+      </button>
+      <span class="dashboard-eyebrow">Panel administracyjny</span>
+      <h1 id="activity-log-title">Logi aktywności</h1>
+      <p>Sprawdź, kto i kiedy zmienił konta, wpisy oraz kategorie.</p>
+    </div>
+  </header>
+
+  <div *ngIf="error()" class="alert dashboard-alert alert-danger d-flex align-items-center gap-2" role="status">
+    <span aria-hidden="true">!</span>
+    {{ error() }}
+  </div>
+
+  <section class="log-panel" aria-labelledby="log-list-title">
+    <div class="log-panel__header">
+      <div>
+        <span class="section-kicker">Historia zmian</span>
+        <h2 id="log-list-title">Ostatnie zdarzenia</h2>
+      </div>
+      <span class="entries-count">{{ pagination().total }} zdarzeń</span>
+    </div>
+
+    <div class="log-filters">
+      <label class="form-label" for="log-target-filter">Typ obiektu</label>
+      <select
+        id="log-target-filter"
+        class="form-select"
+        [(ngModel)]="targetType"
+        (ngModelChange)="resetAndFetch()"
+      >
+        <option value="">Wszystkie</option>
+        <option value="user">Konta</option>
+        <option value="entry">Wpisy</option>
+        <option value="category">Kategorie</option>
+      </select>
+    </div>
+
+    <div *ngIf="logs().length; else emptyLogs" class="log-list">
+      <article *ngFor="let log of logs()" class="log-row">
+        <span class="log-badge log-badge--{{ log.targetType }}">
+          {{ targetLabel(log.targetType) }} · {{ actionLabel(log.action) }}
+        </span>
+        <div class="log-row__content">
+          <h3>{{ log.details || 'Brak opisu' }}</h3>
+          <span>{{ log.userLogin }} · {{ log.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #emptyLogs>
+      <div class="log-empty">
+        <h3>Brak logów</h3>
+        <p>Nie ma jeszcze żadnych zdarzeń dla wybranego filtra.</p>
+      </div>
+    </ng-template>
+
+    <div *ngIf="pagination().totalPages > 1" class="log-pagination">
+      <button
+        class="btn dashboard-action-button dashboard-action-button--secondary"
+        type="button"
+        [disabled]="pagination().page === 1"
+        (click)="goToPage(pagination().page - 1)"
+      >
+        Poprzednia
+      </button>
+      <span>Strona {{ pagination().page }} z {{ pagination().totalPages }}</span>
+      <button
+        class="btn dashboard-action-button dashboard-action-button--secondary"
+        type="button"
+        [disabled]="pagination().page === pagination().totalPages"
+        (click)="goToPage(pagination().page + 1)"
+      >
+        Następna
+      </button>
+    </div>
+  </section>
+</main>

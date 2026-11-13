@@ -185,6 +185,31 @@ schemas:
     properties:
       name: {type: string, minLength: 1, maxLength: 100}
 
+  # --- Logi aktywności ---
+
+  ActivityLogTargetType:
+    type: string
+    description: Rodzaj obiektu, którego dotyczy akcja.
+    enum: [user, entry, category]
+
+  ActivityLog:
+    type: object
+    description: |
+      Jeden zapis o udanej akcji. Login i opis są kopiami z chwili akcji, więc log
+      pozostaje czytelny po usunięciu użytkownika lub wpisu.
+      Możliwe akcje: `register`, `create`, `update`, `delete`, `close`,
+      `password_request`, `password_approve`, `password_reject`.
+    required: [_id, userId, userLogin, targetType, action, targetId, details, createdAt]
+    properties:
+      _id: {$ref: '#/schemas/ObjectId'}
+      userId: {type: string, description: 'Identyfikator osoby, która wykonała akcję.', example: '650000000000000000000001'}
+      userLogin: {type: string, example: admin}
+      targetType: {$ref: '#/schemas/ActivityLogTargetType'}
+      action: {type: string, example: delete}
+      targetId: {type: string, description: 'Identyfikator obiektu, którego dotyczy akcja.', example: '650000000000000000000201'}
+      details: {type: string, description: 'Krótki opis po polsku (może być pusty).', example: Usunięto konto ewa}
+      createdAt: {type: string, format: date-time}
+
 parameters:
   IdPath:
     name: id

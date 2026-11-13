@@ -18,15 +18,22 @@ porządki i drobne poprawki, potem funkcje dodatkowe, na końcu screeny i ZIP
 
 ## Funkcje dodatkowe (kryterium „dodatkowe funkcje")
 
-### Logi aktywności admina
+### Logi aktywności
 
-- [ ] Zapisywać w bazie, co i kiedy zrobił admin (np. usunięcie lub edycja
-  użytkownika, zmiana kategorii, usunięcie wpisu).
-- [ ] Endpoint listy logów dostępny tylko dla admina.
-- [ ] Prosty widok logów w panelu administratora.
-- [ ] Test backendu dla zapisu logu.
-- [ ] Zaktualizować `seed/data.json` i `seed/SCHEMA.md`, jeśli powstaje nowa
-  kolekcja.
+Szczegółowy plan: `docs/plans/logi-aktywnosci.md`.
+
+- [x] Zapisywać w bazie (kolekcja `logs`), kto, co i kiedy zrobił – dla
+  wszystkich użytkowników, nie tylko admina:
+  - konta: rejestracja, dodanie/edycja/usunięcie przez admina, prośba o
+    zmianę hasła oraz jej akceptacja/odrzucenie (bez logowania i wylogowania),
+  - wpisy: dodanie, edycja, usunięcie, zamknięcie wiadomością (bez
+    pozostałych operacji na wiadomościach),
+  - kategorie: dodanie, zmiana nazwy, usunięcie.
+- [x] Endpoint listy logów dostępny tylko dla admina.
+- [x] Prosty widok logów w panelu administratora.
+- [x] Test backendu dla zapisu logu.
+- [x] Zaktualizować `docs/api/`, `seed/data.json`, `seed/SCHEMA.md` i opis
+  seeda w README (nowa kolekcja `logs`).
 
 ### Upload plików
 

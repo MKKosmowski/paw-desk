@@ -228,7 +228,7 @@ a { text-decoration: none; }
 .admin-dashboard__cards {
   display: grid;
   gap: 18px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   min-height: 390px;
 }
 
@@ -313,6 +313,11 @@ a { text-decoration: none; }
   color: var(--app-orange-text);
 }
 
+.admin-dashboard-card--logs .admin-dashboard-card__icon {
+  background: var(--app-success-bg);
+  color: var(--app-success-text);
+}
+
 .admin-dashboard-card__content {
   display: flex;
   flex-direction: column;
@@ -369,6 +374,17 @@ a { text-decoration: none; }
 
 .admin-dashboard-card--users .admin-dashboard-card__arrow {
   color: var(--app-violet-text);
+}
+
+@media (max-width: 1099.98px) {
+  .admin-dashboard__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+  }
+
+  .admin-dashboard-card {
+    min-height: 260px;
+  }
 }
 
 @media (max-width: 800px) {

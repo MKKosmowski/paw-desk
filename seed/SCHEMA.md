@@ -1,6 +1,6 @@
 # Schemat `seed/data.json`
 
-Plik zawiera dane czterech kolekcji MongoDB. Każdy klucz najwyższego poziomu to
+Plik zawiera dane pięciu kolekcji MongoDB. Każdy klucz najwyższego poziomu to
 **dokładna nazwa kolekcji** w bazie:
 
 | Klucz w pliku | Kolekcja w MongoDB | Wymagana liczba rekordów |
@@ -9,6 +9,7 @@ Plik zawiera dane czterech kolekcji MongoDB. Każdy klucz najwyższego poziomu t
 | `categories`  | `categories`       | min. 2 |
 | `entry`       | `entry`            | **min. 100** (wymaganie z `projekt.md`) |
 | `messages`    | `messages`         | min. 2 |
+| `logs`        | `logs`             | min. 10 (wszystkie trzy `targetType`) |
 
 > Kolekcja z wpisami nazywa się w kodzie backendu `entry` (liczba pojedyncza),
 > nie `entries` — import musi użyć tej samej nazwy.
@@ -33,6 +34,8 @@ odzwierciedlać, bo inaczej filtry w zapytaniach nic nie znajdą:
 | `entry.closedBy` | **string** | `"650000000000000000000002"` |
 | `messages.userId` | **string** | `"650000000000000000000002"` |
 | `messages.entryId` | **ObjectId** | `{ "$oid": "..." }` |
+| `logs.userId` | **string** | `"650000000000000000000001"` |
+| `logs.targetId` | **string** | `"650000000000000000000201"` |
 
 ## Pola kolekcji
 
@@ -94,6 +97,19 @@ Konta z przykładowych rekordów (`admin`, `jan`) mają hasło `haslo123`.
 | `isEntryAuthor` | boolean | tak | `true`, gdy `messages.userId` == `entry.userId` wpisu, którego dotyczy wiadomość. |
 | `createdAt` | Date | tak | Nie wcześniej niż `entry.createdAt`. |
 
+### `logs` (logi aktywności)
+
+| Pole | Typ | Wymagane | Opis / zasady |
+|------|-----|----------|---------------|
+| `_id` | ObjectId | tak | |
+| `userId` | string | tak | `_id` osoby, która wykonała akcję (jako string). |
+| `userLogin` | string | tak | Login tej osoby w chwili akcji (kopia – log ma być czytelny po usunięciu konta). |
+| `targetType` | string | tak | `"user"`, `"entry"` albo `"category"`. |
+| `action` | string | tak | `register`, `create`, `update`, `delete`, `close`, `password_request`, `password_approve` albo `password_reject`. |
+| `targetId` | string | tak | `_id` obiektu, którego dotyczy akcja (jako string). Może wskazywać obiekt już usunięty. |
+| `details` | string | tak | Krótki opis po polsku (może być pusty). |
+| `createdAt` | Date | tak | Kiedy wykonano akcję; nie wcześniej niż utworzenie obiektu. |
+
 ## Zasady spójności
 
 - Każde `entry.userId`, `entry.closedBy` i `messages.userId` wskazuje na
@@ -102,5 +118,8 @@ Konta z przykładowych rekordów (`admin`, `jan`) mają hasło `haslo123`.
 - Każde `messages.entryId` wskazuje na istniejący `entry._id`.
 - `_id` w obrębie jednej kolekcji nie mogą się powtarzać. W przykładach użyto
   końcówek: `…0xx` użytkownicy, `…1xx` kategorie, `…2xx` wpisy,
-  `…3xx` wiadomości (24 znaki hex, np. `650000000000000000000201`).
+  `…3xx` wiadomości, `…4xx` logi (24 znaki hex, np. `650000000000000000000201`).
 - Wpis ze `status: "closed"` ma `closedAt` i `closedBy`.
+- `logs.userId` wskazuje na istniejące konto albo na konto usunięte (wtedy
+  `userLogin` i `details` wyjaśniają, kogo dotyczy). To samo dotyczy
+  `logs.targetId` – log nie wymaga, żeby obiekt nadal istniał.

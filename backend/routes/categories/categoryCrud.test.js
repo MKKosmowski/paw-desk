@@ -4,6 +4,18 @@ const {ObjectId} = require("mongodb");
 
 const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./router");
+const activityLogPath = require.resolve("../../utils/activityLog");
+const loggedActivities = [];
+const session = {user: {id: "admin-id", login: "ada"}};
+
+require.cache[activityLogPath] = {
+    id: activityLogPath,
+    filename: activityLogPath,
+    loaded: true,
+    exports: async (activity) => {
+        loggedActivities.push(activity);
+    },
+};
 const categories = [
     {_id: new ObjectId(), name: "techniczna", normalizedName: "techniczna"},
 ];
@@ -156,12 +168,15 @@ test("creates a category", async () => {
     const response = createResponse();
 
     await getHandler("post", "/")(
-        {body: {name: "  Nowa kategoria  "}},
+        {body: {name: "  Nowa kategoria  "}, session},
         response,
     );
 
     assert.equal(response.statusCode, 201);
     assert.equal(response.body.category.name, "Nowa kategoria");
+    assert.equal(loggedActivities.at(-1).targetType, "category");
+    assert.equal(loggedActivities.at(-1).action, "create");
+    assert.equal(loggedActivities.at(-1).details, "Nowa kategoria");
 });
 
 test("rejects duplicate category names", async () => {
@@ -190,21 +205,25 @@ test("updates a category", async () => {
     const categoryId = categories[0]._id.toString();
 
     await getHandler("put", "/:id")(
-        {params: {id: categoryId}, body: {name: "zaktualizowana"}},
+        {params: {id: categoryId}, body: {name: "zaktualizowana"}, session},
         response,
     );
 
     assert.equal(response.statusCode, 200);
     assert.equal(response.body.category.name, "zaktualizowana");
+    assert.equal(loggedActivities.at(-1).action, "update");
+    assert.ok(loggedActivities.at(-1).details.endsWith("→ zaktualizowana"));
 });
 
 test("deletes a category", async () => {
     const response = createResponse();
     const categoryId = categories[0]._id.toString();
 
-    await getHandler("delete", "/:id")({params: {id: categoryId}}, response);
+    await getHandler("delete", "/:id")({params: {id: categoryId}, session}, response);
 
     assert.equal(response.statusCode, 200);
+    assert.equal(loggedActivities.at(-1).action, "delete");
+    assert.equal(loggedActivities.at(-1).details, "zaktualizowana");
     assert.deepEqual(entryUpdateFilter, {
         category: {$regex: "^zaktualizowana$", $options: "i"},
     });
@@ -227,5 +246,6 @@ test("rejects an empty category name", async () => {
     assert.equal(response.statusCode, 400);
 });
 
+delete require.cache[activityLogPath];
 delete require.cache[routePath];
 delete require.cache[databasePath];

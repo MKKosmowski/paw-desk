@@ -2,6 +2,7 @@ const express = require("express");
 // const fs = require("fs");
 const {db} = require("../../db");
 const bcrypt = require("bcrypt");
+const logActivity = require("../../utils/activityLog");
 // const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
 
 const router = express.Router();
@@ -69,7 +70,14 @@ router.post("/", async (req, res) => {
             role: "user",
         }
 
-        await users.insertOne({...cleanUser, createdAt: new Date(), updatedAt: new Date()});
+        const result = await users.insertOne({...cleanUser, createdAt: new Date(), updatedAt: new Date()});
+        await logActivity({
+            user: {id: result.insertedId, login},
+            targetType: "user",
+            action: "register",
+            targetId: result.insertedId,
+            details: `Rejestracja konta ${login}`,
+        });
 
         return res.status(201).send({message: "Pomyślnie dodano użytkownika"});
     } catch (err) {

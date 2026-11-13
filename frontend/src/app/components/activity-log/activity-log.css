@@ -1,0 +1,161 @@
+.activity-log {
+  margin: 0 auto;
+  max-width: 1140px;
+  padding: 48px 24px 72px;
+}
+
+.activity-log__heading {
+  margin-bottom: 36px;
+}
+
+.activity-log__heading h1 {
+  font-size: clamp(2.35rem, 5vw, 3.75rem);
+  letter-spacing: -.065em;
+  line-height: 1;
+  margin: 13px 0 15px;
+}
+
+.activity-log__heading p {
+  color: var(--app-muted);
+  font-size: .98rem;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 560px;
+}
+
+.log-panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  box-shadow: var(--app-shadow-md);
+  padding: 26px;
+}
+
+.log-panel__header {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--app-border);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+}
+
+.log-panel h2 {
+  font-size: 1.3rem;
+  letter-spacing: -.03em;
+  margin: 8px 0 0;
+}
+
+.log-filters {
+  margin-bottom: 20px;
+  max-width: 260px;
+}
+
+.log-list {
+  display: grid;
+  gap: 10px;
+}
+
+.log-row {
+  align-items: center;
+  border: 1px solid var(--app-border-subtle);
+  border-radius: 11px;
+  display: flex;
+  gap: 13px;
+  padding: 13px 15px;
+}
+
+.log-badge {
+  background: var(--app-tint);
+  border-radius: 20px;
+  color: var(--app-accent-strong);
+  flex: 0 0 auto;
+  font-size: .68rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+
+.log-badge--user {
+  background: var(--app-violet-bg);
+  color: var(--app-violet-text);
+}
+
+.log-badge--category {
+  background: var(--app-orange-bg);
+  color: var(--app-orange-text);
+}
+
+.log-row__content {
+  min-width: 0;
+}
+
+.log-row__content h3 {
+  font-size: .95rem;
+  margin: 0 0 3px;
+  overflow-wrap: anywhere;
+}
+
+.log-row__content span {
+  color: var(--app-muted);
+  font-size: .74rem;
+}
+
+.log-empty {
+  background: var(--app-surface-subtle);
+  border: 1px dashed var(--app-border-strong);
+  border-radius: 12px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.log-empty h3 {
+  font-size: 1.05rem;
+  margin: 0 0 8px;
+}
+
+.log-empty p {
+  color: var(--app-muted);
+  font-size: .84rem;
+  margin: 0;
+}
+
+.log-pagination {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 767.98px) {
+  .activity-log {
+    padding: 34px 16px 52px;
+  }
+
+  .activity-log__heading {
+    margin-bottom: 28px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .log-panel {
+    padding: 20px;
+  }
+
+  .log-panel__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .log-filters {
+    max-width: none;
+  }
+
+  .log-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

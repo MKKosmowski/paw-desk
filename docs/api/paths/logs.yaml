@@ -1,0 +1,39 @@
+# Logi aktywności: lista dla administratora.
+# Każdy klucz najwyższego poziomu to jedna ścieżka (patrz paths w openapi.yaml).
+
+admin-logs:
+  get:
+    tags: [Logi (admin)]
+    summary: Lista logów aktywności
+    description: |
+      Logi od najnowszych, ze stronicowaniem i opcjonalnym filtrem po typie obiektu.
+      Logi zapisuje backend po udanej operacji na kontach, wpisach i kategoriach
+      (nie są zapisywane: logowanie, wylogowanie i operacje na wiadomościach).
+      Domyślny `limit` to 20.
+    parameters:
+      - {$ref: '../components.yaml#/parameters/Page'}
+      - name: limit
+        in: query
+        description: Liczba logów na stronie.
+        schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      - name: targetType
+        in: query
+        description: Pokaż tylko logi o danym typie obiektu.
+        schema: {$ref: '../components.yaml#/schemas/ActivityLogTargetType'}
+    responses:
+      '200':
+        description: Strona logów.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [logs, pagination]
+              properties:
+                logs:
+                  type: array
+                  items: {$ref: '../components.yaml#/schemas/ActivityLog'}
+                pagination: {$ref: '../components.yaml#/schemas/Pagination'}
+      '400': {$ref: '../components.yaml#/responses/BadRequest'}
+      '401': {$ref: '../components.yaml#/responses/Unauthorized'}
+      '403': {$ref: '../components.yaml#/responses/Forbidden'}
+      '500': {$ref: '../components.yaml#/responses/ServerError'}

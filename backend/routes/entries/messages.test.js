@@ -3,6 +3,17 @@ const test = require("node:test");
 
 const databasePath = require.resolve("../../db");
 const routePath = require.resolve("./messages");
+const activityLogPath = require.resolve("../../utils/activityLog");
+const loggedActivities = [];
+
+require.cache[activityLogPath] = {
+    id: activityLogPath,
+    filename: activityLogPath,
+    loaded: true,
+    exports: async (activity) => {
+        loggedActivities.push(activity);
+    },
+};
 let insertedMessage;
 let entryUpdate;
 let messageUpdateFilter;
@@ -11,6 +22,7 @@ let requestedUserId;
 let foundEntry = {
     _id: "507f1f77bcf86cd799439011",
     userId: "entry-owner",
+    title: "Tytuł wpisu",
     status: "in_progress",
 };
 
@@ -112,7 +124,7 @@ test("adds a message and closes the entry when requested", async () => {
         {
             params: {id: "507f1f77bcf86cd799439011"},
             body: {content: "Rozwiązanie problemu", closeEntry: true},
-            session: {userId: "entry-owner"},
+            session: {userId: "entry-owner", user: {id: "entry-owner", login: "jan"}},
         },
         response,
     );
@@ -121,6 +133,9 @@ test("adds a message and closes the entry when requested", async () => {
     assert.equal(insertedMessage.entryId.toString(), "507f1f77bcf86cd799439011");
     assert.equal(insertedMessage.isEntryAuthor, true);
     assert.equal(entryUpdate.update.$set.status, "closed");
+    assert.equal(loggedActivities.at(-1).targetType, "entry");
+    assert.equal(loggedActivities.at(-1).action, "close");
+    assert.equal(loggedActivities.at(-1).details, "Tytuł wpisu");
 });
 
 test("rejects closing an entry when the current user is not the owner", async () => {
@@ -236,5 +251,6 @@ test("rejects an invalid entry id", async () => {
     assert.equal(response.statusCode, 400);
 });
 
+delete require.cache[activityLogPath];
 delete require.cache[routePath];
 delete require.cache[databasePath];
