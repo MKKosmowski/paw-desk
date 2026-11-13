@@ -11,24 +11,28 @@ describe('ActivityLogComponent', () => {
 
   beforeEach(async () => {
     activityLogServiceMock = {
-      getLogs: vi.fn((query, onSuccess) => onSuccess({
-        logs: [{
-          _id: 'log-id',
-          userId: 'user-id',
-          userLogin: 'ada',
-          targetType: 'entry',
-          action: 'delete',
-          targetId: 'entry-id',
-          details: 'Zepsuty projektor',
-          createdAt: '2026-11-06T09:30:00.000Z',
-        }],
-        pagination: {page: query.page, limit: query.limit, total: 1, totalPages: 1},
-      })),
+      getLogs: vi.fn((query, onSuccess) =>
+        onSuccess({
+          logs: [
+            {
+              _id: 'log-id',
+              userId: 'user-id',
+              userLogin: 'ada',
+              targetType: 'entry',
+              action: 'delete',
+              targetId: 'entry-id',
+              details: 'Zepsuty projektor',
+              createdAt: '2026-11-06T09:30:00.000Z',
+            },
+          ],
+          pagination: { page: query.page, limit: query.limit, total: 1, totalPages: 1 },
+        }),
+      ),
     };
 
     await TestBed.configureTestingModule({
       imports: [ActivityLogComponent],
-      providers: [{provide: ActivityLog, useValue: activityLogServiceMock}],
+      providers: [{ provide: ActivityLog, useValue: activityLogServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ActivityLogComponent);
@@ -51,14 +55,28 @@ describe('ActivityLogComponent', () => {
     component.resetAndFetch();
 
     expect(activityLogServiceMock.getLogs).toHaveBeenLastCalledWith(
-      {page: 1, limit: 20, targetType: 'user'},
+      { page: 1, limit: 20, targetType: 'user' },
+      expect.any(Function),
+      expect.any(Function),
+    );
+  });
+
+  it('reloads logs with the date range from the first page', () => {
+    component.dateFrom = '2026-11-01';
+    component.dateTo = '2026-11-30';
+    component.resetAndFetch();
+
+    expect(activityLogServiceMock.getLogs).toHaveBeenLastCalledWith(
+      { page: 1, limit: 20, dateFrom: '2026-11-01', dateTo: '2026-11-30' },
       expect.any(Function),
       expect.any(Function),
     );
   });
 
   it('shows an error when loading fails', () => {
-    activityLogServiceMock.getLogs.mockImplementation((query, onSuccess, onError) => onError('Brak uprawnień'));
+    activityLogServiceMock.getLogs.mockImplementation((query, onSuccess, onError) =>
+      onError('Brak uprawnień'),
+    );
 
     component.fetchLogs();
     fixture.detectChanges();

@@ -15,6 +15,8 @@ export interface ActivityLogQuery {
   page: number;
   limit: number;
   targetType?: ActivityLogTargetType;
+  dateFrom?: string; // data w formacie RRRR-MM-DD
+  dateTo?: string; // data w formacie RRRR-MM-DD
 }
 
 export interface ActivityLogsResponse {

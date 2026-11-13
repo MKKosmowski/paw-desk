@@ -19,6 +19,13 @@ export class ActivityLog {
     if (query.targetType) {
       params = params.set('targetType', query.targetType);
     }
+    // Daty z formularza (lokalne dni) zamieniamy na początek i koniec dnia w ISO.
+    if (query.dateFrom) {
+      params = params.set('dateFrom', new Date(`${query.dateFrom}T00:00:00`).toISOString());
+    }
+    if (query.dateTo) {
+      params = params.set('dateTo', new Date(`${query.dateTo}T23:59:59.999`).toISOString());
+    }
 
     this.httpClient
       .get<ActivityLogsResponse>(`${API_URL}/api/admin/logs`, { params, withCredentials: true })

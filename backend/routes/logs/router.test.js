@@ -98,8 +98,30 @@ test("supports page, limit and target type filter", async () => {
     assert.equal(listedLimit, 5);
 });
 
+test("supports date range filter", async () => {
+    const response = createResponse();
+
+    await handler({query: {dateFrom: "2026-11-01T00:00:00.000Z", dateTo: "2026-11-30T23:59:59.999Z"}}, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(listedFilter, {
+        createdAt: {
+            $gte: new Date("2026-11-01T00:00:00.000Z"),
+            $lte: new Date("2026-11-30T23:59:59.999Z"),
+        },
+    });
+});
+
 test("rejects invalid list parameters", async () => {
-    for (const query of [{targetType: "message"}, {limit: "999"}, {page: "0"}]) {
+    const invalidQueries = [
+        {targetType: "message"},
+        {limit: "999"},
+        {page: "0"},
+        {dateFrom: "nie-data"},
+        {dateTo: "nie-data"},
+        {dateFrom: "2026-12-01T00:00:00.000Z", dateTo: "2026-11-01T00:00:00.000Z"},
+    ];
+    for (const query of invalidQueries) {
         const response = createResponse();
 
         await handler({query}, response);

@@ -47,8 +47,11 @@
 }
 
 .log-filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 20px;
-  max-width: 260px;
+  max-width: 720px;
 }
 
 .log-list {
@@ -150,6 +153,7 @@
   }
 
   .log-filters {
+    grid-template-columns: 1fr;
     max-width: none;
   }
 

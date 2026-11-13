@@ -20,21 +20,53 @@ function parsePositiveInteger(value, fallback, maximum) {
     return number <= maximum ? number : null;
 }
 
+// Zwraca undefined, gdy brak parametru, Date dla poprawnej daty (ISO) albo null dla błędnej.
+function parseDate(value) {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    const date = typeof value === "string" ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
 function parseListOptions(query) {
     query = query || {};
     const page = parsePositiveInteger(query.page, DEFAULT_PAGE, Number.MAX_SAFE_INTEGER);
     const limit = parsePositiveInteger(query.limit, DEFAULT_LIMIT, MAX_LIMIT);
     const targetType = query.targetType;
+    const dateFrom = parseDate(query.dateFrom);
+    const dateTo = parseDate(query.dateTo);
 
     if (
         page === null ||
         limit === null ||
+        dateFrom === null ||
+        dateTo === null ||
+        (dateFrom && dateTo && dateFrom > dateTo) ||
         (targetType !== undefined && (typeof targetType !== "string" || !TARGET_TYPES.has(targetType)))
     ) {
         return null;
     }
 
-    return {page, limit, targetType};
+    return {page, limit, targetType, dateFrom, dateTo};
+}
+
+function buildFilter(options) {
+    const filter = {};
+    if (options.targetType) {
+        filter.targetType = options.targetType;
+    }
+    if (options.dateFrom || options.dateTo) {
+        filter.createdAt = {};
+        if (options.dateFrom) {
+            filter.createdAt.$gte = options.dateFrom;
+        }
+        if (options.dateTo) {
+            filter.createdAt.$lte = options.dateTo;
+        }
+    }
+    return filter;
 }
 
 function toPublicLog(log) {
@@ -47,7 +79,7 @@ router.get("/", async (req, res) => {
         return res.status(400).json({message: "Nieprawidłowe parametry listy logów"});
     }
 
-    const filter = options.targetType ? {targetType: options.targetType} : {};
+    const filter = buildFilter(options);
 
     try {
         const logsCollection = db.collection("logs");

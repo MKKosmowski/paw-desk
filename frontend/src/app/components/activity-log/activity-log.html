@@ -26,18 +26,42 @@
     </div>
 
     <div class="log-filters">
-      <label class="form-label" for="log-target-filter">Typ obiektu</label>
-      <select
-        id="log-target-filter"
-        class="form-select"
-        [(ngModel)]="targetType"
-        (ngModelChange)="resetAndFetch()"
-      >
-        <option value="">Wszystkie</option>
-        <option value="user">Konta</option>
-        <option value="entry">Wpisy</option>
-        <option value="category">Kategorie</option>
-      </select>
+      <div>
+        <label class="form-label" for="log-target-filter">Typ obiektu</label>
+        <select
+          id="log-target-filter"
+          class="form-select"
+          [(ngModel)]="targetType"
+          (ngModelChange)="resetAndFetch()"
+        >
+          <option value="">Wszystkie</option>
+          <option value="user">Konta</option>
+          <option value="entry">Wpisy</option>
+          <option value="category">Kategorie</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="log-date-from">Od dnia</label>
+        <input
+          id="log-date-from"
+          class="form-control"
+          type="date"
+          [max]="dateTo"
+          [(ngModel)]="dateFrom"
+          (ngModelChange)="resetAndFetch()"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="log-date-to">Do dnia</label>
+        <input
+          id="log-date-to"
+          class="form-control"
+          type="date"
+          [min]="dateFrom"
+          [(ngModel)]="dateTo"
+          (ngModelChange)="resetAndFetch()"
+        />
+      </div>
     </div>
 
     <div *ngIf="logs().length; else emptyLogs" class="log-list">

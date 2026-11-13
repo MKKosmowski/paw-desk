@@ -6,7 +6,7 @@ admin-logs:
     tags: [Logi (admin)]
     summary: Lista logów aktywności
     description: |
-      Logi od najnowszych, ze stronicowaniem i opcjonalnym filtrem po typie obiektu.
+      Logi od najnowszych, ze stronicowaniem i opcjonalnymi filtrami po typie obiektu i zakresie dat.
       Logi zapisuje backend po udanej operacji na kontach, wpisach i kategoriach
       (nie są zapisywane: logowanie, wylogowanie i operacje na wiadomościach).
       Domyślny `limit` to 20.
@@ -20,6 +20,16 @@ admin-logs:
         in: query
         description: Pokaż tylko logi o danym typie obiektu.
         schema: {$ref: '../components.yaml#/schemas/ActivityLogTargetType'}
+      - name: dateFrom
+        in: query
+        description: Pokaż tylko logi utworzone nie wcześniej niż w podanym momencie.
+        schema: {type: string, format: date-time}
+      - name: dateTo
+        in: query
+        description: |
+          Pokaż tylko logi utworzone nie później niż w podanym momencie.
+          Nie może być wcześniejsze niż `dateFrom`.
+        schema: {type: string, format: date-time}
     responses:
       '200':
         description: Strona logów.

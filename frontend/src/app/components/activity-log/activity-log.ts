@@ -38,9 +38,11 @@ export class ActivityLogComponent implements OnInit {
   readonly back = output<void>();
   readonly logs = signal<ActivityLogData[]>([]);
   readonly error = signal('');
-  readonly pagination = signal({page: 1, limit: 20, total: 0, totalPages: 0});
+  readonly pagination = signal({ page: 1, limit: 20, total: 0, totalPages: 0 });
 
   targetType: ActivityLogTargetType | '' = '';
+  dateFrom = '';
+  dateTo = '';
 
   ngOnInit() {
     this.fetchLogs();
@@ -50,7 +52,9 @@ export class ActivityLogComponent implements OnInit {
     const query: ActivityLogQuery = {
       page: this.pagination().page,
       limit: this.pagination().limit,
-      ...(this.targetType ? {targetType: this.targetType} : {}),
+      ...(this.targetType ? { targetType: this.targetType } : {}),
+      ...(this.dateFrom ? { dateFrom: this.dateFrom } : {}),
+      ...(this.dateTo ? { dateTo: this.dateTo } : {}),
     };
     this.activityLogService.getLogs(
       query,
@@ -64,7 +68,7 @@ export class ActivityLogComponent implements OnInit {
   }
 
   resetAndFetch() {
-    this.pagination.update((pagination) => ({...pagination, page: 1}));
+    this.pagination.update((pagination) => ({ ...pagination, page: 1 }));
     this.fetchLogs();
   }
 
@@ -72,7 +76,7 @@ export class ActivityLogComponent implements OnInit {
     if (page < 1 || page > this.pagination().totalPages) {
       return;
     }
-    this.pagination.update((pagination) => ({...pagination, page}));
+    this.pagination.update((pagination) => ({ ...pagination, page }));
     this.fetchLogs();
   }
 
