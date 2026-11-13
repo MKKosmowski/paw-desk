@@ -7,12 +7,19 @@ import { filter, map } from 'rxjs';
 import { CookieConsent } from './services/cookie-consent';
 import { ThemeService } from './services/theme';
 import { CookieConsentModalComponent } from './components/cookie-consent-modal/cookie-consent-modal';
+import { ToastContainerComponent } from './components/toast-container/toast-container';
 
 const PRIVACY_POLICY_PATH = '/polityka-prywatnosci';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, CommonModule, CookieConsentModalComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    CommonModule,
+    CookieConsentModalComponent,
+    ToastContainerComponent,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

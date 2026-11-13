@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 
 import { Signup } from './signup';
+import { ToastService } from '../../services/toast';
 import { User } from '../../services/user';
 
 describe('Signup', () => {
@@ -60,8 +61,10 @@ describe('Signup', () => {
     component.register({ valid: false, value: { password: 'abcde' } } as never);
 
     expect(register).not.toHaveBeenCalled();
-    expect(component.messageType()).toBe('error');
-    expect(component.message()).toBe('Hasło musi mieć co najmniej 6 znaków.');
+    expect(TestBed.inject(ToastService).toasts()[0]).toMatchObject({
+      type: 'error',
+      text: 'Hasło musi mieć co najmniej 6 znaków.',
+    });
   });
 
   it('does not send an invalid empty form', () => {
@@ -70,6 +73,6 @@ describe('Signup', () => {
     component.register({ valid: false, value: {} } as never);
 
     expect(register).not.toHaveBeenCalled();
-    expect(component.message()).toMatch(/uzupełnij/i);
+    expect(TestBed.inject(ToastService).toasts()[0].text).toMatch(/uzupełnij/i);
   });
 });

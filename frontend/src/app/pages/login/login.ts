@@ -3,6 +3,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LoginData } from '../../../models/user';
 import { PasswordResetModalComponent } from '../../components/password-reset-modal/password-reset-modal';
+import { ToastService } from '../../services/toast';
 import { User } from '../../services/user';
 
 @Component({
@@ -12,12 +13,11 @@ import { User } from '../../services/user';
   styleUrl: './login.css',
 })
 export class Login {
-  loginMessage = signal<string>('');
-  loginMessageIsSuccess = signal<boolean>(false);
   isResetOpen = signal<boolean>(false);
   resetError = signal<string>('');
   router = inject(Router);
   userService = inject(User);
+  toastService = inject(ToastService);
 
   openReset() {
     this.resetError.set('');
@@ -47,17 +47,15 @@ export class Login {
       { login, password: data.password },
       (message) => {
         this.closeReset();
-        this.loginMessageIsSuccess.set(true);
-        this.loginMessage.set(message);
+        this.toastService.success(message);
       },
       (message) => this.resetError.set(message || 'Nie udało się wysłać prośby.'),
     );
   }
 
   signIn(form: NgForm) {
-    this.loginMessageIsSuccess.set(false);
     if (!form.valid) {
-      this.loginMessage.set('Uzupełnij wymagane pola.');
+      this.toastService.error('Uzupełnij wymagane pola.');
       return;
     }
 
@@ -69,7 +67,7 @@ export class Login {
     this.userService.login(
       values,
       () => this.router.navigate(['/dashboard']),
-      (message) => this.loginMessage.set(`Błąd logowania ${message}`),
+      (message) => this.toastService.error(`Błąd logowania ${message}`),
     );
   }
 }

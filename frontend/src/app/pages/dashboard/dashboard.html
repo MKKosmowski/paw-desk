@@ -111,17 +111,6 @@
     </div>
   </section>
 
-  <div
-    *ngIf="entryInfo()"
-    class="alert dashboard-alert d-flex align-items-center gap-2"
-    [class.alert-danger]="entryInfoIsError()"
-    [class.alert-success]="!entryInfoIsError()"
-    role="status"
-  >
-    <span aria-hidden="true">{{ entryInfoIsError() ? '!' : '✓' }}</span>
-    {{ entryInfo() }}
-  </div>
-
   <section class="entries-section" aria-labelledby="entries-title">
     <div class="section-heading">
       <div>

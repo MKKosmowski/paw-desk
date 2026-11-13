@@ -23,6 +23,7 @@ import {
 import { Category as CategoryData } from '../../../models/category';
 import { Entry } from '../../services/entry';
 import { Category } from '../../services/category';
+import { ToastService } from '../../services/toast';
 import { User } from '../../services/user';
 import { EntryCardComponent } from '../../components/entry-card/entry-card';
 import { MessagesPanelComponent } from '../../components/messages-panel/messages-panel';
@@ -64,11 +65,11 @@ export class Dashboard implements OnInit {
   userService = inject(User);
   entryService = inject(Entry);
   categoryService = inject(Category);
+  toastService = inject(ToastService);
   isAdmin = computed(() => this.userService.currentUser()?.role === 'admin');
   adminView = signal<AdminView>('menu');
   passwordRequestCount = signal(0);
 
-  entryInfo = signal<string>('');
   entries = signal<EntryData[]>([]);
   categories = signal<CategoryData[]>([]);
   entryScope = signal<EntryScope>('mine');
@@ -98,7 +99,6 @@ export class Dashboard implements OnInit {
   activeModal = signal<ModalType>(null);
   pendingDeleteEntry = signal<EntryData | null>(null);
   formErrors = signal<FormErrors>({});
-  entryInfoIsError = signal<boolean>(false);
 
   ngOnInit() {
     this.route.queryParamMap.subscribe((params) => {
@@ -144,7 +144,7 @@ export class Dashboard implements OnInit {
   logout() {
     this.userService.logout(
       () => this.router.navigate(['/login']),
-      () => this.info.set('Błąd wylogowania'),
+      () => this.toastService.error('Błąd wylogowania'),
     );
   }
 
@@ -509,13 +509,11 @@ export class Dashboard implements OnInit {
   }
 
   private showInfo(message: string) {
-    this.entryInfo.set(message);
-    this.entryInfoIsError.set(false);
+    this.toastService.success(message);
   }
 
   private showError(message: string) {
-    this.entryInfo.set(message);
-    this.entryInfoIsError.set(true);
+    this.toastService.error(message);
   }
 
   private validateEntryForm(data: EntryFormData): boolean {

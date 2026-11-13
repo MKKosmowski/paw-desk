@@ -39,15 +39,6 @@
       <button class="btn auth-form__submit" type="submit" name="zarejestruj">Zarejestruj się</button>
     </form>
 
-    <p
-      class="auth-message"
-      [class.auth-message--success]="messageType() === 'success'"
-      [class.auth-message--error]="messageType() === 'error'"
-      [class.auth-message--visible]="message()"
-    >
-      {{ message() }}
-    </p>
-
     <p class="auth-card__footer">
       Masz już konto?
       <a routerLink="/login">Zaloguj się</a>

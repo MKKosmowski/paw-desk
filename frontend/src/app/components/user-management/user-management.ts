@@ -11,6 +11,7 @@ import {
   UserSort,
   UserSortOrder,
 } from '../../../models/user';
+import { ToastService } from '../../services/toast';
 import { User } from '../../services/user';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
 
@@ -22,11 +23,10 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
 })
 export class UserManagementComponent implements OnInit {
   private readonly userService = inject(User);
+  private readonly toastService = inject(ToastService);
 
   readonly back = output<void>();
   readonly users = signal<UserData[]>([]);
-  readonly info = signal('');
-  readonly infoIsError = signal(false);
   readonly formError = signal('');
   readonly isEditorOpen = signal(false);
   readonly editingUser = signal<UserData | null>(null);
@@ -216,12 +216,10 @@ export class UserManagementComponent implements OnInit {
   }
 
   private showInfo(message: string) {
-    this.info.set(message);
-    this.infoIsError.set(false);
+    this.toastService.success(message);
   }
 
   private showError(message: string) {
-    this.info.set(message);
-    this.infoIsError.set(true);
+    this.toastService.error(message);
   }
 }

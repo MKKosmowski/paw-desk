@@ -31,14 +31,6 @@
       Nie pamiętam hasła
     </button>
 
-    <p
-      class="auth-message"
-      [class.auth-message--visible]="loginMessage()"
-      [class.auth-message--success]="loginMessageIsSuccess()"
-    >
-      {{ loginMessage() }}
-    </p>
-
     <p class="auth-card__footer">
       Nie masz jeszcze konta?
       <a routerLink="/signup">Załóż je bezpłatnie</a>

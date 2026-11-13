@@ -122,31 +122,6 @@
   border-color: var(--app-danger-border);
   color: var(--app-danger-text);
 }
-.dashboard-alert {
-  border: 0;
-  border-radius: 10px;
-  font-size: 0.88rem;
-  margin-bottom: 28px;
-  padding: 11px 15px;
-}
-.dashboard-alert span {
-  align-items: center;
-  border-radius: 50%;
-  display: inline-flex;
-  font-size: 0.7rem;
-  font-weight: 800;
-  height: 20px;
-  justify-content: center;
-  width: 20px;
-}
-.alert-success span {
-  background: color-mix(in srgb, var(--app-success-text) 22%, transparent);
-  color: var(--app-success-text);
-}
-.alert-danger span {
-  background: color-mix(in srgb, var(--app-danger-text) 22%, transparent);
-  color: var(--app-danger-text);
-}
 .section-heading {
   align-items: end;
   border-bottom: 1px solid var(--app-border);

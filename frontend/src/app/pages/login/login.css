@@ -91,27 +91,12 @@
   color: var(--app-on-primary);
 }
 
-.auth-message {
-  color: var(--app-danger-text);
-  font-size: 0.88rem;
-  min-height: 20px;
-  margin: 18px 0 0;
-}
-
-.auth-message--success {
-  color: var(--app-success-text);
-}
-
 .auth-form__forgot {
   color: var(--app-accent);
   display: block;
   font-size: 0.88rem;
   margin: 10px auto 0;
   padding: 0;
-}
-
-.auth-message:not(.auth-message--visible) {
-  visibility: hidden;
 }
 
 .auth-card__footer {

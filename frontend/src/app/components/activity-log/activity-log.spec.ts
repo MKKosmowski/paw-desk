@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 
 import { ActivityLogComponent } from './activity-log';
 import { ActivityLog } from '../../services/activity-log';
+import { ToastService } from '../../services/toast';
 
 describe('ActivityLogComponent', () => {
   let component: ActivityLogComponent;
@@ -73,14 +74,16 @@ describe('ActivityLogComponent', () => {
     );
   });
 
-  it('shows an error when loading fails', () => {
+  it('shows an error toast when loading fails', () => {
     activityLogServiceMock.getLogs.mockImplementation((query, onSuccess, onError) =>
       onError('Brak uprawnień'),
     );
 
     component.fetchLogs();
-    fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Brak uprawnień');
+    expect(TestBed.inject(ToastService).toasts()[0]).toMatchObject({
+      type: 'error',
+      text: 'Brak uprawnień',
+    });
   });
 });

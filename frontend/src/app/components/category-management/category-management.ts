@@ -9,6 +9,7 @@ import {
   CategorySortOrder,
 } from '../../../models/category';
 import { Category } from '../../services/category';
+import { ToastService } from '../../services/toast';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
 
 @Component({
@@ -19,16 +20,15 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
 })
 export class CategoryManagementComponent implements OnInit {
   private readonly categoryService = inject(Category);
+  private readonly toastService = inject(ToastService);
 
   readonly back = output<void>();
   readonly categories = signal<CategoryData[]>([]);
-  readonly info = signal('');
-  readonly infoIsError = signal(false);
   readonly formError = signal('');
   readonly isEditorOpen = signal(false);
   readonly editingCategory = signal<CategoryData | null>(null);
   readonly pendingDelete = signal<CategoryData | null>(null);
-  readonly pagination = signal({page: 1, limit: 10, total: 0, totalPages: 0});
+  readonly pagination = signal({ page: 1, limit: 10, total: 0, totalPages: 0 });
 
   categoryName = '';
   search = '';
@@ -45,7 +45,7 @@ export class CategoryManagementComponent implements OnInit {
       limit: this.pagination().limit,
       sort: this.sort,
       order: this.order,
-      ...(this.search.trim() ? {search: this.search.trim()} : {}),
+      ...(this.search.trim() ? { search: this.search.trim() } : {}),
     };
     this.categoryService.getCategories(
       query,
@@ -58,7 +58,7 @@ export class CategoryManagementComponent implements OnInit {
   }
 
   resetAndFetch() {
-    this.pagination.update((pagination) => ({...pagination, page: 1}));
+    this.pagination.update((pagination) => ({ ...pagination, page: 1 }));
     this.fetchCategories();
   }
 
@@ -66,7 +66,7 @@ export class CategoryManagementComponent implements OnInit {
     if (page < 1 || page > this.pagination().totalPages) {
       return;
     }
-    this.pagination.update((pagination) => ({...pagination, page}));
+    this.pagination.update((pagination) => ({ ...pagination, page }));
     this.fetchCategories();
   }
 
@@ -153,12 +153,10 @@ export class CategoryManagementComponent implements OnInit {
   }
 
   private showInfo(message: string) {
-    this.info.set(message);
-    this.infoIsError.set(false);
+    this.toastService.success(message);
   }
 
   private showError(message: string) {
-    this.info.set(message);
-    this.infoIsError.set(true);
+    this.toastService.error(message);
   }
 }

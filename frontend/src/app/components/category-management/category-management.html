@@ -15,17 +15,6 @@
     </button>
   </header>
 
-  <div
-    *ngIf="info()"
-    class="alert dashboard-alert d-flex align-items-center gap-2"
-    [class.alert-danger]="infoIsError()"
-    [class.alert-success]="!infoIsError()"
-    role="status"
-  >
-    <span aria-hidden="true">{{ infoIsError() ? '!' : '✓' }}</span>
-    {{ info() }}
-  </div>
-
   <section class="category-panel" aria-labelledby="category-list-title">
     <div class="category-panel__header">
       <div>

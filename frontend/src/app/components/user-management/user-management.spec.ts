@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { UserManagementComponent } from './user-management';
+import { ToastService } from '../../services/toast';
 import { User } from '../../services/user';
 
 describe('UserManagementComponent', () => {
@@ -127,7 +128,10 @@ describe('UserManagementComponent', () => {
       expect.any(Function),
       expect.any(Function),
     );
-    expect(component.info()).toBe('Hasło zaakceptowane');
+    expect(TestBed.inject(ToastService).toasts()[0]).toMatchObject({
+      type: 'success',
+      text: 'Hasło zaakceptowane',
+    });
   });
 
   it('rejects a password request through the service', () => {

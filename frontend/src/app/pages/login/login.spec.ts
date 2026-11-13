@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import { Login } from './login';
+import { ToastService } from '../../services/toast';
 import { User } from '../../services/user';
 
 describe('Login', () => {
@@ -39,7 +40,10 @@ describe('Login', () => {
     component.signIn({ valid: false, value: {} } as never);
 
     expect(login).not.toHaveBeenCalled();
-    expect(component.loginMessage()).toMatch(/uzupełnij/i);
+    expect(TestBed.inject(ToastService).toasts()[0]).toMatchObject({
+      type: 'error',
+      text: 'Uzupełnij wymagane pola.',
+    });
   });
 
   it('does not send an invalid password reset request', () => {
@@ -72,7 +76,9 @@ describe('Login', () => {
       expect.any(Function),
     );
     expect(component.isResetOpen()).toBe(false);
-    expect(component.loginMessage()).toBe('Prośba wysłana');
-    expect(component.loginMessageIsSuccess()).toBe(true);
+    expect(TestBed.inject(ToastService).toasts()[0]).toMatchObject({
+      type: 'success',
+      text: 'Prośba wysłana',
+    });
   });
 });

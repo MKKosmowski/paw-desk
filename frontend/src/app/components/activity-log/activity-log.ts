@@ -8,6 +8,7 @@ import {
   ActivityLogTargetType,
 } from '../../../models/activity-log';
 import { ActivityLog } from '../../services/activity-log';
+import { ToastService } from '../../services/toast';
 
 const TARGET_LABELS: Record<ActivityLogTargetType, string> = {
   user: 'Konto',
@@ -34,10 +35,10 @@ const ACTION_LABELS: Record<string, string> = {
 })
 export class ActivityLogComponent implements OnInit {
   private readonly activityLogService = inject(ActivityLog);
+  private readonly toastService = inject(ToastService);
 
   readonly back = output<void>();
   readonly logs = signal<ActivityLogData[]>([]);
-  readonly error = signal('');
   readonly pagination = signal({ page: 1, limit: 20, total: 0, totalPages: 0 });
 
   targetType: ActivityLogTargetType | '' = '';
@@ -59,11 +60,10 @@ export class ActivityLogComponent implements OnInit {
     this.activityLogService.getLogs(
       query,
       (response) => {
-        this.error.set('');
         this.logs.set(response.logs);
         this.pagination.set(response.pagination);
       },
-      (message) => this.error.set(message || 'Błąd pobierania logów'),
+      (message) => this.toastService.error(message || 'Błąd pobierania logów'),
     );
   }
 

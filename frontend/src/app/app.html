@@ -66,6 +66,7 @@
     <a routerLink="/polityka-prywatnosci">Polityka prywatności</a>
   </div>
 </footer>
+<app-toast-container />
 @if (showCookieModal()) {
   <app-cookie-consent-modal (accept)="cookieConsent.accept()"></app-cookie-consent-modal>
 }
