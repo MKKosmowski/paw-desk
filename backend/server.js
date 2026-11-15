@@ -1,48 +1,12 @@
 require("dotenv").config();
 
 const express = require("express");
-const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
 const {rateLimit} = require("express-rate-limit");
 const helmet = require("helmet");
 
 const authMiddleware = require("./middlewares/auth.js");
-
-function isAllowedLanOrigin(origin) {
-	if (!origin) {
-		return true;
-	}
-
-	try {
-		const url = new URL(origin);
-		if (url.protocol !== "http:") {
-			return false;
-		}
-
-		const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-		if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {
-			return true;
-		}
-
-		if (/^f[cd][0-9a-f]{2}:/.test(hostname) || /^fe[89ab][0-9a-f]{2}:/.test(hostname)) {
-			return true;
-		}
-
-		const octets = hostname.split(".").map(Number);
-		if (octets.length !== 4 || octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)) {
-			return false;
-		}
-
-		return (
-			octets[0] === 10 ||
-			(octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
-			(octets[0] === 192 && octets[1] === 168)
-		);
-	} catch {
-		return false;
-	}
-}
 
 // Constants
 const SESSION_SECRET = process.env.SESSION_SECRET;
@@ -64,14 +28,6 @@ const PORT = 3000;
 app.use(
 	helmet({
 		crossOriginResourcePolicy: { policy: "same-site" },
-	}),
-);
-app.use(
-	cors({
-		origin: (origin, callback) => {
-			callback(null, isAllowedLanOrigin(origin));
-		},
-		credentials: true,
 	}),
 );
 app.use(express.json({limit: "100kb"}));

@@ -29,7 +29,7 @@ npm install
 npm start
 ```
 
-Frontend działa na `http://localhost:4200`.
+Frontend działa na `http://localhost:4200`. Żądania `/api/...` serwer `ng serve` przekazuje do backendu (`localhost:3000`) według `frontend/proxy.conf.json`, więc aplikację otwieraj zawsze przez `http://localhost:4200`.
 
 ## Dokumentacja API
 

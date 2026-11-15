@@ -12,7 +12,7 @@ import {
   EntryQuery,
 } from '../../models/entry';
 
-const API_URL = `http://${window.location.hostname}:3000`;
+const API_URL = '';
 
 @Injectable({
   providedIn: 'root',

@@ -24,7 +24,7 @@ describe('sessionInterceptor', () => {
     let error: HttpErrorResponse | undefined;
 
     user.login({login: 'jan', password: 'secret'}, () => {}, () => {});
-    httpTesting.expectOne('http://localhost:3000/api/login').flush({
+    httpTesting.expectOne('/api/login').flush({
       message: 'Zalogowano poprawnie',
       user: {id: '1', login: 'jan', firstname: 'Jan', lastname: 'Kowalski', role: 'user'},
     });
@@ -34,7 +34,7 @@ describe('sessionInterceptor', () => {
     user.getUsers({page: 1, limit: 10, sort: 'login', order: 'asc'}, () => {}, (message) => {
       error = new HttpErrorResponse({status: 401, error: {message}});
     });
-    httpTesting.expectOne('http://localhost:3000/api/admin/users?page=1&limit=10&sort=login&order=asc')
+    httpTesting.expectOne('/api/admin/users?page=1&limit=10&sort=login&order=asc')
       .flush({message: 'Sesja wygasła'}, {status: 401, statusText: 'Unauthorized'});
 
     expect(error).toBeDefined();

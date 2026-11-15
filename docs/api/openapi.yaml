@@ -16,8 +16,8 @@ info:
     Dokumentacja jest podzielona na pliki: `paths/*.yaml` (trasy) i `components.yaml`
     (wspólne schematy, parametry i odpowiedzi).
 servers:
-  - url: http://localhost:3000
-    description: Lokalny backend
+  - url: http://localhost:4200
+    description: Frontend (dev) – serwer `ng serve` przekazuje `/api` do backendu na `localhost:3000`
 tags:
   - name: Konto
     description: Rejestracja, logowanie, sesja i reset hasła.
@@ -44,7 +44,7 @@ paths:
     $ref: './paths/auth.yaml#/logout'
   /api/password-reset:
     $ref: './paths/auth.yaml#/password-reset'
-  /check:
+  /api/check:
     $ref: './paths/auth.yaml#/check'
   /api/me:
     $ref: './paths/auth.yaml#/me'

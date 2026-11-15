@@ -13,7 +13,7 @@ import {
   UsersResponse,
 } from '../../models/user';
 
-const API_URL = `http://${window.location.hostname}:3000`;
+const API_URL = '';
 
 @Injectable({
   providedIn: 'root',
@@ -112,7 +112,7 @@ export class User {
   checkSession(): Promise<boolean> {
     return new Promise((resolve) => {
       this.httpClient
-        .get<SessionResponse>(`${API_URL}/check`, { withCredentials: true })
+        .get<SessionResponse>(`${API_URL}/api/check`, { withCredentials: true })
         .subscribe({
           next: (response) => {
             this.currentUserSignal.set(response.signedIn ? response.user : null);

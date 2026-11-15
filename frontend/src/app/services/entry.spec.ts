@@ -33,7 +33,7 @@ describe('Entry', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/entry');
+    const request = httpTesting.expectOne('/api/entry');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       title: 'Pierwszy wpis',
@@ -60,7 +60,7 @@ describe('Entry', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/entry/entry-id/image');
+    const request = httpTesting.expectOne('/api/entry/entry-id/image');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toBe(file);
     expect(request.request.headers.get('Content-Type')).toBe('image/png');
@@ -84,7 +84,7 @@ describe('Entry', () => {
       },
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/entry');
+    const request = httpTesting.expectOne('/api/entry');
     request.flush(
       { message: 'Zbyt wiele zapytań. Spróbuj ponownie później.' },
       { status: 429, statusText: 'Too Many Requests' },
@@ -109,7 +109,7 @@ describe('Entry', () => {
     }, () => {});
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/entries/?page=2&limit=2&sort=title&order=asc&category=technical&status=open&scope=mine',
+      '/api/entries/?page=2&limit=2&sort=title&order=asc&category=technical&status=open&scope=mine',
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
@@ -152,7 +152,7 @@ describe('Entry', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/entry/entry-id');
+    const request = httpTesting.expectOne('/api/entry/entry-id');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({
       title: 'Zmieniony tytuł',
@@ -178,7 +178,7 @@ describe('Entry', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/entry/entry-id');
+    const request = httpTesting.expectOne('/api/entry/entry-id');
     expect(request.request.method).toBe('DELETE');
     expect(request.request.withCredentials).toBe(true);
 
@@ -195,7 +195,7 @@ describe('Entry', () => {
     }, () => {});
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/entry/entry-id/messages',
+      '/api/entry/entry-id/messages',
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
@@ -219,7 +219,7 @@ describe('Entry', () => {
     );
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/entry/entry-id/messages',
+      '/api/entry/entry-id/messages',
     );
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
@@ -247,7 +247,7 @@ describe('Entry', () => {
     );
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/entry/entry-id/messages/message-id',
+      '/api/entry/entry-id/messages/message-id',
     );
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({content: 'Zmieniona wiadomość'});
@@ -271,7 +271,7 @@ describe('Entry', () => {
     );
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/entry/entry-id/messages/message-id',
+      '/api/entry/entry-id/messages/message-id',
     );
     expect(request.request.method).toBe('DELETE');
     expect(request.request.withCredentials).toBe(true);

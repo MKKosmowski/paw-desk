@@ -11,7 +11,7 @@ router.get("/api/income", (req, res) => {
     });
 });
 
-router.get("/check", (req, res) => {
+router.get("/api/check",(req, res) => {
     if (!req.session?.userId || !ObjectId.isValid(req.session.userId)) {
         return res.status(200).json({signedIn: false, user: null});
     }

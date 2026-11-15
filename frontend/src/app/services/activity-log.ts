@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core';
 import { ActivityLogQuery, ActivityLogsResponse } from '../../models/activity-log';
 
-const API_URL = `http://${window.location.hostname}:3000`;
+const API_URL = '';
 
 @Injectable({
   providedIn: 'root',

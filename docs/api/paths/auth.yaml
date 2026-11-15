@@ -145,7 +145,7 @@ me:
   get:
     tags: [Konto]
     summary: Dane zalogowanego użytkownika
-    description: Zachowane na potrzeby zadania; frontend używa zamiast tego `/check`.
+    description: Zachowane na potrzeby zadania; frontend używa zamiast tego `/api/check`.
     responses:
       '200':
         description: Zalogowany użytkownik.

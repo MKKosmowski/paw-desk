@@ -10,7 +10,7 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
   const sessionRequest = request.url.endsWith('/api/login')
     || request.url.endsWith('/api/logout')
-    || request.url.endsWith('/check');
+    || request.url.endsWith('/api/check');
 
   return next(request).pipe(
     catchError((error) => {

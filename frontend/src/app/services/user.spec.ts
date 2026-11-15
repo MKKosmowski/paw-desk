@@ -37,7 +37,7 @@ describe('User', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/login');
+    const request = httpTesting.expectOne('/api/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.withCredentials).toBe(true);
 
@@ -64,7 +64,7 @@ describe('User', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/registration');
+    const request = httpTesting.expectOne('/api/registration');
     expect(request.request.method).toBe('POST');
     request.flush({ message: 'Pomyślnie dodano użytkownika' });
 
@@ -77,7 +77,7 @@ describe('User', () => {
       () => {},
       () => {},
     );
-    httpTesting.expectOne('http://localhost:3000/api/login').flush({
+    httpTesting.expectOne('/api/login').flush({
       message: 'Zalogowano poprawnie',
       user: {
         id: '1',
@@ -95,7 +95,7 @@ describe('User', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/logout');
+    const request = httpTesting.expectOne('/api/logout');
     expect(request.request.method).toBe('POST');
     expect(request.request.withCredentials).toBe(true);
     request.flush({ message: 'Wylogowano poprawnie' });
@@ -107,7 +107,7 @@ describe('User', () => {
 
   it('restores the user from the current session', async () => {
     const session = service.checkSession();
-    const request = httpTesting.expectOne('http://localhost:3000/check');
+    const request = httpTesting.expectOne('/api/check');
 
     request.flush({
       signedIn: true,
@@ -135,7 +135,7 @@ describe('User', () => {
     );
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/admin/users?page=2&limit=5&sort=firstname&order=asc&role=admin',
+      '/api/admin/users?page=2&limit=5&sort=firstname&order=asc&role=admin',
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
@@ -169,7 +169,7 @@ describe('User', () => {
       },
       () => {},
     );
-    const createRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users');
+    const createRequest = httpTesting.expectOne('/api/admin/users');
     expect(createRequest.request.method).toBe('POST');
     expect(createRequest.request.withCredentials).toBe(true);
     createRequest.flush({ message: 'Użytkownik dodany poprawnie' });
@@ -182,7 +182,7 @@ describe('User', () => {
       },
       () => {},
     );
-    const updateRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users/user-id');
+    const updateRequest = httpTesting.expectOne('/api/admin/users/user-id');
     expect(updateRequest.request.method).toBe('PUT');
     expect(updateRequest.request.body).toEqual({
       firstname: 'Ada',
@@ -200,7 +200,7 @@ describe('User', () => {
       },
       () => {},
     );
-    const deleteRequest = httpTesting.expectOne('http://localhost:3000/api/admin/users/user-id');
+    const deleteRequest = httpTesting.expectOne('/api/admin/users/user-id');
     expect(deleteRequest.request.method).toBe('DELETE');
     deleteRequest.flush({ message: 'Użytkownik usunięty poprawnie' });
 
@@ -220,7 +220,7 @@ describe('User', () => {
       () => {},
     );
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/password-reset');
+    const request = httpTesting.expectOne('/api/password-reset');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ login: 'jan', password: 'secret1' });
     request.flush({ message: 'Prośba wysłana' });
@@ -240,7 +240,7 @@ describe('User', () => {
       () => {},
     );
     const approveRequest = httpTesting.expectOne(
-      'http://localhost:3000/api/admin/users/user-id/password-request/approve',
+      '/api/admin/users/user-id/password-request/approve',
     );
     expect(approveRequest.request.method).toBe('POST');
     expect(approveRequest.request.withCredentials).toBe(true);
@@ -254,7 +254,7 @@ describe('User', () => {
       () => {},
     );
     const rejectRequest = httpTesting.expectOne(
-      'http://localhost:3000/api/admin/users/user-id/password-request/reject',
+      '/api/admin/users/user-id/password-request/reject',
     );
     expect(rejectRequest.request.method).toBe('POST');
     expect(rejectRequest.request.withCredentials).toBe(true);
@@ -272,7 +272,7 @@ describe('User', () => {
     );
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/admin/users?page=1&limit=1&sort=login&order=asc&passwordRequest=true',
+      '/api/admin/users?page=1&limit=1&sort=login&order=asc&passwordRequest=true',
     );
     expect(request.request.method).toBe('GET');
     request.flush({ users: [], pagination: { page: 1, limit: 1, total: 0, totalPages: 0 } });

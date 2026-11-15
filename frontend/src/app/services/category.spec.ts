@@ -24,7 +24,7 @@ describe('Category', () => {
     }, () => {});
 
     const request = httpTesting.expectOne(
-      'http://localhost:3000/api/admin/categories?page=2&limit=5&sort=createdAt&order=desc&search=tech',
+      '/api/admin/categories?page=2&limit=5&sort=createdAt&order=desc&search=tech',
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
@@ -41,7 +41,7 @@ describe('Category', () => {
       categories = responseCategories;
     }, () => {});
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/categories');
+    const request = httpTesting.expectOne('/api/categories');
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBe(true);
 
@@ -63,7 +63,7 @@ describe('Category', () => {
       message = responseMessage;
     }, () => {});
 
-    const request = httpTesting.expectOne('http://localhost:3000/api/admin/categories');
+    const request = httpTesting.expectOne('/api/admin/categories');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({name: 'Nowa'});
     expect(request.request.withCredentials).toBe(true);
@@ -82,7 +82,7 @@ describe('Category', () => {
     }, () => {});
 
     const updateRequest = httpTesting.expectOne(
-      'http://localhost:3000/api/admin/categories/category-id',
+      '/api/admin/categories/category-id',
     );
     expect(updateRequest.request.method).toBe('PUT');
     expect(updateRequest.request.body).toEqual({name: 'Zmieniona'});
@@ -93,7 +93,7 @@ describe('Category', () => {
     }, () => {});
 
     const deleteRequest = httpTesting.expectOne(
-      'http://localhost:3000/api/admin/categories/category-id',
+      '/api/admin/categories/category-id',
     );
     expect(deleteRequest.request.method).toBe('DELETE');
     deleteRequest.flush({message: 'Kategoria usunięta poprawnie'});
