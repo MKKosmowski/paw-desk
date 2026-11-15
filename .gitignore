@@ -1,3 +1,6 @@
+# hasła dla docker-compose
+.env
+
 # AI
 .claude/
 CLAUDE.md

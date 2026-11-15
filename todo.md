@@ -52,9 +52,9 @@ Szczegółowy plan: `docs/plans/upload-obrazu.md`.
 
 ### Toasty
 
-- [ ] Zastąpić alerty (`entryInfo` w dashboardzie i podobne komunikaty)
+- [x] Zastąpić alerty (`entryInfo` w dashboardzie i podobne komunikaty)
   toastami sukcesu i błędu.
-- [ ] Zrobić to jednym prostym serwisem, bez nowych bibliotek.
+- [x] Zrobić to jednym prostym serwisem, bez nowych bibliotek.
 
 ## Przed oddaniem
 
@@ -74,7 +74,13 @@ Szczegółowy plan: `docs/plans/upload-obrazu.md`.
 
 ## Poza zakresem oddania (Twoje notatki)
 
-- [ ] nginx i całe security.
+- [ ] nginx i całe security. Szczegółowy plan: `docs/plans/konteneryzacja.md`.
+  - [ ] M1: Mongo w kontenerze (z hasłem), dev na hoście.
+  - [ ] M2: jeden origin – `/api/check`, względne adresy we frontendzie,
+    proxy `ng serve`, usunięcie CORS.
+  - [ ] M3: sesje w Mongo (`connect-mongo`).
+  - [ ] M4: Dockerfile backendu i frontendu, nginx, pełny compose, LAN.
+  - [ ] Później: HTTPS (self-signed).
 - [ ] Przygotować się do rozmowy ustnej: sesje, cookies, middleware, połączenie
   z bazą, podział ról (zaliczenie jest ustne i może zawierać zadanie
   praktyczne).
