@@ -18,13 +18,16 @@ const COOKIE_NAME = process.env.COOKIE_NAME;
 const COOKIE_OPTIONS = {
 	httpOnly: true,
 	sameSite: "lax",
-	secure: false,
+	secure: process.env.COOKIE_SECURE === "true", // true dopiero po wdrożeniu HTTPS
 	maxAge: 60 * 60 * 1000,
 };
 
 // Express initialization
 const app = express();
 const PORT = 3000;
+
+// Backend stoi za nginx: IP klienta bierzemy z nagłówka X-Forwarded-For (potrzebne rate limitowi).
+app.set("trust proxy", 1);
 
 // Middlewares
 app.use(

@@ -23,5 +23,31 @@ services:
       timeout: 5s
       retries: 5
 
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      # host "mongo" to nazwa usługi w sieci compose; hasło nie może mieć znaków specjalnych URI (@ : / ?)
+      MONGODB_URI: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASSWORD}@mongo:27017/${MONGO_APP_DB}?authSource=${MONGO_APP_DB}
+      MONGODB_DBNAME: ${MONGO_APP_DB}
+      SESSION_SECRET: ${SESSION_SECRET:?ustaw w .env}
+      COOKIE_NAME: ${COOKIE_NAME:-connect.sid}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # brak "ports" - backend jest dostępny tylko dla nginx w sieci compose
+
+  nginx:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
 volumes:
   mongo-data:
+  uploads:

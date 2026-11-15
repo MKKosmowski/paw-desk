@@ -31,6 +31,22 @@ npm start
 
 Frontend działa na `http://localhost:4200`. Żądania `/api/...` serwer `ng serve` przekazuje do backendu (`localhost:3000`) według `frontend/proxy.conf.json`, więc aplikację otwieraj zawsze przez `http://localhost:4200`.
 
+### Uruchomienie w Dockerze (LAN)
+
+Cała aplikacja (nginx z frontendem, backend, MongoDB) uruchamia się jedną komendą. W głównym `.env` (z `.env.example`) ustaw hasła Mongo oraz `SESSION_SECRET` (backend w kontenerze nie używa `backend/.env`). Z głównego katalogu projektu:
+
+```bash
+docker compose up -d --build
+```
+
+Potem zaimportuj dane startowe (sekcja [Import danych startowych](#import-danych-startowych-seed)) i otwórz `http://<IP-komputera>/` (port 80; z tego samego komputera także `http://localhost/`).
+
+- Na zewnątrz dostępny jest tylko nginx (port 80). Backend (`:3000`) i MongoDB w sieci LAN nie są wystawione; nginx przekazuje `/api/...` do backendu w wewnętrznej sieci Dockera.
+- Dane (`mongo-data`) i obrazy z uploadu (`uploads`) leżą w wolumenach Dockera, więc restart kontenerów ich nie usuwa. Sesje są w Mongo, więc użytkownicy też zostają zalogowani.
+- Po zmianach w kodzie uruchom ponownie `docker compose up -d --build`. Logi: `docker compose logs -f`.
+- Jeśli inny komputer nie widzi aplikacji, sprawdź Zaporę Windows (ruch przychodzący na port 80). Jeśli port 80 jest zajęty, zmień mapowanie `ports` usługi `nginx` w `docker-compose.yml`.
+- Tylko HTTP: `COOKIE_SECURE` zostaw `false` (ciasteczko z `true` nie działa bez HTTPS).
+
 ## Dokumentacja API
 
 Pełna dokumentacja endpointów (OpenAPI/Swagger) znajduje się w [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Trasy są opisane w plikach `docs/api/paths/`, a wspólne schematy w `docs/api/components.yaml`. Operacje wymagające zalogowania korzystają z cookie sesyjnego.
