@@ -3,10 +3,12 @@ require("dotenv").config();
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
+const MongoStore = require("connect-mongo").default;
 const {rateLimit} = require("express-rate-limit");
 const helmet = require("helmet");
 
 const authMiddleware = require("./middlewares/auth.js");
+const {client} = require("./db");
 
 // Constants
 const SESSION_SECRET = process.env.SESSION_SECRET;
@@ -40,6 +42,8 @@ app.use(
 		saveUninitialized: false,
 		rolling: true, // Refresh the session cookie while the user is active.
 		cookie: COOKIE_OPTIONS,
+		// Sessions are stored in MongoDB (collection "sessions"), so they survive a restart.
+		store: MongoStore.create({client, dbName: process.env.MONGODB_DBNAME}),
 	}),
 );
 app.use(rateLimit({
@@ -118,8 +122,6 @@ const categoriesRouter = require("./routes/categories/router");
 const publicCategoriesRouter = require("./routes/categories/public");
 const adminUsersRouter = require("./routes/user/router");
 const logsRouter = require("./routes/logs/router");
-// const {MongoClient} = require("mongodb");
-const {client} = require("./db");
 
 app.use("/api/registration", registrationRouter);
 app.use("/api/password-reset", passwordResetRouter);

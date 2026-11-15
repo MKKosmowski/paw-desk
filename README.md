@@ -60,7 +60,7 @@ Wpis zawiera między innymi:
 
 ## MongoDB
 
-Połączenie jest skonfigurowane w `backend/db.js`. Aktualne dane wpisów są przechowywane w kolekcji `entry`, a konta w kolekcji `users`. Prośba o zmianę hasła jest zapisana w koncie jako `pendingPassword` (hash bcrypt); pole znika po decyzji administratora.
+Połączenie jest skonfigurowane w `backend/db.js`. Aktualne dane wpisów są przechowywane w kolekcji `entry`, a konta w kolekcji `users`. Prośba o zmianę hasła jest zapisana w koncie jako `pendingPassword` (hash bcrypt); pole znika po decyzji administratora. Sesje zalogowanych użytkowników są zapisywane w kolekcji `sessions` (tworzy ją automatycznie `connect-mongo`, seed jej nie dotyka), dzięki czemu restart backendu nie wylogowuje użytkowników.
 
 ### Uruchomienie MongoDB (Docker)
 
