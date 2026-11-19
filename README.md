@@ -84,7 +84,7 @@ Połączenie jest skonfigurowane w `backend/db.js`. Aktualne dane wpisów są pr
 
 ### Uruchomienie MongoDB (Docker)
 
-MongoDB działa w kontenerze (wymaga Docker Desktop), zdefiniowanym w `docker-compose.yml`. Są dwa pliki `.env`:
+Do pracy lokalnej MongoDB działa w kontenerze (wymaga Docker Desktop) zdefiniowanym w `docker-compose.dev.yml` – jest tam tylko Mongo, a backend i frontend uruchamiasz poza Dockerem (hot reload). `docker-compose.yml` to wersja produkcyjna (cała aplikacja). Są dwa pliki `.env`:
 
 - główny `.env` (z `.env.example`) – dane dla Dockera: hasło administratora Mongo oraz użytkownik, hasło i nazwa bazy aplikacji,
 - `backend/.env` (z `backend/.env.example`) – ustawienia backendu; `MONGODB_URI` musi zawierać tego samego użytkownika i hasło aplikacji co główny `.env`.
@@ -92,17 +92,17 @@ MongoDB działa w kontenerze (wymaga Docker Desktop), zdefiniowanym w `docker-co
 Z głównego katalogu projektu:
 
 ```bash
-docker compose up -d mongo
+docker compose -f docker-compose.dev.yml up -d
 ```
 
-Port `27017` jest dostępny tylko z tego komputera (`127.0.0.1`), nie z sieci. Dane leżą w wolumenie Dockera `mongo-data`, więc restart kontenera ich nie usuwa. Użytkownik aplikacji (dostęp tylko do bazy `project`) tworzy się tylko przy pierwszym starcie, na pustym wolumenie; zmiana haseł później wymaga ręcznej zmiany w Mongo albo usunięcia danych (`docker compose down -v`).
+Port `27017` jest dostępny tylko z tego komputera (`127.0.0.1`), nie z sieci (w wersji produkcyjnej nie jest wystawiony wcale). Dane leżą w wolumenie Dockera `mongo-data`, więc restart kontenera ich nie usuwa. Użytkownik aplikacji (dostęp tylko do bazy `project`) tworzy się tylko przy pierwszym starcie, na pustym wolumenie; zmiana haseł później wymaga ręcznej zmiany w Mongo albo usunięcia danych (`docker compose -f docker-compose.dev.yml down -v`).
 
 ### Import danych startowych (seed)
 
-Plik `seed/data.json` zawiera dane kolekcji `users`, `categories`, `entry`, `messages` i `logs` (opis pól w `seed/SCHEMA.md`). Plik jest w formacie MongoDB Extended JSON i ma postać jednego obiektu z pięcioma tablicami, więc `mongoimport` nie wczyta go bezpośrednio. Skrypt `seed/import.js` importuje go przez `mongosh` wewnątrz kontenera (nie trzeba nic instalować). Z głównego katalogu projektu:
+Plik `seed/data.json` zawiera dane kolekcji `users`, `categories`, `entry`, `messages` i `logs` (opis pól w `seed/SCHEMA.md`). Plik jest w formacie MongoDB Extended JSON i ma postać jednego obiektu z pięcioma tablicami, więc `mongoimport` nie wczyta go bezpośrednio. Skrypt `seed/import.js` importuje go przez `mongosh` wewnątrz kontenera (nie trzeba nic instalować). Z głównego katalogu projektu (w wersji produkcyjnej pomiń `-f docker-compose.dev.yml`):
 
 ```bash
-docker compose exec mongo mongosh -u root -p --authenticationDatabase admin /seed/import.js
+docker compose -f docker-compose.dev.yml exec mongo mongosh -u root -p --authenticationDatabase admin /seed/import.js
 ```
 
 `-u` to nazwa administratora z głównego `.env` (`MONGO_INITDB_ROOT_USERNAME`); hasło (`MONGO_INITDB_ROOT_PASSWORD`) wpisz po prośbie, żeby nie zostało w historii poleceń. **Uwaga:** skrypt czyści te pięć kolekcji przed wstawieniem danych, więc usuwa dotychczasowe wpisy, konta, kategorie, wiadomości i logi.

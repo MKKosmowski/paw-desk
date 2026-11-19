@@ -1,0 +1,28 @@
+# Do pracy lokalnej: tylko MongoDB, wystawione dla tego komputera.
+# Backend (npm run dev) i frontend (npm start) działają poza Dockerem.
+# Uruchomienie: docker compose -f docker-compose.dev.yml up -d
+
+# Osobna nazwa projektu = osobne kontenery i wolumen (project-dev_mongo-data),
+# niezależne od docker-compose.yml.
+name: project-dev
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?ustaw w .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?ustaw w .env}
+      MONGO_APP_USER: ${MONGO_APP_USER:?ustaw w .env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?ustaw w .env}
+      MONGO_APP_DB: ${MONGO_APP_DB:?ustaw w .env}
+    ports:
+      # tylko z tego komputera, nie z sieci LAN
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo/init:/docker-entrypoint-initdb.d:ro
+      - ./seed:/seed:ro
+
+volumes:
+  mongo-data:
