@@ -1,5 +1,7 @@
 # Do zrobienia
 
+- [ ] Rate Limiting dla docker desktop (gubi IP)
+
 Ten plik zastępuje `FINAL-CHECKLIST.md`. Kolejność jest celowa: najpierw
 porządki i drobne poprawki, potem funkcje dodatkowe, na końcu screeny i ZIP
 (bo muszą pokazywać gotowy projekt).
@@ -75,11 +77,11 @@ Szczegółowy plan: `docs/plans/upload-obrazu.md`.
 ## Poza zakresem oddania (Twoje notatki)
 
 - [ ] nginx i całe security. Szczegółowy plan: `docs/plans/konteneryzacja.md`.
-  - [ ] M1: Mongo w kontenerze (z hasłem), dev na hoście.
-  - [ ] M2: jeden origin – `/api/check`, względne adresy we frontendzie,
+  - [x] M1: Mongo w kontenerze (z hasłem), dev na hoście.
+  - [x] M2: jeden origin – `/api/check`, względne adresy we frontendzie,
     proxy `ng serve`, usunięcie CORS.
-  - [ ] M3: sesje w Mongo (`connect-mongo`).
-  - [ ] M4: Dockerfile backendu i frontendu, nginx, pełny compose, LAN.
+  - [x] M3: sesje w Mongo (`connect-mongo`).
+  - [x] M4: Dockerfile backendu i frontendu, nginx, pełny compose, LAN.
   - [ ] Później: HTTPS (self-signed).
 - [ ] Przygotować się do rozmowy ustnej: sesje, cookies, middleware, połączenie
   z bazą, podział ról (zaliczenie jest ustne i może zawierać zadanie

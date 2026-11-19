@@ -2,17 +2,14 @@ services:
   mongo:
     image: mongo:8
     restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.25"]   # Mongo domyślnie bierze ok. połowy RAM
     environment:
-      # ":?" przerywa start, gdy zmiennej brakuje w .env (puste hasło root
-      # wyłączyłoby uwierzytelnianie w Mongo)
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?ustaw w .env}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?ustaw w .env}
       MONGO_APP_USER: ${MONGO_APP_USER:?ustaw w .env}
       MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?ustaw w .env}
       MONGO_APP_DB: ${MONGO_APP_DB:?ustaw w .env}
-    ports:
-      # tylko z tego komputera, nie z sieci LAN
-      - "127.0.0.1:27017:27017"
+    # usunięto "ports": backend łączy się przez sieć compose, host nie musi widzieć Mongo
     volumes:
       - mongo-data:/data/db
       - ./mongo/init:/docker-entrypoint-initdb.d:ro
@@ -22,31 +19,75 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - back
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: "1.0"
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      network: host          # tylko na czas budowania (npm install itp.)
     restart: unless-stopped
     environment:
-      # host "mongo" to nazwa usługi w sieci compose; hasło nie może mieć znaków specjalnych URI (@ : / ?)
       MONGODB_URI: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASSWORD}@mongo:27017/${MONGO_APP_DB}?authSource=${MONGO_APP_DB}
       MONGODB_DBNAME: ${MONGO_APP_DB}
       SESSION_SECRET: ${SESSION_SECRET:?ustaw w .env}
       COOKIE_NAME: ${COOKIE_NAME:-connect.sid}
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}   # zostaw false: strona jest po HTTP, z true ciasteczka by nie działały
     volumes:
       - uploads:/app/uploads
     depends_on:
       mongo:
         condition: service_healthy
-    # brak "ports" - backend jest dostępny tylko dla nginx w sieci compose
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - front
+      - back
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
 
   nginx:
-    build: ./frontend
+    build:
+      context: ./frontend
+      network: host
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "8444:80"
     depends_on:
       - backend
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - NET_BIND_SERVICE
+    networks:
+      - front
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+networks:
+  front:
+  back:
+    internal: true
 
 volumes:
   mongo-data:

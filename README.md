@@ -39,13 +39,17 @@ Cała aplikacja (nginx z frontendem, backend, MongoDB) uruchamia się jedną kom
 docker compose up -d --build
 ```
 
-Potem zaimportuj dane startowe (sekcja [Import danych startowych](#import-danych-startowych-seed)) i otwórz `http://<IP-komputera>/` (port 80; z tego samego komputera także `http://localhost/`).
+Potem zaimportuj dane startowe (sekcja [Import danych startowych](#import-danych-startowych-seed)) i otwórz `http://<IP-komputera>:8444/` (z tego samego komputera także `http://localhost:8444/`).
 
-- Na zewnątrz dostępny jest tylko nginx (port 80). Backend (`:3000`) i MongoDB w sieci LAN nie są wystawione; nginx przekazuje `/api/...` do backendu w wewnętrznej sieci Dockera.
+- Na zewnątrz dostępny jest tylko nginx (port 8444). Backend (`:3000`) i MongoDB w sieci LAN nie są wystawione; nginx przekazuje `/api/...` do backendu w wewnętrznej sieci Dockera.
 - Dane (`mongo-data`) i obrazy z uploadu (`uploads`) leżą w wolumenach Dockera, więc restart kontenerów ich nie usuwa. Sesje są w Mongo, więc użytkownicy też zostają zalogowani.
 - Po zmianach w kodzie uruchom ponownie `docker compose up -d --build`. Logi: `docker compose logs -f`.
-- Jeśli inny komputer nie widzi aplikacji, sprawdź Zaporę Windows (ruch przychodzący na port 80). Jeśli port 80 jest zajęty, zmień mapowanie `ports` usługi `nginx` w `docker-compose.yml`.
+- Jeśli inny komputer nie widzi aplikacji, sprawdź zaporę (ruch przychodzący na port 8444/tcp). Jeśli port 8444 jest zajęty, zmień mapowanie `ports` usługi `nginx` w `docker-compose.yml`.
 - Tylko HTTP: `COOKIE_SECURE` zostaw `false` (ciasteczko z `true` nie działa bez HTTPS).
+
+### Wdrożenie na serwer
+
+Sugerowana ścieżka: skopiuj zawartość repozytorium na serwer z Dockerem (np. `git clone` albo archiwum z `git archive HEAD` przesłane przez `scp`), umieść w katalogu projektu plik `.env` (na podstawie `.env.example`), a następnie w tym katalogu uruchom `docker compose up -d --build`. Przy kolejnych wdrożeniach podmień pliki projektu (bez `.env`) i ponownie uruchom tę komendę – dane w wolumenach Dockera zostają.
 
 ## Dokumentacja API
 
