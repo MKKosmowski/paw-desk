@@ -39,17 +39,33 @@ Cała aplikacja (nginx z frontendem, backend, MongoDB) uruchamia się jedną kom
 docker compose up -d --build
 ```
 
-Potem zaimportuj dane startowe (sekcja [Import danych startowych](#import-danych-startowych-seed)) i otwórz `http://<IP-komputera>:8444/` (z tego samego komputera także `http://localhost:8444/`).
+Potem zaimportuj dane startowe (sekcja [Import danych startowych](#import-danych-startowych-seed)) i otwórz `https://<IP-komputera>:8444/` (certyfikat jest samopodpisany, więc przeglądarka ostrzeże, dopóki go nie zaimportujesz – sekcja [Certyfikat HTTPS](#certyfikat-https)).
 
 - Na zewnątrz dostępny jest tylko nginx (port 8444). Backend (`:3000`) i MongoDB w sieci LAN nie są wystawione; nginx przekazuje `/api/...` do backendu w wewnętrznej sieci Dockera.
 - Dane (`mongo-data`) i obrazy z uploadu (`uploads`) leżą w wolumenach Dockera, więc restart kontenerów ich nie usuwa. Sesje są w Mongo, więc użytkownicy też zostają zalogowani.
 - Po zmianach w kodzie uruchom ponownie `docker compose up -d --build`. Logi: `docker compose logs -f`.
 - Jeśli inny komputer nie widzi aplikacji, sprawdź zaporę (ruch przychodzący na port 8444/tcp). Jeśli port 8444 jest zajęty, zmień mapowanie `ports` usługi `nginx` w `docker-compose.yml`.
-- Tylko HTTP: `COOKIE_SECURE` zostaw `false` (ciasteczko z `true` nie działa bez HTTPS).
+- HTTPS: nginx nasłuchuje na `443` w kontenerze z certyfikatem z `certs/`. Przy HTTPS ustaw w `.env` `COOKIE_SECURE=true` (bez HTTPS ciasteczko z `true` nie działa).
+
+### Certyfikat HTTPS
+
+Certyfikat samopodpisany generuje się raz, na serwerze, w folderze `certs/` (folder musi być w `.gitignore`, a klucz `server.key` zostaje tylko na serwerze). W tym folderze (zamiast `<IP-serwera>` wpisz adres IP serwera):
+
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 365 \
+  -keyout server.key -out server.crt \
+  -subj "/CN=<IP-serwera>" \
+  -addext "subjectAltName=IP:<IP-serwera>" \
+  -addext "basicConstraints=critical,CA:TRUE" \
+  -addext "keyUsage=critical,digitalSignature,keyCertSign" \
+  -addext "extendedKeyUsage=serverAuth"
+```
+
+Potem uprawnienia: `sudo chown root:root server.key && sudo chmod 600 server.key && chmod 644 server.crt`. Plik `server.crt` zaimportuj jako zaufany urząd certyfikacji na komputerze/telefonie (Firefox ma własny magazyn certyfikatów). Po zmianie certyfikatu: `docker compose restart nginx`.
 
 ### Wdrożenie na serwer
 
-Sugerowana ścieżka: skopiuj zawartość repozytorium na serwer z Dockerem (np. `git clone` albo archiwum z `git archive HEAD` przesłane przez `scp`), umieść w katalogu projektu plik `.env` (na podstawie `.env.example`), a następnie w tym katalogu uruchom `docker compose up -d --build`. Przy kolejnych wdrożeniach podmień pliki projektu (bez `.env`) i ponownie uruchom tę komendę – dane w wolumenach Dockera zostają.
+Sugerowana ścieżka: skopiuj zawartość repozytorium na serwer z Dockerem (np. `git clone` albo archiwum z `git archive HEAD` przesłane przez `scp`), umieść w katalogu projektu plik `.env` (na podstawie `.env.example`) oraz folder `certs/` z certyfikatem (sekcja [Certyfikat HTTPS](#certyfikat-https)), a następnie w tym katalogu uruchom `docker compose up -d --build`. Przy kolejnych wdrożeniach podmień pliki projektu (bez `.env` i `certs/`) i ponownie uruchom tę komendę – dane w wolumenach Dockera zostają.
 
 ## Dokumentacja API
 
