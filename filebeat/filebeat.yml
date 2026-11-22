@@ -1,0 +1,32 @@
+# Odbiera logi kontenerów wysyłane przez Dockera (sterownik syslog, UDP)
+# i zapisuje je w Elasticsearch.
+filebeat.inputs:
+  - type: udp
+    host: "0.0.0.0:5140"
+    max_message_size: 64KiB
+
+processors:
+  # Rozbiera nagłówek syslog: nazwa kontenera trafia do log.syslog.appname,
+  # a sama linia logu zostaje w polu message.
+  - syslog:
+      field: message
+      format: rfc5424
+  # Backend i nginx logują JSON – rozkładamy go do pól app.*.
+  # Logi MongoDB zostają jako tekst.
+  - decode_json_fields:
+      when:
+        regexp:
+          log.syslog.appname: "backend|nginx"
+      fields: ["message"]
+      target: "app"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+
+# Jeden węzeł ES – bez replik (inaczej indeks ma status yellow).
+setup.template.settings:
+  index.number_of_replicas: 0
+
+# Retencja: nadpisuje domyślną politykę "filebeat" naszą (usuwanie po 7 dniach).
+setup.ilm.overwrite: true
+setup.ilm.policy_file: "/usr/share/filebeat/ilm-policy.json"

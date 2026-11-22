@@ -4,6 +4,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const {ObjectId} = require("mongodb");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const {validateImage, MAX_IMAGE_SIZE} = require("./imageValidation");
 const logActivity = require("../../utils/activityLog");
 
@@ -29,7 +30,7 @@ async function removeImageFile(fileName) {
         await fs.promises.unlink(path.join(UPLOAD_DIR, fileName));
     } catch (err) {
         if (err.code !== "ENOENT") {
-            console.error(err);
+            logger.error("Błąd obsługi zapytania", err);
         }
     }
 }
@@ -77,7 +78,7 @@ router.put("/entry/:id/image", readImage, async (req, res) => {
 
         return res.status(200).json({message: "Obraz zapisano poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         if (fileName) {
             await removeImageFile(fileName);
         }
@@ -105,7 +106,7 @@ router.get("/entry/:id/image", async (req, res) => {
             }
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd odczytu obrazu"});
     }
 });
@@ -138,7 +139,7 @@ router.delete("/entry/:id/image", async (req, res) => {
 
         return res.status(200).json({message: "Obraz usunięto"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd usuwania obrazu"});
     }
 });

@@ -1,5 +1,6 @@
 const express = require("express");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 
 const router = express.Router();
 const DEFAULT_PAGE = 1;
@@ -102,7 +103,7 @@ router.get("/entries", async (req, res) => {
             },
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd pobierania wpisów"});
     }
 });

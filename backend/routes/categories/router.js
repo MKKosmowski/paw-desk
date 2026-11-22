@@ -1,6 +1,7 @@
 const express = require("express");
 const {ObjectId} = require("mongodb");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const logActivity = require("../../utils/activityLog");
 
 const router = express.Router();
@@ -123,7 +124,7 @@ router.get("/", async (req, res) => {
             },
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd pobierania kategorii"});
     }
 });
@@ -164,7 +165,7 @@ router.post("/", async (req, res) => {
             category: toPublicCategory({_id: result.insertedId, ...category}),
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd dodawania kategorii"});
     }
 });
@@ -183,7 +184,7 @@ router.get("/:id", async (req, res) => {
 
         return res.status(200).json({category: toPublicCategory(category)});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd pobierania kategorii"});
     }
 });
@@ -246,7 +247,7 @@ router.put("/:id", async (req, res) => {
             category: toPublicCategory(updatedCategory),
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd aktualizacji kategorii"});
     }
 });
@@ -288,7 +289,7 @@ router.delete("/:id", async (req, res) => {
 
         return res.status(200).json({message: "Kategoria usunięta poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd usuwania kategorii"});
     }
 });

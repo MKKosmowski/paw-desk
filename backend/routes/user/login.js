@@ -1,6 +1,7 @@
 const express = require("express");
 // const fs = require("fs");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const bcrypt = require("bcrypt");
 const publicUser = require("../../utils/publicUser");
 
@@ -72,7 +73,7 @@ router.post("/login", async (req, res) => {
 
 		req.session.regenerate((regenerateError) => {
 			if (regenerateError) {
-				console.error(regenerateError);
+				logger.error("Błąd obsługi zapytania", regenerateError);
 				return res.status(500).json({message: 'Nie udało się rozpocząć sesji'});
 			}
 
@@ -81,7 +82,7 @@ router.post("/login", async (req, res) => {
 
 			req.session.save((saveError) => {
 				if (saveError) {
-					console.error(saveError);
+					logger.error("Błąd obsługi zapytania", saveError);
 					return res.status(500).json({
 						message: 'Nie udało się zapisać sesji',
 					});
@@ -94,7 +95,7 @@ router.post("/login", async (req, res) => {
 			});
 		});
 	} catch (err) {
-		console.error(err);
+		logger.error("Błąd obsługi zapytania", err);
 		return res.status(500).send({message: "Błąd serwera - nie można pobrać użytkownika z bazy danych"})
 	}
 });

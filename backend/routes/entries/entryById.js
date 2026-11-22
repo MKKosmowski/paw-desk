@@ -1,6 +1,7 @@
 const express = require('express');
 const {ObjectId} = require('mongodb');
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const validateEntryData = require("./entryValidation");
 const getCategoryNames = require("./getCategoryNames");
 const logActivity = require("../../utils/activityLog");
@@ -48,7 +49,7 @@ router.put('/entry/:id', async (req, res) => {
 
         return res.status(200).json({message: "Wpis zaktualizowano poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd aktualizacji wpisu"});
     }
 });
@@ -89,7 +90,7 @@ router.delete('/entry/:id', async (req, res) => {
 
         return res.status(200).json({message: "Wpis usunięto poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd usuwania wpisu"});
     }
 });

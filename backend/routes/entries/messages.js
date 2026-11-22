@@ -1,6 +1,7 @@
 const express = require("express");
 const {ObjectId} = require("mongodb");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const validateMessageData = require("./messageValidation");
 const logActivity = require("../../utils/activityLog");
 
@@ -52,7 +53,7 @@ router.get("/entry/:id/messages", async (req, res) => {
 
         return res.status(200).json({messages: messagesWithAuthors});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd pobierania wiadomości"});
     }
 });
@@ -118,7 +119,7 @@ router.post("/entry/:id/messages", async (req, res) => {
 
         return res.status(201).json({message: "Wiadomość dodano poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd dodawania wiadomości"});
     }
 });
@@ -150,7 +151,7 @@ router.put("/entry/:id/messages/:messageId", async (req, res) => {
 
         return res.status(200).json({message: "Wiadomość zaktualizowano poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd aktualizacji wiadomości"});
     }
 });
@@ -175,7 +176,7 @@ router.delete("/entry/:id/messages/:messageId", async (req, res) => {
 
         return res.status(200).json({message: "Wiadomość usunięto poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd usuwania wiadomości"});
     }
 });

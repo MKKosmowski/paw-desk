@@ -1,4 +1,5 @@
 const {db} = require("../db");
+const logger = require("./logger");
 
 // Zapisuje jeden wpis w kolekcji logs. Błąd zapisu nie psuje głównej operacji.
 async function logActivity({user, targetType, action, targetId, details}) {
@@ -12,8 +13,16 @@ async function logActivity({user, targetType, action, targetId, details}) {
             details: details ?? "",
             createdAt: new Date(),
         });
+        logger.info("activity", {
+            userId: String(user.id),
+            userLogin: user.login,
+            targetType,
+            action,
+            targetId: String(targetId),
+            details: details ?? "",
+        });
     } catch (err) {
-        console.error("Nie udało się zapisać logu aktywności", err);
+        logger.error("Nie udało się zapisać logu aktywności", err);
     }
 }
 

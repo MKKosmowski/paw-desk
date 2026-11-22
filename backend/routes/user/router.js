@@ -2,6 +2,7 @@ const express = require("express");
 const {ObjectId} = require("mongodb");
 const bcrypt = require("bcrypt");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const publicUser = require("../../utils/publicUser");
 const logActivity = require("../../utils/activityLog");
 
@@ -161,7 +162,7 @@ router.get("/", async (req, res) => {
             },
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd pobierania użytkowników"});
     }
 });
@@ -203,7 +204,7 @@ router.post("/", async (req, res) => {
             user: publicUser({_id: result.insertedId, ...user}),
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd dodawania użytkownika"});
     }
 });
@@ -222,7 +223,7 @@ router.get("/:id", async (req, res) => {
 
         return res.status(200).json({user: publicUser(user)});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd pobierania użytkownika"});
     }
 });
@@ -285,7 +286,7 @@ router.put("/:id", async (req, res) => {
             user: publicUser(updatedUser),
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd aktualizacji użytkownika"});
     }
 });
@@ -321,7 +322,7 @@ router.post("/:id/password-request/approve", async (req, res) => {
 
         return res.status(200).json({message: "Hasło zaakceptowane"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd akceptowania prośby o zmianę hasła"});
     }
 });
@@ -353,7 +354,7 @@ router.post("/:id/password-request/reject", async (req, res) => {
 
         return res.status(200).json({message: "Prośba o zmianę hasła odrzucona"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd odrzucania prośby o zmianę hasła"});
     }
 });
@@ -389,7 +390,7 @@ router.delete("/:id", async (req, res) => {
 
         return res.status(200).json({message: "Użytkownik usunięty poprawnie"});
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd usuwania użytkownika"});
     }
 });

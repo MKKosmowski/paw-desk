@@ -1,5 +1,6 @@
 const express = require("express");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const requireLogin = require("../../middlewares/requireLogin");
 
 const router = express.Router();
@@ -19,7 +20,7 @@ router.get("/", requireLogin, async (req, res) => {
             })),
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd pobierania kategorii"});
     }
 });

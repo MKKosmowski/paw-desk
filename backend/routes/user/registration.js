@@ -1,6 +1,7 @@
 const express = require("express");
 // const fs = require("fs");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const bcrypt = require("bcrypt");
 const logActivity = require("../../utils/activityLog");
 // const USERS_FILE_PATH = process.env.USERS_FILE_PATH;
@@ -81,7 +82,7 @@ router.post("/", async (req, res) => {
 
         return res.status(201).send({message: "Pomyślnie dodano użytkownika"});
     } catch (err) {
-        console.error(err)
+        logger.error("Błąd obsługi zapytania", err)
         return res.status(500).send({message: "Błąd serwera - nie można dodać użytkownika"});
     }
 });

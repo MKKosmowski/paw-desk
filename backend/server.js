@@ -9,6 +9,7 @@ const helmet = require("helmet");
 
 const authMiddleware = require("./middlewares/auth.js");
 const {client} = require("./db");
+const logger = require("./utils/logger");
 
 // Constants
 const SESSION_SECRET = process.env.SESSION_SECRET;
@@ -28,6 +29,22 @@ const PORT = 3000;
 
 // Backend stoi za nginx: IP klienta bierzemy z nagłówka X-Forwarded-For (potrzebne rate limitowi).
 app.set("trust proxy", 1);
+
+// Każde zapytanie: jedna linia JSON (ścieżka bez query stringa, bez body).
+app.use((req, res, next) => {
+	const start = Date.now();
+	const path = req.originalUrl.split("?")[0];
+	res.on("finish", () => {
+		logger.info("request", {
+			method: req.method,
+			path,
+			status: res.statusCode,
+			durationMs: Date.now() - start,
+			ip: req.ip,
+		});
+	});
+	next();
+});
 
 // Middlewares
 app.use(
@@ -143,10 +160,10 @@ const startServer = async () => {
 
 		// Listening
 		app.listen(PORT, "0.0.0.0", () => {
-			console.log(`Listening on port ${PORT}`);
+			logger.info(`Listening on port ${PORT}`);
 		});
 	} catch(err) {
-		console.error("Nie udało się połączyć z bazą danych: ", err.message)
+		logger.error("Nie udało się połączyć z bazą danych", err);
 	}
 }
 

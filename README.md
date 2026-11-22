@@ -46,6 +46,7 @@ Potem zaimportuj dane startowe (sekcja [Import danych startowych](#import-danych
 - Po zmianach w kodzie uruchom ponownie `docker compose up -d --build`. Logi: `docker compose logs -f`.
 - Jeśli inny komputer nie widzi aplikacji, sprawdź zaporę (ruch przychodzący na port 8444/tcp). Jeśli port 8444 jest zajęty, zmień mapowanie `ports` usługi `nginx` w `docker-compose.yml`.
 - HTTPS: nginx nasłuchuje na `443` w kontenerze z certyfikatem z `certs/`. Przy HTTPS ustaw w `.env` `COOKIE_SECURE=true` (bez HTTPS ciasteczko z `true` nie działa).
+- Produkcyjny compose uruchamia też Elasticsearch, Kibanę i Filebeat (ok. 2,2 GB RAM więcej) – opis w sekcji [Monitoring](#monitoring-elasticsearch--kibana).
 
 ### Certyfikat HTTPS
 
@@ -66,6 +67,22 @@ Potem uprawnienia: `sudo chown root:root server.key && sudo chmod 600 server.key
 ### Wdrożenie na serwer
 
 Sugerowana ścieżka: skopiuj zawartość repozytorium na serwer z Dockerem (np. `git clone` albo archiwum z `git archive HEAD` przesłane przez `scp`), umieść w katalogu projektu plik `.env` (na podstawie `.env.example`) oraz folder `certs/` z certyfikatem (sekcja [Certyfikat HTTPS](#certyfikat-https)), a następnie w tym katalogu uruchom `docker compose up -d --build`. Przy kolejnych wdrożeniach podmień pliki projektu (bez `.env` i `certs/`) i ponownie uruchom tę komendę – dane w wolumenach Dockera zostają.
+
+### Monitoring (Elasticsearch + Kibana)
+
+Tylko w `docker-compose.yml` (nie w dev). Docker wysyła logi kontenerów `mongo`, `backend` i `nginx` (sterownik `syslog`, UDP) do Filebeata, ten zapisuje je w Elasticsearch, a przegląda się je w Kibanie. Backend i nginx logują JSON (zapytania HTTP, błędy, akcje użytkowników).
+
+- Wymaganie hosta (jednorazowo): `sudo sysctl -w vm.max_map_count=262144` oraz wpis `vm.max_map_count=262144` w `/etc/sysctl.d/`.
+- Kibana nasłuchuje tylko na `127.0.0.1:5601` serwera. Wejście przez tunel SSH:
+
+  ```bash
+  ssh -L 5601:localhost:5601 <użytkownik>@<IP-serwera>
+  ```
+
+  potem w przeglądarce `http://localhost:5601` (pierwszy start Kibany może trwać kilka minut).
+- Pierwsze kroki: Discover → utwórz data view `filebeat-*` (pole czasu `@timestamp`). Kontener jest w polu `log.syslog.appname`, pola aplikacji w `app.*` (np. `app.status >= 500`, `app.message : "activity"`).
+- Retencja: 7 dni (polityka ILM `filebeat`).
+- Diagnostyka: `docker compose logs filebeat`, `docker compose ps`.
 
 ## Dokumentacja API
 

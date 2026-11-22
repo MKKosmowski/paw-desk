@@ -1,5 +1,6 @@
 const express = require("express");
 const {db} = require("../../db");
+const logger = require("../../utils/logger");
 const bcrypt = require("bcrypt");
 const logActivity = require("../../utils/activityLog");
 
@@ -47,7 +48,7 @@ router.post("/", async (req, res) => {
             message: "Prośba wysłana. Nowe hasło zadziała po akceptacji administratora.",
         });
     } catch (err) {
-        console.error(err);
+        logger.error("Błąd obsługi zapytania", err);
         return res.status(500).json({message: "Błąd serwera - nie można zapisać prośby o zmianę hasła"});
     }
 });

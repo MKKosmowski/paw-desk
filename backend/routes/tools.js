@@ -1,6 +1,7 @@
 const express = require("express");
 const {ObjectId} = require("mongodb");
 const {db} = require("../db");
+const logger = require("../utils/logger");
 const publicUser = require("../utils/publicUser");
 
 const router = express.Router();
@@ -21,7 +22,7 @@ router.get("/api/check",(req, res) => {
             if (!user) {
             return req.session.destroy((error) => {
                 if (error) {
-                    console.error(error);
+                    logger.error("Błąd obsługi zapytania", error);
                     return res.status(500).json({message: "Błąd sprawdzania sesji"});
                 }
 
@@ -34,7 +35,7 @@ router.get("/api/check",(req, res) => {
             return res.status(200).json({signedIn: true, user: safeUser});
         })
         .catch((error) => {
-            console.error(error);
+            logger.error("Błąd obsługi zapytania", error);
             return res.status(500).json({message: "Błąd sprawdzania sesji"});
         });
 });
