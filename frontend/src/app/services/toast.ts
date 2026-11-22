@@ -11,6 +11,9 @@ export interface ToastMessage {
 // Po tylu milisekundach toast znika sam.
 export const TOAST_DURATION_MS = 5000;
 
+// Najwięcej tylu toastów naraz; nowy toast wypycha najstarszy.
+export const MAX_TOASTS = 5;
+
 /** Przechowuje listę powiadomień (toastów) wyświetlanych przez ToastContainerComponent. */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
@@ -32,7 +35,7 @@ export class ToastService {
 
   private show(text: string, type: ToastType) {
     const id = this.nextId++;
-    this.toasts.update((toasts) => [...toasts, { id, text, type }]);
+    this.toasts.update((toasts) => [...toasts, { id, text, type }].slice(-MAX_TOASTS));
     setTimeout(() => this.remove(id), TOAST_DURATION_MS);
   }
 }

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { TOAST_DURATION_MS, ToastService } from './toast';
+import { MAX_TOASTS, TOAST_DURATION_MS, ToastService } from './toast';
 
 describe('ToastService', () => {
   let service: ToastService;
@@ -32,6 +32,16 @@ describe('ToastService', () => {
     service.remove(service.toasts()[0].id);
 
     expect(service.toasts().map((toast) => toast.text)).toEqual(['Drugi']);
+  });
+
+  it('keeps at most MAX_TOASTS toasts and drops the oldest', () => {
+    for (let i = 1; i <= MAX_TOASTS + 1; i++) {
+      service.success(`Toast ${i}`);
+    }
+
+    expect(service.toasts().length).toBe(MAX_TOASTS);
+    expect(service.toasts()[0].text).toBe('Toast 2');
+    expect(service.toasts()[MAX_TOASTS - 1].text).toBe(`Toast ${MAX_TOASTS + 1}`);
   });
 
   it('removes a toast automatically after the timeout', () => {

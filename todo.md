@@ -1,7 +1,5 @@
 # Do zrobienia
 
-- [ ] Rate Limiting dla docker desktop (gubi IP)
-
 Ten plik zastępuje `FINAL-CHECKLIST.md`. Kolejność jest celowa: najpierw
 porządki i drobne poprawki, potem funkcje dodatkowe, na końcu screeny i ZIP
 (bo muszą pokazywać gotowy projekt).
