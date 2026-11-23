@@ -56,7 +56,7 @@ router.post("/login", async (req, res) => {
 
 		const foundUser = await users.findOne({login: user.login.trim()});
 
-		if(!foundUser) return res.status(401).send({message: "Niepoprawny login"});
+		if(!foundUser) return res.status(401).send({message: "Niepoprawny login lub hasło"});
 
 		if(!await bcrypt.compare(user.password, foundUser.password)) {
 			if (foundUser.pendingPassword && await bcrypt.compare(user.password, foundUser.pendingPassword)) {
@@ -65,7 +65,7 @@ router.post("/login", async (req, res) => {
 				});
 			}
 
-			return res.status(401).send({message: "Niepoprawne hasło"});
+			return res.status(401).send({message: "Niepoprawny login lub hasło"});
 		}
 		// console.log(foundUser);
 

@@ -90,10 +90,9 @@ export class Category {
     onError: (message: string) => void,
   ): void {
     this.httpClient
-      .delete<CategoryMutationResponse>(
-        `${API_URL}/api/admin/categories/${id}`,
-        { withCredentials: true },
-      )
+      .delete<CategoryMutationResponse>(`${API_URL}/api/admin/categories/${id}`, {
+        withCredentials: true,
+      })
       .subscribe({
         next: (response) => onSuccess(response.message),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),

@@ -69,7 +69,7 @@ test("keeps the usual message for a wrong password", async () => {
     await handler({body: {login: "jan", password: "zlehaslo"}}, response);
 
     assert.equal(response.statusCode, 401);
-    assert.equal(response.body.message, "Niepoprawne hasło");
+    assert.equal(response.body.message, "Niepoprawny login lub hasło");
 });
 
 test("keeps the usual message when there is no pending request", async () => {
@@ -79,7 +79,7 @@ test("keeps the usual message when there is no pending request", async () => {
     await handler({body: {login: "jan", password: "nowe123"}}, response);
 
     assert.equal(response.statusCode, 401);
-    assert.equal(response.body.message, "Niepoprawne hasło");
+    assert.equal(response.body.message, "Niepoprawny login lub hasło");
 });
 
 delete require.cache[routePath];

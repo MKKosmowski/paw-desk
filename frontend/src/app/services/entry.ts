@@ -165,8 +165,8 @@ export class Entry {
     this.httpClient
       .post<EntryMutationResponse>(
         `${API_URL}/api/entry/${entryId}/messages`,
-        {content, closeEntry},
-        {withCredentials: true},
+        { content, closeEntry },
+        { withCredentials: true },
       )
       .subscribe({
         next: (response) => onSuccess(response.message),
@@ -184,8 +184,8 @@ export class Entry {
     this.httpClient
       .put<EntryMutationResponse>(
         `${API_URL}/api/entry/${entryId}/messages/${messageId}`,
-        {content},
-        {withCredentials: true},
+        { content },
+        { withCredentials: true },
       )
       .subscribe({
         next: (response) => onSuccess(response.message),
@@ -200,10 +200,9 @@ export class Entry {
     onError: (message: string) => void,
   ): void {
     this.httpClient
-      .delete<EntryMutationResponse>(
-        `${API_URL}/api/entry/${entryId}/messages/${messageId}`,
-        {withCredentials: true},
-      )
+      .delete<EntryMutationResponse>(`${API_URL}/api/entry/${entryId}/messages/${messageId}`, {
+        withCredentials: true,
+      })
       .subscribe({
         next: (response) => onSuccess(response.message),
         error: (error: HttpErrorResponse) => onError(this.getErrorMessage(error)),

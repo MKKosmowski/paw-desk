@@ -61,12 +61,12 @@ login:
             example: {message: Login oraz hasło nie zostały podane}
       '401':
         description: >-
-          Niepoprawny login, niepoprawne hasło albo nowe hasło czeka na akceptację
-          administratora.
+          Niepoprawny login lub hasło (bez wskazywania, które z nich) albo nowe hasło
+          czeka na akceptację administratora.
         content:
           application/json:
             schema: {$ref: '../components.yaml#/schemas/MessageResponse'}
-            example: {message: Niepoprawne hasło}
+            example: {message: Niepoprawny login lub hasło}
       '429': {$ref: '../components.yaml#/responses/TooManyRequests'}
       '500': {$ref: '../components.yaml#/responses/ServerError'}
 
