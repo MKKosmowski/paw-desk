@@ -56,16 +56,16 @@ router.post("/login", async (req, res) => {
 
 		const foundUser = await users.findOne({login: user.login.trim()});
 
-		if(!foundUser) return res.status(404).send({message: "Niepoprawny login"});
+		if(!foundUser) return res.status(401).send({message: "Niepoprawny login"});
 
 		if(!await bcrypt.compare(user.password, foundUser.password)) {
 			if (foundUser.pendingPassword && await bcrypt.compare(user.password, foundUser.pendingPassword)) {
-				return res.status(403).send({
+				return res.status(401).send({
 					message: "Twoja prośba o zmianę hasła czeka na akceptację administratora. Do tego czasu obowiązuje stare hasło.",
 				});
 			}
 
-			return res.status(403).send({message: "Niepoprawne hasło"});
+			return res.status(401).send({message: "Niepoprawne hasło"});
 		}
 		// console.log(foundUser);
 

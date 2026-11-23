@@ -2,6 +2,8 @@
 
 Aplikacja składa się z frontendu Angular i backendu Express. Służy do rejestrowania zgłoszeń, śledzenia ich statusu oraz prowadzenia rozmów przy zgłoszeniach.
 
+![Dashboard aplikacji](screenshot.png)
+
 ## Uruchomienie
 
 ### Backend
@@ -110,6 +112,8 @@ Wpis zawiera między innymi:
   "createdAt": "2026-11-03T08:00:00.000Z"
 }
 ```
+
+Pełny opis pól wszystkich kolekcji (`users`, `categories`, `entry`, `messages`, `logs`), w tym format konta użytkownika, jest w [`seed/SCHEMA.md`](seed/SCHEMA.md).
 
 ## MongoDB
 

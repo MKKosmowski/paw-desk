@@ -58,7 +58,7 @@ test("tells the user that the new password waits for administrator approval", as
 
     await handler({body: {login: "jan", password: "nowe123"}}, response);
 
-    assert.equal(response.statusCode, 403);
+    assert.equal(response.statusCode, 401);
     assert.match(response.body.message, /czeka na akceptację administratora/);
 });
 
@@ -68,7 +68,7 @@ test("keeps the usual message for a wrong password", async () => {
 
     await handler({body: {login: "jan", password: "zlehaslo"}}, response);
 
-    assert.equal(response.statusCode, 403);
+    assert.equal(response.statusCode, 401);
     assert.equal(response.body.message, "Niepoprawne hasło");
 });
 
@@ -78,7 +78,7 @@ test("keeps the usual message when there is no pending request", async () => {
 
     await handler({body: {login: "jan", password: "nowe123"}}, response);
 
-    assert.equal(response.statusCode, 403);
+    assert.equal(response.statusCode, 401);
     assert.equal(response.body.message, "Niepoprawne hasło");
 });
 
